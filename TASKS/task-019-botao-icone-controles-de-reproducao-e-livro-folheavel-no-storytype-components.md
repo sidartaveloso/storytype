@@ -1,6 +1,6 @@
 # Task 019 — botão, ícone, controles de reprodução e livro folheável no @storytype/components
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
