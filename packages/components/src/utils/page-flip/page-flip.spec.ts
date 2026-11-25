@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   backgroundImageOf,
   composeMatrices,
+  dragInFlipSpace,
   ease,
   faceStrips,
   flipStrips,
@@ -11,10 +12,13 @@ import {
   perspectiveMatrix,
   projectX,
   rotateYMatrix,
+  sizeInFlipSpace,
   stripLighting,
   stripWidth,
+  TRANSPOSE,
   toMatrix3d,
   translateMatrix,
+  transposedPosition,
   turnOpacity,
   visiblePages,
 } from './page-flip';
@@ -298,5 +302,36 @@ describe('strips with two pages open', () => {
     expect(
       projectX(composeMatrices(perspectiveMatrix(1000), translateMatrix(0, 0, 500)), 100)
     ).toBeCloseTo(200, 9);
+  });
+});
+
+describe('the spine at the top', () => {
+  it('the flip space swaps the width and the height; on the side, it is the screen', () => {
+    const screen = { width: 300, height: 800 };
+    expect(sizeInFlipSpace('top', screen)).toEqual({ width: 800, height: 300 });
+    expect(sizeInFlipSpace('side', screen)).toBe(screen);
+  });
+
+  it('with the spine at the top, the vertical drag turns the leaf and the horizontal one does not', () => {
+    // Up is towards the next page, as left is on the side.
+    expect(dragInFlipSpace('top', 4, -60)).toEqual({ along: -60, across: 4 });
+    expect(dragInFlipSpace('side', -60, 4)).toEqual({ along: -60, across: 4 });
+  });
+
+  it('the reflection across the diagonal swaps x and y, and undoes itself', () => {
+    const [a, b, c, d] = /matrix\(([^)]+)\)/.exec(TRANSPOSE)?.[1]?.split(',').map(Number) ?? [
+      NaN,
+      NaN,
+      NaN,
+      NaN,
+    ];
+    // (x, y) → (a·x + c·y, b·x + d·y)
+    expect([a * 3 + c * 7, b * 3 + d * 7]).toEqual([7, 3]);
+    expect(a * a + c * b).toBe(1);
+  });
+
+  it('the position of a strip piece swaps its two values', () => {
+    expect(transposedPosition('40% 0px')).toBe('0px 40%');
+    expect(transposedPosition('0% 0px')).toBe('0px 0%');
   });
 });

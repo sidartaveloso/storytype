@@ -13,6 +13,8 @@
  * the original's `pages[0] === null`, and the last may stand alone on the left.
  */
 import type {
+  Binding,
+  DragInFlipSpace,
   FlipDirection,
   FlipParameters,
   HorizontalExtent,
@@ -21,7 +23,35 @@ import type {
   Matrix4x4,
   PagesOnScreen,
   PaginationOptions,
+  Size,
 } from './page-flip.types';
+
+/*
+ * The spine at the top is the spine on the side seen across the diagonal: the
+ * leaf is drawn as in a side-bound book, in a "flip space" where x and y are
+ * swapped, and a 2D reflection across the diagonal brings it upright. The
+ * same reflection, applied again to the page images, sets them the right way
+ * round: it undoes itself.
+ */
+
+/** The CSS reflection across the diagonal: (x, y) becomes (y, x). With `transform-origin: 0 0`. */
+export const TRANSPOSE = 'matrix(0, 1, 1, 0, 0, 0)';
+
+/** The size in flip space: with the spine at the top, the width and the height swap. */
+export function sizeInFlipSpace(binding: Binding, size: Size): Size {
+  return binding === 'top' ? { width: size.height, height: size.width } : size;
+}
+
+/** A drag on screen, in flip space: with the spine at the top, the vertical turns the leaf. */
+export function dragInFlipSpace(binding: Binding, dx: number, dy: number): DragInFlipSpace {
+  return binding === 'top' ? { along: dy, across: dx } : { along: dx, across: dy };
+}
+
+/** A `background-position` of two values, with them swapped (`40% 0px` becomes `0px 40%`). */
+export function transposedPosition(position: string): string {
+  const [x = '0px', y = '0px'] = position.trim().split(/\s+/);
+  return `${y} ${x}`;
+}
 
 /**
  * The pages visible together with `page` (zero-based indices, from left to
