@@ -7,6 +7,27 @@
 /** How many pages the book shows open: one, or two across the spine. */
 export type PagesOnScreen = 1 | 2;
 
+/**
+ * Where the spine is: on the side (the leaf turns to the left, as in a book)
+ * or at the top (it turns upwards, as on a notepad or a wall calendar).
+ */
+export type Binding = 'side' | 'top';
+
+/** A width and a height, in px. */
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * A drag split in two: along the flip (negative towards the next page) and
+ * across it (the other axis, which scrolls the page instead of turning it).
+ */
+export interface DragInFlipSpace {
+  readonly along: number;
+  readonly across: number;
+}
+
 /** How the book opens: how many pages at a time, and whether the first is a cover. */
 export interface PaginationOptions {
   readonly open: PagesOnScreen;
