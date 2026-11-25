@@ -13,13 +13,14 @@ Storybook.
 ## Instalação
 
 ```bash
-pnpm add @storytype/components quasar
+pnpm add @storytype/components quasar @lucide/vue
 ```
 
 ## Requisitos
 
 - Vue `3.5+`
 - Quasar `2+`
+- `@lucide/vue` `1+` (par: os ícones do `PlaybackControls` e dos exemplos)
 - Node `20.11.1+` / pnpm `10.33+`
 
 ## Uso
@@ -78,6 +79,42 @@ Import com escopo por camada:
 
 ```ts
 import Avatar from '@storytype/components/atoms/Avatar';
+```
+
+## Player e livro
+
+O `Icon` (`atoms/icon`) desenha um componente de ícone — os do `@lucide/vue`, ou
+qualquer componente que aceite `size` e `stroke-width` — com 18px e traço 1,75
+por padrão; sem `ariaLabel`, é decorativo. O `Button` (`atoms/button`) é
+`outline`, `primary` ou `ghost`, `md` (40px) ou `sm` (32px), com `icon`
+opcional à esquerda; `pressed` marca a escolha atual de um grupo
+(`aria-pressed`), e sem texto no slot ele vira botão só de ícone, com o nome em
+`ariaLabel`. O `PlaybackControls` (`molecules/playback-controls`) junta
+anterior, iniciar/pausar/retomar/repetir (conforme o `state`) e próximo com a
+posição (`3 of 10`); todo texto vem de `labels` e de `formatPosition`.
+
+O `FlipBook` (`molecules/flip-book`) é um livro aberto em uma página ou em duas
+sobre a lombada, com a folha virando em 3D. As páginas são URLs de imagem; a
+página aberta é a prop `page`, e arrastar ou deslizar vira a folha e emite
+`flip`; até uma página distante, as folhas passam uma a uma, dentro de
+`maxPassageMs`. As funções puras por trás dele — a geometria da virada e o
+`visiblePages` — ficam em `utils/page-flip`. É adaptado do flipbook-vue (MIT); a
+licença fica ao lado do componente.
+
+Medidas e cores são custom properties de CSS, lidas com padrão, então valem de
+qualquer ancestral ou do próprio elemento: `--storytype-button-height`,
+`-sm-height`, `-radius`, `-border-color`, `-bg`, `-hover-bg`, `-color`,
+`-font-family`, `-font-size`, `-sm-font-size`, `-font-weight`,
+`-letter-spacing`, `-transition`, `-primary-bg`, `-primary-hover-bg`,
+`-primary-color`, `-pressed-bg`, `-pressed-border-color`, `-pressed-color` e
+`-focus-color`; e `--storytype-playback-controls-position-color`,
+`-position-font-size`, `-position-font-weight` e `-font-family`.
+
+```ts
+import { ChevronRight } from '@lucide/vue';
+import Button from '@storytype/components/atoms/button';
+import PlaybackControls from '@storytype/components/molecules/playback-controls';
+import '@storytype/components/styles';
 ```
 
 ## Padrão
