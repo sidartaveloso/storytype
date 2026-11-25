@@ -63,6 +63,7 @@ Este monorepo contém os seguintes pacotes:
 - **[@storytype/core](./packages/core)** — Documentação central do padrão e diretrizes
 - **[@storytype/components](./packages/components)** — Componentes Vue 3 no padrão
 - **[@storytype/sounds](./packages/sounds)** — Sons como código-fonte: a camada de som de uma interface, sem framework
+- **[@storytype/sounds-earshot](./packages/sounds-earshot)** — O catálogo do earshot em arquivos, de todas as versões, com os créditos de quem fez cada som
 - **[docs](./docs)** — Site de documentação VitePress (multilíngue)
 
 ## 🏗️ Estrutura do Projeto

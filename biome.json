@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.svg"]
+    "includes": ["**", "!**/*.svg", "!packages/sounds-earshot/src/data"]
   },
   "formatter": {
     "enabled": true,
