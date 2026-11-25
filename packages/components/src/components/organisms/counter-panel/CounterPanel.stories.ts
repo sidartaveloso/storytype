@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, within } from 'storybook/test';
 import { onBeforeUnmount, ref } from 'vue';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { CONNECTION_STATUSES } from '../../molecules/connection-status/ConnectionStatus.types';
 import {
   counterPanelAlertingMock,
@@ -132,3 +133,9 @@ export const Styles: Story = {
     expect(getComputedStyle(digit as Element).color).toBe('rgb(239, 68, 68)');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(CounterPanel) };

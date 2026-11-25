@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { CONNECTION_STATUSES } from '../../molecules/connection-status/ConnectionStatus.types';
 import {
   EXAMPLE_LOGO_URL,
@@ -276,3 +277,9 @@ export const Styles: Story = {
     expect(getComputedStyle(panel as Element).borderTopWidth).toBe('0px');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(TrayBoardScreen) };

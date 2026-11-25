@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { generateMockData } from './RadioList.mock';
 import RadioList from './RadioList.vue';
 
@@ -99,3 +100,9 @@ export const Estilos: Story = {
     expect(getComputedStyle(item as Element).fontSize).toBe('18px');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(RadioList) };

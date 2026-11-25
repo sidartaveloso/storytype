@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, within } from 'storybook/test';
 import { ref } from 'vue';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { generateMockData } from './NewPassword.mock';
 import NewPassword from './NewPassword.vue';
 
@@ -79,3 +80,9 @@ export const Interacao: Story = {
     expect(valida.textContent).toBe('true');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(NewPassword) };
