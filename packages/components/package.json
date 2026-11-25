@@ -102,6 +102,7 @@
     "@storybook/vue3": "^10.5.10",
     "@storybook/vue3-vite": "^10.5.10",
     "@storytype/sounds": "workspace:*",
+    "@storytype/sounds-earshot": "workspace:*",
     "@types/node": "^20.19.43",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitest/browser": "^4.1.11",

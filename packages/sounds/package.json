@@ -33,12 +33,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./files/*": "./files/*"
+    }
   },
   "files": [
     "dist",
-    "files",
     "README.md",
     "README.pt-BR.md"
   ],
@@ -48,8 +46,7 @@
     "lint": "biome lint src",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "extract:earshot": "node scripts/earshot/extract-earshot.ts"
+    "test:watch": "vitest"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

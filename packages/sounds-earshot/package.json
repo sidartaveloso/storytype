@@ -1,0 +1,61 @@
+{
+  "name": "@storytype/sounds-earshot",
+  "version": "0.0.0",
+  "description": "The earshot catalogue as files for @storytype/sounds: every sound of each earshot version, with the credits of who made it",
+  "keywords": [
+    "sound",
+    "audio",
+    "sound-effects",
+    "ui-sounds",
+    "earshot",
+    "storytype"
+  ],
+  "author": "Sidarta Veloso <sidartaveloso@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sidartaveloso/storytype.git",
+    "directory": "packages/sounds-earshot"
+  },
+  "bugs": {
+    "url": "https://github.com/sidartaveloso/storytype/issues"
+  },
+  "homepage": "https://github.com/sidartaveloso/storytype#readme",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./files/*": "./files/*"
+  },
+  "files": [
+    "dist",
+    "files",
+    "README.md",
+    "README.pt-BR.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "lint": "biome lint src scripts",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "extract:earshot": "node scripts/extract/extract-earshot.ts"
+  },
+  "dependencies": {
+    "@storytype/sounds": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5",
+    "vitest": "^4.1.11"
+  }
+}
