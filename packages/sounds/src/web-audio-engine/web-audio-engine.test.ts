@@ -9,6 +9,7 @@ function fakeContext() {
   const destination = { kind: 'destination' };
   const context = {
     currentTime: 10,
+    state: 'running' as AudioContextState,
     destination,
     resume: vi.fn(async () => {}),
     decodeAudioData: vi.fn(async (bytes: ArrayBuffer) => ({ decoded: bytes.byteLength })),
@@ -109,6 +110,16 @@ describe('createWebAudioEngine', () => {
     expect(received?.at).toBeCloseTo(10.2);
     expect(received?.rate).toBe(1.5);
     expect((received?.destination as unknown as { gain: { value: number } }).gain.value).toBe(0.5);
+  });
+
+  it('a play resumes a context the browser left suspended', async () => {
+    const fake = fakeContext();
+    const engine = createWebAudioEngine({ createContext: () => fake.context });
+    await engine.unlock([]);
+    (fake.context as unknown as { state: AudioContextState }).state = 'suspended';
+    fake.context.resume = vi.fn(async () => {});
+    engine.play(request({ source: () => {} }));
+    expect(fake.context.resume).toHaveBeenCalledTimes(1);
   });
 
   it('a missing file or a broken recipe is reported, not thrown', async () => {

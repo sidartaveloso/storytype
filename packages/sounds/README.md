@@ -106,7 +106,8 @@ build your nodes, connect them to `destination` (which already carries the
 loudness), start them at `at`, and multiply your frequencies by `rate`.
 
 The `SoundToggle` of `@storytype/components` is a ready mute button for a
-layer.
+layer, and the **Sounds** page of its Storybook plays every sound of the
+catalogue, with the credits.
 
 ## The catalogue
 

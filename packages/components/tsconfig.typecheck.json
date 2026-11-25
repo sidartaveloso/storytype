@@ -4,6 +4,6 @@
     "noEmit": true,
     "rootDir": "."
   },
-  "include": ["src/**/*", "test/**/*", ".storybook/introduction/**/*"],
+  "include": ["src/**/*", "test/**/*", ".storybook/introduction/**/*", ".storybook/sounds/**/*"],
   "exclude": ["node_modules", "dist", "dist-storybook"]
 }
