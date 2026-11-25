@@ -62,6 +62,12 @@ setup(app => {
 
 const preview: Preview = {
   parameters: {
+    /** The introduction first; then the layers, in order. */
+    options: {
+      storySort: {
+        order: ['Introduction', '*'],
+      },
+    },
     /**
      * `error` faz a violacao de acessibilidade reprovar a story, em vez de
      * so aparecer no painel do Storybook. E o portao de qualidade: uma
