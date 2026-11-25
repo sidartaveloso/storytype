@@ -54,6 +54,12 @@ dos componentes que ainda não o têm, com as larguras num lugar só.
 - [x] Introdução como primeira página do Storybook
 - [x] Gates: biome, typecheck, specs, stories, build e `storytype analyze`
 
+- [x] Trazer a `develop` com as tasks 019 e 020 (o `FlipBook`, o `Button`, o
+      `Icon` e o `PlaybackControls` entram na vitrine sozinhos)
+- [x] O `FlipBook` em destaque: publicações de exemplo, os modelos e o código
+- [x] Stories do `FlipBook` com usos reais, os modelos e a `Responsive`
+- [x] Estabilizar o spec de animação do `FlipBook` sob carga
+
 ## Critérios de Aceitação
 
 - [x] A introdução abre primeiro no Storybook e fala com quem desenvolve:
@@ -68,6 +74,13 @@ dos componentes que ainda não o têm, com as larguras num lugar só.
       inventadas
 - [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` limpos em
       `packages/components`; `storytype analyze` sem cair
+
+- [x] O `FlipBook` tem destaque na introdução, com publicações de conteúdo
+      inventado (livro ilustrado, revista, catálogo, cardápio, calendário de
+      parede e bloco de notas), os três modelos (lombada lateral com uma
+      página, com duas e capa, e lombada em cima) e o código de uso
+- [x] As stories do `FlipBook` mostram usos reais, os modelos lado a lado e
+      as três larguras
 
 ## Dependencies
 
@@ -104,7 +117,28 @@ dos componentes que ainda não o têm, com as larguras num lugar só.
   entra; e as stories `Responsivo…` usam `viewport.defaultViewport`, que o
   Storybook 10 ainda aceita, com aviso de obsoleto (o novo é
   `globals.viewport`).
+- Pedido de Sidarta Veloso (2026-11-25), depois da integração das tasks 019 e
+  020: o `FlipBook` em destaque na introdução, "naquela visão de marketing",
+  e stories mais ricas, com exemplos de uso, paginação horizontal e vertical.
+  As publicações de exemplo são SVG gerado em `FlipBook.mock.ts` (funções
+  puras, sem arquivo de imagem): `pictureBookPages`, `magazinePages`,
+  `cataloguePages`, `menuPages`, `calendarPages` e `notepadPages`, com mocks
+  nomeados. O catálogo, o cardápio, o calendário e o bloco usam as marcas
+  inventadas da introdução. Specs conferem o tamanho das páginas e o dia da
+  semana do calendário (1º de janeiro de 2027 é sexta).
+- O render das stories do `FlipBook` lê do próprio livro quantas páginas
+  estão abertas no `auto` (antes, a legenda e o "Next" contavam uma).
+- Stories novas: `PictureBook`, `Magazine`, `ProductCatalogue`, `CafeMenu`,
+  `WallCalendar`, `Notepad`, `Models` e `Responsive`; e a `Responsive` dos
+  `PlaybackControls`. `Button` e `Icon` ficam sem: a largura não muda nada
+  neles.
+- Spec instável (relatado na integração): "the prop goes to the adjacent
+  page…" passou dos 5 s padrão do Vitest na rodada completa em paralelo, sem
+  asserção quebrada (sozinho leva meio segundo; cada virada são uns 70
+  passos de animação pelo Vue e pelo parser de estilos do jsdom). O limite dos
+  `describe` de animação do `FlipBook` subiu para 20 s. Conferido com
+  `turbo run test --force` na raiz, verde.
 - Gates de 2026-11-25: `pnpm lint` (só o aviso antigo do `CardAction`),
-  `pnpm typecheck`, `pnpm test` (178 specs e 115 stories no Chromium, com a
-  introdução), `pnpm build`, `storytype analyze` em 96%, como antes, e o
-  `normalize` sem nada a mudar.
+  `pnpm typecheck`, `pnpm test` (265 specs e 154 stories no Chromium, com a
+  introdução, depois da integração das tasks 019 e 020), `pnpm build`,
+  `storytype analyze` em 96%, como antes, e o `normalize` sem nada a mudar.
