@@ -12,13 +12,14 @@ Presentation**, fully typed with TypeScript and documented live in Storybook.
 ## Installation
 
 ```bash
-pnpm add @storytype/components quasar
+pnpm add @storytype/components quasar @lucide/vue
 ```
 
 ## Requirements
 
 - Vue `3.5+`
 - Quasar `2+`
+- `@lucide/vue` `1+` (peer: the icons of `PlaybackControls` and of the examples)
 - Node `20.11.1+` / pnpm `10.33+`
 
 ## Usage
@@ -84,6 +85,44 @@ white.
 
 ```ts
 import TrayBoardScreen from '@storytype/components/templates/tray-board-screen';
+import '@storytype/components/styles';
+```
+
+## Player and book
+
+`Icon` (`atoms/icon`) draws an icon component — the `@lucide/vue` icons, or any
+component that takes `size` and `stroke-width` — at 18px with a 1.75 stroke by
+default; without `ariaLabel` it is decorative. `Button` (`atoms/button`) is
+`outline`, `primary` or `ghost`, `md` (40px) or `sm` (32px), with an optional
+`icon` on the left; `pressed` marks the current choice of a group
+(`aria-pressed`), and without slot text it becomes icon-only, named by
+`ariaLabel`. `PlaybackControls` (`molecules/playback-controls`) puts previous,
+start/pause/resume/replay (by the `state`) and next together with the position
+(`3 of 10`); every text comes from `labels` and `formatPosition`.
+
+`FlipBook` (`molecules/flip-book`) is a book open on one page or on two over
+the spine, the leaf turning in 3D. The pages are image URLs; the open page is
+the `page` prop, and dragging or swiping turns the leaf and emits `flip`; to a
+distant page, the leaves pass one by one, within `maxPassageMs`. With
+`binding: 'top'` the spine is at the top, as on a notepad or a wall calendar:
+the pages stack, the leaf turns upwards and the vertical drag turns it. The
+pure functions behind it — the geometry of the turn and `visiblePages` — are in
+`utils/page-flip`. It is adapted from flipbook-vue (MIT); the licence sits next
+to the component.
+
+Sizes and colours are CSS custom properties, read with a default, so they can
+be set on any ancestor or on the element itself: `--storytype-button-height`,
+`-sm-height`, `-radius`, `-border-color`, `-bg`, `-hover-bg`, `-color`,
+`-font-family`, `-font-size`, `-sm-font-size`, `-font-weight`,
+`-letter-spacing`, `-transition`, `-primary-bg`, `-primary-hover-bg`,
+`-primary-color`, `-pressed-bg`, `-pressed-border-color`, `-pressed-color` and
+`-focus-color`; and `--storytype-playback-controls-position-color`,
+`-position-font-size`, `-position-font-weight` and `-font-family`.
+
+```ts
+import { ChevronRight } from '@lucide/vue';
+import Button from '@storytype/components/atoms/button';
+import PlaybackControls from '@storytype/components/molecules/playback-controls';
 import '@storytype/components/styles';
 ```
 

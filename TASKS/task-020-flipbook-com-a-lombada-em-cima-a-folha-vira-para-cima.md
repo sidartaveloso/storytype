@@ -1,6 +1,6 @@
 # Task 020 — FlipBook com a lombada em cima: a folha vira para cima
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
@@ -18,46 +18,50 @@ nenhuma.
 
 ## Design
 
-Proposta, a confirmar na revisão:
-
 - Prop `binding`: `'side'` (padrão, o livro de hoje) ou `'top'` (a lombada
   em cima).
-- Com `'top'`, a folha vira para cima em torno da lombada horizontal: as
-  faixas da curva passam a ser horizontais, a rotação é em X em vez de Y, e a
-  luz e a sombra correm na vertical.
-- Uma página aberta: a página inteira vira para cima. Duas abertas: as
-  páginas ficam uma sobre a outra, a de cima mostrando o verso da folha que
-  já virou, como um calendário de parede aberto; a capa abre sozinha embaixo.
-  Com `openPages: 'auto'`, a medida que decide é a altura do contêiner
-  (`twoPageMinHeight`), em vez da largura.
+- A lombada em cima é a lombada lateral vista pela diagonal: o componente
+  desenha a virada como hoje, num "espaço da virada" com x e y trocados, e uma
+  reflexão 2D na diagonal (`TRANSPOSE`, `matrix(0, 1, 1, 0, 0, 0)`) põe o
+  palco de pé. As imagens das páginas e das faixas recebem a mesma reflexão de
+  novo, que as desvira. A geometria da virada não muda: o ponto de fuga do
+  original já fica no meio da página (as faixas giram com
+  `transform-origin: center left`), então a folha sai simétrica também com a
+  lombada em cima.
+- Uma página aberta: a folha sobe e o verso passa por cima da lombada, como
+  num bloco. Duas abertas (`openPages: 2`): as páginas ficam uma sobre a
+  outra, como um calendário de parede aberto; a capa abre sozinha embaixo.
+  Com `openPages: 'auto'`, a lombada em cima abre uma página: a altura do
+  livro sai da largura, e não há altura disponível para medir uma segunda.
 - Arrastar ou deslizar na vertical vira a folha (para cima, a próxima); a
   rolagem horizontal fica com o navegador (`touch-action: pan-x`).
-- A geometria continua em `utils/page-flip`, em funções puras, com a direção
-  da lombada como parâmetro.
+- Em `utils/page-flip`, funções puras: `sizeInFlipSpace`, `dragInFlipSpace`,
+  `transposedPosition` e a constante `TRANSPOSE`.
 
 ## Tasks
 
-- [ ] Geometria da virada em torno da lombada horizontal em `utils/page-flip`,
-      com specs
-- [ ] `binding: 'top'` no `FlipBook`: uma e duas páginas, capa, arraste
+- [x] A troca de eixos em `utils/page-flip` (a geometria da virada fica
+      como está), com specs
+- [x] `binding: 'top'` no `FlipBook`: uma e duas páginas, capa, arraste
       vertical e passagem das folhas
-- [ ] Stories (uma página, duas páginas, com capa, virando), com a11y
-- [ ] Changeset `minor` do `@storytype/components`
-- [ ] Gates: biome, typecheck, specs, stories, build e `storytype analyze`
+- [x] Stories `Spine at the top` e `Spine at the top, two pages, with cover`,
+      com a11y
+- [x] Changeset `minor` do `@storytype/components`
+- [x] Gates: biome, typecheck, specs, stories, build e `storytype analyze`
 
 ## Critérios de Aceitação
 
-- [ ] Com `binding: 'top'`, a folha vira para cima em torno da lombada
+- [x] Com `binding: 'top'`, a folha vira para cima em torno da lombada
       horizontal, em uma página e em duas, com e sem capa
-- [ ] Arrastar ou deslizar na vertical vira a folha e emite `flip`; a
+- [x] Arrastar ou deslizar na vertical vira a folha e emite `flip`; a
       rolagem horizontal da página não é capturada
-- [ ] A prop `page`, a passagem das folhas (`maxPassageMs`) e
+- [x] A prop `page`, a passagem das folhas (`maxPassageMs`) e
       `durationMs: 0` valem como no livro de lombada lateral
-- [ ] Sem `binding`, nada muda: os specs e as stories do livro de hoje passam
+- [x] Sem `binding`, nada muda: os specs e as stories do livro de hoje passam
       sem alteração
-- [ ] Nenhum nome de empresa, produto ou projeto de origem em código, mocks,
+- [x] Nenhum nome de empresa, produto ou projeto de origem em código, mocks,
       stories, docs ou commits
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` (specs e stories) e
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` (specs e stories) e
       `pnpm build` limpos em `packages/components`; `storytype analyze` sem
       cair
 
@@ -70,3 +74,6 @@ Proposta, a confirmar na revisão:
 
 - Fora de escopo, a pedido: virar a página com a roda do mouse ou com o
   arraste vertical no livro de lombada lateral.
+- Conferido no Chromium (2026-11-25), segurando a folha no meio do arraste:
+  com a lombada em cima, a folha passa das bordas esquerda e direita na mesma
+  medida (10, 17, 17 e 9 px nos quatro pontos), em uma página e em duas.
