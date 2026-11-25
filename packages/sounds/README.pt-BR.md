@@ -104,9 +104,13 @@ Uma receita é uma função que recebe `{ context, destination, at, rate }`:
 monte os nós, ligue-os ao `destination` (que já leva o volume), comece em `at`
 e multiplique as frequências por `rate`.
 
-O `SoundToggle` do `@storytype/components` é um botão de som pronto para uma
-camada, e a página **Sounds** do Storybook dele toca cada som do catálogo,
-com os créditos.
+Dois componentes do `@storytype/components` trabalham com uma camada: o
+`SoundToggle`, um botão de som pronto, e o `SoundMap`, o mapa dos sons de uma
+interface, para ouvir e revisar: cada movimento com a intenção, a natureza e o
+que a tela mostra; grupos, sequências de passos, os silêncios de propósito e
+os créditos (`creditsFor`); um botão por som e "Play all in sequence", com a
+linha que toca em destaque. A página **Sounds** do Storybook dele é um
+`SoundMap` do catálogo inteiro, com os créditos.
 
 ## O catálogo
 

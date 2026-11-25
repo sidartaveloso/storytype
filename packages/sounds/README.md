@@ -105,9 +105,13 @@ A recipe is a function that receives `{ context, destination, at, rate }`:
 build your nodes, connect them to `destination` (which already carries the
 loudness), start them at `at`, and multiply your frequencies by `rate`.
 
-The `SoundToggle` of `@storytype/components` is a ready mute button for a
-layer, and the **Sounds** page of its Storybook plays every sound of the
-catalogue, with the credits.
+Two components of `@storytype/components` work with a layer: `SoundToggle`,
+a ready mute button, and `SoundMap`, the map of an interface's sounds, to hear
+and to review: each movement with its intent, its nature and what the screen
+shows; groups, sequences of steps, the silences on purpose and the credits
+(`creditsFor`); one button per sound and "Play all in sequence", the row that
+sounds highlighted. The **Sounds** page of its Storybook is a `SoundMap` of
+the whole catalogue, with the credits.
 
 ## The catalogue
 
