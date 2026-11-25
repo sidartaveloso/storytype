@@ -36,6 +36,13 @@
           :counters="counters"
           :logo-url="brandLogo(brand)"
         />
+        <PlaybackControls
+          state="paused"
+          :index="step"
+          :total="6"
+          :labels="{ group: 'Tour of the shop' }"
+          @command="move"
+        />
       </div>
       <div class="brand-showcase__piece brand-showcase__statuses">
         <ConnectionStatus status="connected" status-text="Connected" />
@@ -69,6 +76,8 @@
 import { computed, ref } from 'vue';
 import ErrorMessage from '../../src/components/atoms/error-message/ErrorMessage.vue';
 import ConnectionStatus from '../../src/components/molecules/connection-status/ConnectionStatus.vue';
+import type { PlaybackCommand } from '../../src/components/molecules/playback-controls/PlaybackControls.types';
+import PlaybackControls from '../../src/components/molecules/playback-controls/PlaybackControls.vue';
 import type { RadioListOption } from '../../src/components/molecules/radio-list/RadioList.types';
 import RadioList from '../../src/components/molecules/radio-list/RadioList.vue';
 import type { CounterItem } from '../../src/components/organisms/counter-panel/CounterPanel.types';
@@ -93,6 +102,12 @@ const windows: RadioListOption[] = [
   { codigo: 'EV', descricao: 'Evening, 6 to 9' },
 ];
 const slot = ref<number | null>(1);
+
+const step = ref(2);
+const move = (command: PlaybackCommand) => {
+  if (command === 'previous') step.value = Math.max(0, step.value - 1);
+  if (command === 'next') step.value = Math.min(5, step.value + 1);
+};
 
 const css = computed(() => {
   const lines = Object.entries(brandProperties(brand.value)).map(
@@ -188,7 +203,10 @@ const css = computed(() => {
 
   &__panel {
     grid-column: 1 / -1;
-    justify-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
     max-width: 100%;
     overflow-x: auto;
   }
