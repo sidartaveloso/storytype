@@ -6,12 +6,18 @@
   across the spine, the cover alone on the right, and the centring of the
   cover and of the last page. Reading goes to the right. No zoom, mouse wheel,
   high-resolution image or loading image.
+
+  With the spine at the top (`binding: 'top'`), the same drawing happens in a
+  flip space with x and y swapped, and a reflection across the diagonal
+  (TRANSPOSE) brings it upright; the page images get the same reflection
+  again, which sets them the right way round. The side-bound book draws
+  exactly as before.
 -->
 <template>
   <div
     ref="root"
     class="storytype-flip-book"
-    :class="{ 'storytype-flip-book--dragging': dragging }"
+    :class="{ 'storytype-flip-book--dragging': dragging, 'storytype-flip-book--top': top }"
     :style="rootStyle"
     :data-page="firstVisible ?? undefined"
     :data-open-pages="pagesOnScreen"
@@ -22,10 +28,7 @@
     @pointercancel="onPointerUp"
     @lostpointercapture="onPointerUp"
   >
-    <div
-      class="storytype-flip-book__stage"
-      :style="{ transform: `translateX(${Math.round(offset)}px)` }"
-    >
+    <div class="storytype-flip-book__stage" :style="stageStyle">
       <img
         v-if="leftUrl !== null"
         ref="leftImage"
@@ -58,16 +61,21 @@
           :key="strip.key"
           class="storytype-flip-book__strip"
           :class="{ 'storytype-flip-book__strip--plain': strip.background === null }"
-          :style="{
-            backgroundImage: strip.background ?? undefined,
-            backgroundSize: backgroundSize,
-            backgroundPosition: strip.backgroundPosition,
-            width: stripWidthPx,
-            height: pageHeightPx,
-            transform: strip.transform,
-            zIndex: strip.z,
-          }"
+          :style="stripStyle(strip)"
         >
+          <div
+            v-if="top && strip.background !== null"
+            class="storytype-flip-book__strip-image"
+            :style="{
+              backgroundImage: strip.background,
+              backgroundSize: `${pageHeight}px ${pageWidth}px`,
+              backgroundPosition: transposedPosition(strip.backgroundPosition),
+              width: pageHeightPx,
+              height: stripWidthPx,
+              transform: TRANSPOSE,
+              transformOrigin: '0 0',
+            }"
+          />
           <div
             v-show="strip.lighting !== ''"
             class="storytype-flip-book__light"
@@ -82,6 +90,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
+  dragInFlipSpace,
   ease,
   type FlipDirection,
   type FlipParameters,
@@ -89,7 +98,10 @@ import {
   horizontalExtent,
   type LeafStrip,
   type PagesOnScreen,
+  sizeInFlipSpace,
   stripWidth,
+  TRANSPOSE,
+  transposedPosition,
   turnOpacity,
 } from '../../../utils/page-flip';
 import type { FlipBookEmits, FlipBookProps } from './FlipBook.types';
@@ -101,6 +113,7 @@ const props = withDefaults(defineProps<FlipBookProps>(), {
   perspective: 2400,
   ambient: 0.4,
   gloss: 0.6,
+  binding: 'side',
   openPages: 'auto',
   twoPageMinWidth: 640,
   cover: true,
@@ -126,12 +139,22 @@ const root = ref<HTMLDivElement>();
 const leftImage = ref<HTMLImageElement | null>(null);
 const rightImage = ref<HTMLImageElement | null>(null);
 
+/** The spine at the top: everything below is measured in flip space (x and y swapped). */
+const top = computed(() => props.binding === 'top');
+
+/** The width and height of the book in flip space: on the side, those of the screen. */
 const width = ref(0);
 const measuredHeight = ref(0);
+/** The aspect of the page images, on screen. */
 const aspect = ref<{ readonly width: number; readonly height: number }>();
+/** The same aspect in flip space. */
+const flipAspect = computed(() =>
+  aspect.value ? sizeInFlipSpace(props.binding, aspect.value) : undefined
+);
 
 const pagesOnScreen = computed<PagesOnScreen>(() => {
   if (props.openPages !== 'auto') return props.openPages;
+  if (top.value) return 1;
   return width.value >= props.twoPageMinWidth ? 2 : 1;
 });
 
@@ -199,23 +222,36 @@ let stopMeasuring: (() => void) | null = null;
 
 const pageWidth = computed(() => Math.floor(width.value / pagesOnScreen.value));
 const pageHeight = computed(() =>
-  aspect.value
-    ? Math.round((pageWidth.value * aspect.value.height) / aspect.value.width)
+  flipAspect.value
+    ? Math.round((pageWidth.value * flipAspect.value.height) / flipAspect.value.width)
     : Math.round(measuredHeight.value)
 );
 const marginX = computed(() => (width.value - pageWidth.value * pagesOnScreen.value) / 2);
-const rootStyle = computed(() =>
-  aspect.value
-    ? {
-        aspectRatio: `${aspect.value.width * pagesOnScreen.value} / ${aspect.value.height}`,
-      }
-    : {}
-);
-const pageStyle = (left: number) => ({
-  left: `${left}px`,
-  width: `${pageWidth.value}px`,
-  height: `${pageHeight.value}px`,
+const rootStyle = computed(() => {
+  if (!aspect.value) return {};
+  const { width: w, height: h } = aspect.value;
+  const n = pagesOnScreen.value;
+  return { aspectRatio: top.value ? `${w} / ${h * n}` : `${w * n} / ${h}` };
 });
+/**
+ * A page lying flat at `left` (in flip space). With the spine at the top, the
+ * image is laid out on screen orientation and reflected: the stage reflects it
+ * again, and it stands upright.
+ */
+const pageStyle = (left: number) =>
+  top.value
+    ? {
+        left: `${left}px`,
+        width: `${pageHeight.value}px`,
+        height: `${pageWidth.value}px`,
+        transform: TRANSPOSE,
+        transformOrigin: '0 0',
+      }
+    : {
+        left: `${left}px`,
+        width: `${pageWidth.value}px`,
+        height: `${pageHeight.value}px`,
+      };
 const leftStyle = computed(() => pageStyle(marginX.value));
 const rightStyle = computed(() => pageStyle(width.value / 2));
 
@@ -251,6 +287,24 @@ const opacity = computed(() =>
 const stripWidthPx = computed(() => `${stripWidth(pageWidth.value, props.strips)}px`);
 const pageHeightPx = computed(() => `${pageHeight.value}px`);
 const backgroundSize = computed(() => `${pageWidth.value}px ${pageHeight.value}px`);
+/** A strip of the leaf; with the spine at the top, its image goes in a reflected child. */
+const stripStyle = (strip: LeafStrip) =>
+  top.value
+    ? {
+        width: stripWidthPx.value,
+        height: pageHeightPx.value,
+        transform: strip.transform,
+        zIndex: strip.z,
+      }
+    : {
+        backgroundImage: strip.background ?? undefined,
+        backgroundSize: backgroundSize.value,
+        backgroundPosition: strip.backgroundPosition,
+        width: stripWidthPx.value,
+        height: pageHeightPx.value,
+        transform: strip.transform,
+        zIndex: strip.z,
+      };
 
 /*
  * The centring (the original's centering): the cover and the last page, when
@@ -278,6 +332,13 @@ const rightBound = computed(() => {
 const targetOffset = computed(() =>
   Math.round(width.value / 2 - (leftBound.value + rightBound.value) / 2)
 );
+/** The stage slides along the flip to centre the book; with the spine at the top, reflected. */
+const stageStyle = computed(() => {
+  const slide = `translateX(${Math.round(offset.value)}px)`;
+  return top.value
+    ? { transform: `${TRANSPOSE} ${slide}`, transformOrigin: '0 0' }
+    : { transform: slide };
+});
 
 watch(flipFaces, faces => {
   if (faces === null) return;
@@ -512,7 +573,7 @@ watch(
 
 // From one to two open (or with the cover switched), the pairs change: the
 // flip under way stops, and the book opens on the pair of the reference page.
-watch([pagesOnScreen, () => props.cover], () => {
+watch([pagesOnScreen, () => props.cover, () => props.binding], () => {
   flipId++;
   waitingForImages = false;
   direction.value = null;
@@ -571,19 +632,22 @@ function onPointerDown(event: PointerEvent): void {
 
 function onPointerMove(event: PointerEvent): void {
   if (dragStart === null) return;
-  const x = event.clientX - dragStart.x;
-  const y = event.clientY - dragStart.y;
-  // Vertically it is page scrolling, not a flip.
-  if (Math.abs(y) > Math.abs(x)) return;
+  const { along, across } = dragInFlipSpace(
+    props.binding,
+    event.clientX - dragStart.x,
+    event.clientY - dragStart.y
+  );
+  // Across the flip it is page scrolling, not a flip.
+  if (Math.abs(across) > Math.abs(along)) return;
   dragging.value = true;
-  const towards: FlipDirection = x > 0 ? 'backward' : 'forward';
+  const towards: FlipDirection = along > 0 ? 'backward' : 'forward';
   const allowed = towards === 'forward' ? canGoForward.value : canGoBack.value;
-  if (allowed && Math.abs(x) >= MIN_SWIPE_PX) {
+  if (allowed && Math.abs(along) >= MIN_SWIPE_PX) {
     startFlip(towards, 'user', false);
   }
   // The leaf follows the pointer even without animation: it is direct manipulation.
   if (direction.value === towards && phase === 'dragging') {
-    progress.value = Math.min(1, Math.abs(x) / Math.max(1, pageWidth.value));
+    progress.value = Math.min(1, Math.abs(along) / Math.max(1, pageWidth.value));
   }
 }
 
@@ -599,8 +663,12 @@ function onPointerUp(): void {
 /** The original's onResize: measures, and forgets how far the last leaf went. */
 function measure(): void {
   if (root.value === undefined) return;
-  width.value = root.value.clientWidth;
-  measuredHeight.value = root.value.clientHeight;
+  const size = sizeInFlipSpace(props.binding, {
+    width: root.value.clientWidth,
+    height: root.value.clientHeight,
+  });
+  width.value = size.width;
+  measuredHeight.value = size.height;
   minX.value = Number.POSITIVE_INFINITY;
   maxX.value = Number.NEGATIVE_INFINITY;
   if (!centerMeasured && width.value > 0) {
@@ -646,6 +714,16 @@ onBeforeUnmount(() => {
     cursor: grabbing;
   }
 
+  /* With the spine at the top, the other way round. */
+  &--top {
+    touch-action: pan-x;
+  }
+
+  /* The light goes over the reflected image of the strip. */
+  &--top &__light {
+    position: relative;
+  }
+
   &__stage {
     position: absolute;
     inset: 0;
@@ -676,6 +754,13 @@ onBeforeUnmount(() => {
     &--plain {
       background-color: #ddd;
     }
+  }
+
+  &__strip-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-repeat: no-repeat;
   }
 
   &__light {

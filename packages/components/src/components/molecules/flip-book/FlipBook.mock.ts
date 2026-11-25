@@ -47,6 +47,23 @@ export const flipBookTwoPagesWithCoverMock: FlipBookProps = {
   cover: true,
 };
 
+/** Five landscape sheets bound at the top, like a notepad: one open at a time. */
+export const flipBookTopMock: FlipBookProps = {
+  pages: generateNumberedPages(5, 400, 300),
+  page: 0,
+  binding: 'top',
+  openPages: 1,
+};
+
+/** Six landscape sheets bound at the top, two open like a wall calendar, the first alone as a cover. */
+export const flipBookTopTwoPagesMock: FlipBookProps = {
+  pages: generateNumberedPages(6, 400, 300),
+  page: 0,
+  binding: 'top',
+  openPages: 2,
+  cover: true,
+};
+
 export const generateMockData = (): FlipBookType => {
   const props: FlipBookProps = { ...flipBookMock, pages: generateNumberedPages(5) };
   const models: FlipBookModels = {};
