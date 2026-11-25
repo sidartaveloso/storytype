@@ -102,6 +102,6 @@ onde vêm, como a licença pede.
   `PointerEvent` do jsdom, então o spec cria o evento; e o jsdom não carrega
   imagens, então o spec dá `complete` às imagens. O componente é o mesmo.
 - Gates de 2026-11-24: `pnpm lint` (só o aviso antigo do `CardAction`),
-  `pnpm typecheck`, `pnpm test` (217 specs e 131 stories no Chromium, com
+  `pnpm typecheck`, `pnpm test` (218 specs e 131 stories no Chromium, com
   a11y), `pnpm build` e `storytype analyze` em 96%, como antes, com 18 de 18
   componentes em 100%. O `normalize` não tem nada a mudar.
