@@ -96,7 +96,8 @@ somewhere else, build the layer yourself with `createSoundLayer` and your own
 | `layer.setMicrophoneOpen(open)` | Silences everything while a microphone listens |
 | `createWebAudioEngine(options)` | The engine: files fetched and decoded once; recipes called on each play |
 | `SYNTHESIZED_SOUNDS` | 25 recipes, no files (see the catalogue below) |
-| `EARSHOT_SOUNDS`, `earshotPack(url)` | 28 earshot clips (MIT), files in `@storytype/sounds/files/earshot`; `url` maps a file name to where your app serves it |
+| `EARSHOT_SOUNDS`, `earshotPack(url)` | 28 earshot clips, created by Leon Lin (MIT), files in `@storytype/sounds/files/earshot`; `url` maps a file name to where your app serves it |
+| `EARSHOT_CREDIT`, `creditsFor(ids)` | The credit of the earshot clips, as data, and the credits of the sounds an app uses |
 | `SOUND_LEVELS`, `preferencesForLevel`, `levelOfPreferences` | High, medium, low and off, for a level picker |
 | `installUnlock(targets, layer)`, `browserStorage(window)`, `memoryStorage()` | The pieces `createBrowserSounds` is made of |
 
@@ -116,7 +117,18 @@ Ticks and pops for small steps; chimes and an arpeggio for milestones; cloth,
 air, thumps and slaps for physical movements; hums, sparks, pings and chirps
 for small electronics. Each one takes the gain and the pitch of the map.
 
-**earshot clips** (`EARSHOT_SOUNDS`, `earshotPack`): `hover_tick/detent`, `hover_tick/ping`, `pro_hover_tick/detent`, `pro_click/soft`, `pro_click/tink`, `pro_tap/soft`, `pro_tap/glass`, `toggle/on`, `toggle/off`, `toggle/latch`, `toggle/rocker`, `toggle/micro`, `swipe/paper`, `swipe/glide`, `pro_zip/down`, `pro_zip/down_warm`, `ui_pop/soft`, `ui_pop/boop`, `pro_pop/chirp`, `pro_pop/thup`, `pro_pop_in/deep`, `mallet/celesta`, `mallet/pluck`, `mallet/up4`, `notify/mid_wood`, `notify/mid_tine`, `pro_notify/ding_1822`, `pro_logo_sting/taps_tone`. Clips of
+**earshot clips** (`EARSHOT_SOUNDS`, `earshotPack`).
+
+> **Credit.** These sounds were created by **Leon Lin** in
+> [earshot](https://github.com/Leonxlnx/earshot) (MIT,
+> [site](https://leonxlnx.github.io/earshot-site/)). The credit covers the
+> earshot clips only: not the `SYNTHESIZED_SOUNDS`, nor any other sound of
+> this package. It is also data: `EARSHOT_CREDIT` (author, work, licence,
+> links and a ready line, "Sounds by Leon Lin, from earshot (MIT)"), on each
+> clip as `credit`, and `creditsFor(ids)` gives the credits of the sounds an
+> app actually uses, for its credits screen.
+
+The clips: `hover_tick/detent`, `hover_tick/ping`, `pro_hover_tick/detent`, `pro_click/soft`, `pro_click/tink`, `pro_tap/soft`, `pro_tap/glass`, `toggle/on`, `toggle/off`, `toggle/latch`, `toggle/rocker`, `toggle/micro`, `swipe/paper`, `swipe/glide`, `pro_zip/down`, `pro_zip/down_warm`, `ui_pop/soft`, `ui_pop/boop`, `pro_pop/chirp`, `pro_pop/thup`, `pro_pop_in/deep`, `mallet/celesta`, `mallet/pluck`, `mallet/up4`, `notify/mid_wood`, `notify/mid_tine`, `pro_notify/ding_1822`, `pro_logo_sting/taps_tone`. Clips of
 [earshot](https://github.com/Leonxlnx/earshot) 0.4.0, sounds made in code, under
 the MIT licence, which ships in `files/earshot/LICENSE-EARSHOT.md`.
 `pnpm --filter @storytype/sounds extract:earshot --cache <folder>` cuts them
