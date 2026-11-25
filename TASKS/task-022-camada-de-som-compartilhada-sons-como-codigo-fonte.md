@@ -126,7 +126,8 @@ Proposta, a confirmar na revisão:
   `EARSHOT_SOUNDS` e de `earshotPack`, o `LICENSE-EARSHOT.md` e a story do
   catálogo dizem "sons criados por Leon Lin no earshot (MIT)", com o
   repositório e o site, e que o crédito vale só para esses recortes.
-  Proposta, para Sidarta Veloso decidir: o crédito também como dado,
+  O crédito também como dado (aprovado por Sidarta Veloso em 2026-11-25:
+  "Boa, gostei. Gostei, pode aprovar."):
   `EARSHOT_CREDIT` (autor, obra, licença, links e a linha pronta), em cada
   recorte como `credit`, e `creditsFor(ids)`, que dá os créditos só dos sons
   que um app usa. O tipo `SoundCredit` serve a outros catálogos que vierem.
