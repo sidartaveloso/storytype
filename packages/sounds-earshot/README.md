@@ -17,14 +17,10 @@ Português: [README.pt-BR.md](./README.pt-BR.md).
 
 ## What is in it
 
-- **925 sounds** in earshot's 11 groups: Interface (165), Film and motion
-  (214), Everyday things (199), Kitchen (30), Animals (24), People (21),
-  Vehicles (12), Weather and places (46), Games and action (100), Drums (45),
-  Notes and loops (69).
-- Every sound of earshot 1.0.0 as its site publishes it (922), and three
-  members of earshot's bank the site leaves out, kept from earshot 0.4.0,
-  whose site published them: `notify/m0` and `notify/m3` (cut at 1.8 s) and
-  `pro_notify/ding_1822`. The bank is the same in both versions.
+- **922 sounds**, every one earshot 1.0.0 publishes, in its 11 groups:
+  Interface (162), Film and motion (214), Everyday things (199), Kitchen (30),
+  Animals (24), People (21), Vehicles (12), Weather and places (46), Games and
+  action (100), Drums (45), Notes and loops (69).
 - 455 made from recordings in the public domain (558 recordings and
   collections credited); 49 loops of about 6 s.
 - **One level**: every sound brought to -21 LUFS (integrated, EBU R128), never

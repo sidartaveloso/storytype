@@ -3,9 +3,8 @@ import { EARSHOT_DATA } from '../data/earshot';
 import type { EarshotPackOptions, EarshotSound } from './catalogue.types';
 
 /*
- * The earshot catalogue: every sound earshot's site publishes, and the
- * members of earshot's bank it does not (kept from earshot 0.4.0), all at
- * one level. Sounds created by Leon Lin in earshot (MIT); those made from
+ * The earshot catalogue: every sound earshot's site publishes, all at one
+ * level. Sounds created by Leon Lin in earshot (MIT); those made from
  * recordings also credit who recorded them (public domain, CC0 1.0). An id is
  * earshot's own (`swipe/paper`); when a later earshot renders an id
  * differently, that take comes in as `swipe/paper@<version>`, and the one
