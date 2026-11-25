@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, fn, userEvent, within } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import {
   generateMockData,
   playbackClosedMock,
@@ -120,3 +121,9 @@ export const Styles: Story = {
     expect(position.lineHeight).toBe('13px');
   },
 };
+
+/**
+ * Responsive — the controls at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(PlaybackControls) };

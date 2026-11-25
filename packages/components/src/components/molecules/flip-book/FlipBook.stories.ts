@@ -1,9 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { responsive } from '../../../../.storybook/responsive';
 import { visiblePages } from '../../../utils/page-flip';
 import {
+  flipBookCalendarMock,
+  flipBookCatalogueMock,
+  flipBookMagazineMock,
+  flipBookMenuMock,
+  flipBookNotepadMock,
   flipBookOnePageMock,
+  flipBookPictureBookMock,
   flipBookTopMock,
   flipBookTopTwoPagesMock,
   flipBookTwoPagesMock,
@@ -48,7 +55,7 @@ const meta: Meta<typeof FlipBook> = {
     binding: { control: 'select', options: ['side', 'top'] },
   },
   args: { ...generateMockData().props, onFlip: fn() },
-  render: args => ({
+  render: (args, context) => ({
     components: { FlipBook },
     setup() {
       const page = ref(args.page);
@@ -58,12 +65,28 @@ const meta: Meta<typeof FlipBook> = {
           page.value = next;
         }
       );
+      // How many pages the book opens: the prop, or, in auto, what the book says.
+      const shell = ref<HTMLElement>();
+      const measured = ref<1 | 2>(1);
+      let observer: MutationObserver | undefined;
+      onMounted(() => {
+        const book = shell.value?.querySelector('.storytype-flip-book');
+        const read = () => {
+          measured.value = book?.getAttribute('data-open-pages') === '2' ? 2 : 1;
+        };
+        read();
+        if (book) {
+          observer = new MutationObserver(read);
+          observer.observe(book, { attributes: true, attributeFilter: ['data-open-pages'] });
+        }
+      });
+      onBeforeUnmount(() => observer?.disconnect());
+      const open = computed(() =>
+        args.openPages === 2 || args.openPages === 1 ? args.openPages : measured.value
+      );
       const total = computed(() => args.pages.length);
       const visible = computed(() =>
-        visiblePages(page.value, total.value, {
-          open: args.openPages === 2 ? 2 : 1,
-          cover: args.cover ?? true,
-        })
+        visiblePages(page.value, total.value, { open: open.value, cover: args.cover ?? true })
       );
       const first = computed(() => visible.value[0] ?? 0);
       const last = computed(() => visible.value.at(-1) ?? 0);
@@ -81,9 +104,12 @@ const meta: Meta<typeof FlipBook> = {
       const flip = (to: number) => {
         page.value = to;
       };
-      const width = args.binding === 'top' ? '400px' : args.openPages === 2 ? '672px' : '300px';
+      const width =
+        (context.parameters.bookWidth as string | undefined) ??
+        (args.binding === 'top' ? '400px' : args.openPages === 2 ? '672px' : '300px');
       return {
         args,
+        shell,
         page,
         total,
         first,
@@ -96,7 +122,7 @@ const meta: Meta<typeof FlipBook> = {
       };
     },
     template: `
-      <div :style="{ maxWidth: width, padding: '8px 8px 8px 24px' }">
+      <div ref="shell" :style="{ maxWidth: width, padding: '8px 8px 8px 24px' }">
         <FlipBook v-bind="args" :page="page" @flip="flip" />
         <p aria-live="polite">{{ caption }}</p>
         <button type="button" :disabled="first === 0" @click="previous">Previous</button>
@@ -238,6 +264,157 @@ export const SpineAtTheTopTwoPages: Story = {
     expect(upper && lower && Math.round(lower.left - upper.left)).toBe(0);
     await expect(canvas.getByText('Pages 2 and 3 of 6')).toBeInTheDocument();
   },
+};
+
+/*
+ * Use cases — the same component for any publication made of pages. The
+ * content is invented: no brand, place or person in it exists.
+ */
+
+/**
+ * Use case: a picture book. In `auto`, one page on a narrow screen and two
+ * across the spine from 640 px, the cover alone on the right.
+ */
+export const PictureBook: Story = {
+  name: 'Use case: picture book',
+  args: { ...flipBookPictureBookMock },
+  parameters: { bookWidth: '720px' },
+};
+
+/** Use case: a magazine. The cover alone, then the spreads, and an advert on the back. */
+export const Magazine: Story = {
+  name: 'Use case: magazine',
+  args: { ...flipBookMagazineMock },
+  parameters: { bookWidth: '760px' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await waitFor(
+      () => {
+        expect(state(canvasElement).turning).toBe(false);
+        expect(canvas.getByText('Pages 2 and 3 of 6')).toBeInTheDocument();
+      },
+      { timeout: 4_000 }
+    );
+  },
+};
+
+/** Use case: a product catalogue, two products to a page. */
+export const ProductCatalogue: Story = {
+  name: 'Use case: product catalogue',
+  args: { ...flipBookCatalogueMock },
+  parameters: { bookWidth: '760px' },
+};
+
+/** Use case: a café menu, one page at a time, with a softer gloss. */
+export const CafeMenu: Story = {
+  name: 'Use case: café menu',
+  args: { ...flipBookMenuMock },
+  parameters: { bookWidth: '360px' },
+};
+
+/**
+ * Use case: a wall calendar, with the spine at the top. Each month is a
+ * picture above and its days below; the leaf turns upwards.
+ */
+export const WallCalendar: Story = {
+  name: 'Use case: wall calendar (spine at the top)',
+  args: { ...flipBookCalendarMock },
+  parameters: { bookWidth: '480px' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await waitFor(
+      () => {
+        expect(state(canvasElement).turning).toBe(false);
+        expect(canvas.getByText('Pages 2 and 3 of 9')).toBeInTheDocument();
+      },
+      { timeout: 4_000 }
+    );
+  },
+};
+
+/** Use case: a field notepad, with the spine at the top, one sheet at a time. */
+export const Notepad: Story = {
+  name: 'Use case: field notepad (spine at the top)',
+  args: { ...flipBookNotepadMock },
+  parameters: { bookWidth: '320px' },
+};
+
+const MODELS = [
+  {
+    title: 'Side spine, one page',
+    note: 'A menu, a phone screen, a slide deck.',
+    props: { ...flipBookMenuMock },
+  },
+  {
+    title: 'Side spine, two pages, cover',
+    note: 'Magazines, books and catalogues.',
+    props: { ...flipBookMagazineMock },
+  },
+  {
+    title: 'Spine at the top',
+    note: 'Calendars and notepads: the leaf turns upwards.',
+    props: { ...flipBookCalendarMock },
+  },
+] as const;
+
+/**
+ * The models side by side: the spine on the side with one page or two, and
+ * the spine at the top. One button turns every book; each one can be dragged.
+ */
+export const Models: Story = {
+  render: () => ({
+    components: { FlipBook },
+    setup() {
+      const pages = ref(MODELS.map(() => 0));
+      const step = (direction: 1 | -1) => {
+        pages.value = MODELS.map((model, i) => {
+          const current = pages.value[i] ?? 0;
+          const open = model.props.openPages === 2 ? 2 : 1;
+          const visible = visiblePages(current, model.props.pages.length, {
+            open,
+            cover: model.props.cover ?? true,
+          });
+          const edge = direction === 1 ? (visible.at(-1) ?? current) : (visible[0] ?? current);
+          return Math.min(model.props.pages.length - 1, Math.max(0, edge + direction));
+        });
+      };
+      return { models: MODELS, pages, step };
+    },
+    template: `
+      <div style="padding: 8px 8px 8px 24px">
+        <div style="display: grid; grid-template-columns: 1fr 2fr 1.4fr; gap: 28px; align-items: start">
+          <figure v-for="(model, i) in models" :key="model.title" style="margin: 0">
+            <FlipBook v-bind="model.props" :page="pages[i]" @flip="to => (pages[i] = to)" />
+            <figcaption style="margin-top: 10px; font: 600 13px/1.4 system-ui, sans-serif; color: #111827">
+              {{ model.title }}
+              <span style="display: block; font-weight: 400; color: #4b5468">{{ model.note }}</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p style="display: flex; gap: 8px">
+          <button type="button" @click="step(-1)">Previous in every book</button>
+          <button type="button" @click="step(1)">Next in every book</button>
+        </p>
+      </div>`,
+  }),
+};
+
+const responsiveBook = responsive((args, context) => {
+  const render = meta.render;
+  if (render === undefined) throw new Error('The FlipBook stories need their render.');
+  return render(args as never, context as never);
+});
+
+/**
+ * Responsive — the picture book at a phone, a tablet and a desktop width: one
+ * page on the phone, two across the spine from 640 px (§9.6 of the standard).
+ */
+export const Responsive: Story = {
+  ...responsiveBook,
+  args: { ...flipBookPictureBookMock },
+  parameters: { ...responsiveBook.parameters, bookWidth: '100%' },
 };
 
 /**
