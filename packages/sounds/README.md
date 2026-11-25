@@ -30,8 +30,9 @@ pnpm add @storytype/sounds
     ±1 dB so repeats feel alive;
   - `play()` returns what played, or why it stayed silent.
 
-The map, the brand sounds and the files belong to your project (with their
-licences). This package is the layer.
+The layer and a catalogue of generic sounds live here. The map (which
+movement plays which sound, in your domain's words) and your brand sounds
+belong to your project.
 
 ## Usage
 
@@ -94,7 +95,8 @@ somewhere else, build the layer yourself with `createSoundLayer` and your own
 | `layer.subscribe(listener)` | Follows the preferences; returns the unsubscribe |
 | `layer.setMicrophoneOpen(open)` | Silences everything while a microphone listens |
 | `createWebAudioEngine(options)` | The engine: files fetched and decoded once; recipes called on each play |
-| `SYNTHESIZED_SOUNDS` | Recipes, no files: `synth/tick`, `synth/pop`, `synth/chime`, `synth/success`, `synth/toggle-on`, `synth/toggle-off`, `synth/page-turn` |
+| `SYNTHESIZED_SOUNDS` | 25 recipes, no files (see the catalogue below) |
+| `EARSHOT_SOUNDS`, `earshotPack(url)` | 28 earshot clips (MIT), files in `@storytype/sounds/files/earshot`; `url` maps a file name to where your app serves it |
 | `SOUND_LEVELS`, `preferencesForLevel`, `levelOfPreferences` | High, medium, low and off, for a level picker |
 | `installUnlock(targets, layer)`, `browserStorage(window)`, `memoryStorage()` | The pieces `createBrowserSounds` is made of |
 
@@ -104,6 +106,26 @@ loudness), start them at `at`, and multiply your frequencies by `rate`.
 
 The `SoundToggle` of `@storytype/components` is a ready mute button for a
 layer.
+
+## The catalogue
+
+**Synthesised in code** (`SYNTHESIZED_SOUNDS`, no file, no third-party
+licence): `synth/tick`, `synth/pop`, `synth/chime`, `synth/success`, `synth/toggle-on`, `synth/toggle-off`, `synth/page-turn`, `synth/cloth-grab`, `synth/cloth-drag`, `synth/whoosh-turn`, `synth/thump-short`, `synth/swish-tap`, `synth/fall-slap`, `synth/whoosh-fall`, `synth/fall-side`, `synth/slap`, `synth/slide-down`, `synth/settle-soft`, `synth/double-knock`, `synth/hum-falling`, `synth/charge-spark`, `synth/ping-bright`, `synth/switch-amplify`, `synth/data-chirps`, `synth/boot-arpeggio`.
+
+Ticks and pops for small steps; chimes and an arpeggio for milestones; cloth,
+air, thumps and slaps for physical movements; hums, sparks, pings and chirps
+for small electronics. Each one takes the gain and the pitch of the map.
+
+**earshot clips** (`EARSHOT_SOUNDS`, `earshotPack`): `hover_tick/detent`, `hover_tick/ping`, `pro_hover_tick/detent`, `pro_click/soft`, `pro_click/tink`, `pro_tap/soft`, `pro_tap/glass`, `toggle/on`, `toggle/off`, `toggle/latch`, `toggle/rocker`, `toggle/micro`, `swipe/paper`, `swipe/glide`, `pro_zip/down`, `pro_zip/down_warm`, `ui_pop/soft`, `ui_pop/boop`, `pro_pop/chirp`, `pro_pop/thup`, `pro_pop_in/deep`, `mallet/celesta`, `mallet/pluck`, `mallet/up4`, `notify/mid_wood`, `notify/mid_tine`, `pro_notify/ding_1822`, `pro_logo_sting/taps_tone`. Clips of
+[earshot](https://github.com/Leonxlnx/earshot) 0.4.0, sounds made in code, under
+the MIT licence, which ships in `files/earshot/LICENSE-EARSHOT.md`.
+`pnpm --filter @storytype/sounds extract:earshot --cache <folder>` cuts them
+again from earshot's site (needs ffmpeg).
+
+```ts
+// Copy node_modules/@storytype/sounds/files/earshot to public/sounds, then:
+const pack = { ...SYNTHESIZED_SOUNDS, ...earshotPack(file => `/sounds/${file}`) };
+```
 
 ## License
 

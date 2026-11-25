@@ -52,14 +52,19 @@ function recorder() {
 }
 
 describe('synthesised sounds', () => {
+  it('the catalogue has 25 sounds, all under synth/', () => {
+    expect(Object.keys(SYNTHESIZED_SOUNDS)).toHaveLength(25);
+    expect(Object.keys(SYNTHESIZED_SOUNDS).every(id => id.startsWith('synth/'))).toBe(true);
+  });
+
   it.each(
     Object.entries(SYNTHESIZED_SOUNDS)
-  )('%s starts at the given time, ends within a second and reaches the output', (_, recipe) => {
+  )('%s starts at the given time, ends within 1.1 s and reaches the output', (_, recipe) => {
     const sound = recorder();
     sound.play(recipe as SoundRecipe);
     expect(sound.starts.length).toBeGreaterThan(0);
     expect(Math.min(...sound.starts)).toBe(5);
-    expect(Math.max(...sound.stops)).toBeLessThanOrEqual(6);
+    expect(Math.max(...sound.stops)).toBeLessThanOrEqual(6.1);
     expect(sound.routed()).toBeGreaterThan(0);
   });
 

@@ -229,6 +229,9 @@ importers:
 
   packages/sounds:
     devDependencies:
+      '@types/node':
+        specifier: ^20.19.43
+        version: 20.19.43
       tsup:
         specifier: ^8.0.2
         version: 8.5.1(@swc/core@1.15.47)(jiti@2.6.1)(postcss@8.5.25)(typescript@5.9.3)
