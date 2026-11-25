@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [vue()],
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.spec.ts'],
+    // The specs of the library and those of the Storybook introduction.
+    include: ['src/**/*.spec.ts', '.storybook/**/*.spec.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
