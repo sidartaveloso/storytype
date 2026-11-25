@@ -4,6 +4,8 @@ import { computed, ref, watch } from 'vue';
 import { visiblePages } from '../../../utils/page-flip';
 import {
   flipBookOnePageMock,
+  flipBookTopMock,
+  flipBookTopTwoPagesMock,
   flipBookTwoPagesMock,
   flipBookTwoPagesWithCoverMock,
   generateMockData,
@@ -18,7 +20,9 @@ import FlipBook from './FlipBook.vue';
  * open page (`page`), and the book turns the leaf to an adjacent page or jumps
  * to a distant one. Dragging or swiping turns the leaf too, and emits `flip`
  * with the first visible page. With two pages open, the first can stand alone
- * as a cover, and a lone cover or last page sits in the centre. The drawing is
+ * as a cover, and a lone cover or last page sits in the centre. With
+ * `binding: 'top'` the spine is at the top, as on a notepad or a wall
+ * calendar: the pages stack and the leaf turns upwards. The drawing is
  * decorative (`aria-hidden`): the caller provides the text, as the caption and
  * buttons of these stories do.
  */
@@ -32,7 +36,8 @@ const meta: Meta<typeof FlipBook> = {
         component:
           'A book of page images whose leaf turns in 3D, curling in strips with light and ' +
           'shadow. One page open, two across the spine, or `auto` by the container width; ' +
-          'the first page can open alone as a cover. `page` is controlled by the caller; ' +
+          'the first page can open alone as a cover. With `binding: top` the spine is at the ' +
+          'top and the leaf turns upwards. `page` is controlled by the caller; ' +
           'dragging turns the leaf and emits `flip`. Decorative for screen readers: the ' +
           'caller provides the text.',
       },
@@ -40,6 +45,7 @@ const meta: Meta<typeof FlipBook> = {
   },
   argTypes: {
     openPages: { control: 'select', options: [1, 2, 'auto'] },
+    binding: { control: 'select', options: ['side', 'top'] },
   },
   args: { ...generateMockData().props, onFlip: fn() },
   render: args => ({
@@ -75,7 +81,7 @@ const meta: Meta<typeof FlipBook> = {
       const flip = (to: number) => {
         page.value = to;
       };
-      const width = args.openPages === 2 ? '672px' : '300px';
+      const width = args.binding === 'top' ? '400px' : args.openPages === 2 ? '672px' : '300px';
       return {
         args,
         page,
@@ -174,6 +180,62 @@ export const TwoPagesWithCover: Story = {
       },
       { timeout: 4_000 }
     );
+    await expect(canvas.getByText('Pages 2 and 3 of 6')).toBeInTheDocument();
+  },
+};
+
+/**
+ * The spine at the top — a notepad: the sheet turns upwards, around the
+ * horizontal spine. Drag it up to turn it, or use the buttons.
+ */
+export const SpineAtTheTop: Story = {
+  name: 'Spine at the top',
+  args: { ...flipBookTopMock },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const book = canvasElement.querySelector('.storytype-flip-book') as HTMLElement;
+    // Taller than wide, like the sheet, and the vertical drag is the book's.
+    await waitFor(() => expect(book.getBoundingClientRect().height).toBeGreaterThan(0));
+    expect(getComputedStyle(book).touchAction).toBe('pan-x');
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await waitFor(
+      () => {
+        const now = state(canvasElement);
+        expect(now.pages).toEqual([args.pages[1]]);
+        expect(now.page).toBe('1');
+        expect(now.turning).toBe(false);
+      },
+      { timeout: 3_000 }
+    );
+    await expect(canvas.getByText('Page 2 of 5')).toBeInTheDocument();
+  },
+};
+
+/**
+ * The spine at the top, two sheets open — a wall calendar: the sheet turned
+ * stays above, the one to come below; the first opens alone as a cover.
+ */
+export const SpineAtTheTopTwoPages: Story = {
+  name: 'Spine at the top, two pages, with cover',
+  args: { ...flipBookTopTwoPagesMock },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(state(canvasElement).pages).toEqual([args.pages[0]]);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+    await waitFor(
+      () => {
+        const now = state(canvasElement);
+        expect(now.pages).toEqual(args.pages.slice(1, 3));
+        expect(now.turning).toBe(false);
+      },
+      { timeout: 4_000 }
+    );
+    // The two sheets one above the other: the second starts where the first ends.
+    const [upper, lower] = [...canvasElement.querySelectorAll('img')].map(img =>
+      img.getBoundingClientRect()
+    );
+    expect(upper && lower && Math.round(lower.top - upper.bottom)).toBe(0);
+    expect(upper && lower && Math.round(lower.left - upper.left)).toBe(0);
     await expect(canvas.getByText('Pages 2 and 3 of 6')).toBeInTheDocument();
   },
 };

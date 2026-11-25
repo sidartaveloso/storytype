@@ -2,6 +2,7 @@
  * Adapted from flipbook-vue 1.0.0-beta.4 (https://github.com/ts1/flipbook-vue),
  * MIT, © 2019-2023 Takeshi Sone; see LICENSE-FLIPBOOK-VUE.md.
  */
+import type { Binding } from '../../../utils/page-flip';
 
 /**
  * FlipBook — a book open on one page or on two, across the spine, whose leaf
@@ -24,6 +25,12 @@ export interface FlipBookModels {}
  * least `twoPageMinWidth` px wide).
  */
 export type FlipBookOpenPages = 1 | 2 | 'auto';
+
+/**
+ * Where the spine is: `side` (a book: the leaf turns to the left) or `top` (a
+ * notepad or a wall calendar: the leaf turns upwards).
+ */
+export type FlipBookBinding = Binding;
 
 export interface FlipBookProps {
   /** The pages, as image URLs (SVG data URLs work), all with the same aspect ratio. */
@@ -48,13 +55,24 @@ export interface FlipBookProps {
   /** Ambient light (0 to 1) and gloss (0 to 1). Defaults 0.4 and 0.6, as in the original. */
   ambient?: number;
   gloss?: number;
-  /** How many pages open: 1, 2, or `auto`. Default `auto`. */
+  /**
+   * Where the spine is. Default `side`. With `top`, the pages stack one above
+   * the other, the leaf turns upwards and the vertical drag turns it (the
+   * horizontal one scrolls the page).
+   */
+  binding?: FlipBookBinding;
+  /**
+   * How many pages open: 1, 2, or `auto`. Default `auto`. With the spine at the
+   * top, `auto` opens one page: the height of the book follows from its width,
+   * so there is no room to measure for a second one.
+   */
   openPages?: FlipBookOpenPages;
   /** Minimum container width to open on two pages in `auto`. Default 640. */
   twoPageMinWidth?: number;
   /**
-   * The first page opens alone, on the right, as a cover (the original's
-   * `pages[0] === null`). Default true.
+   * The first page opens alone, as a cover: on the right, or at the bottom
+   * with the spine at the top (the original's `pages[0] === null`). Default
+   * true.
    */
   cover?: boolean;
 }

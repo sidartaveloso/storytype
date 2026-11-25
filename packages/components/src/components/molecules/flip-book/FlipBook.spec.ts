@@ -380,3 +380,97 @@ describe('FlipBook on two pages', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe('FlipBook with the spine at the top', () => {
+  const TRANSPOSED = 'matrix(0, 1, 1, 0, 0, 0)';
+
+  /** Drags vertically, from `from` to `to` (in px on screen), and releases. */
+  async function dragVertically(wrapper: Book, from: number, to: number, dx = 0) {
+    const pointer = { button: 0, pointerId: 1 };
+    await point(wrapper, 'pointerdown', { ...pointer, clientX: 100, clientY: from });
+    await point(wrapper, 'pointermove', { ...pointer, clientX: 100 + dx, clientY: to });
+    return {
+      release: () => point(wrapper, 'pointerup', { ...pointer, clientX: 100 + dx, clientY: to }),
+    };
+  }
+
+  /** The page images' natural size, as the browser would report it once loaded. */
+  function loadImagesAs(width: number, height: number, wrapper: Book) {
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(width);
+    vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(height);
+    for (const img of wrapper.findAll('img')) img.element.dispatchEvent(new Event('load'));
+    return nextTick();
+  }
+
+  it('lays the pages upright, reflected twice: by the stage and by themselves', async () => {
+    // The screen is 300 wide and 400 high; in flip space, 400 wide and 300 high.
+    const { wrapper } = mountBook({ binding: 'top' });
+    await nextTick();
+    expect(wrapper.classes()).toContain('storytype-flip-book--top');
+    const stage = wrapper.get<HTMLElement>('.storytype-flip-book__stage').element.style;
+    expect(stage.transform).toBe(`${TRANSPOSED} translateX(0px)`);
+    expect(stage.transformOrigin).toBe('0 0');
+    const page = wrapper.get<HTMLImageElement>('img').element.style;
+    expect([page.width, page.height]).toEqual(['300px', '400px']);
+    expect(page.transform).toBe(TRANSPOSED);
+  });
+
+  it('the book is as tall as the pages stacked: the aspect ratio swaps', async () => {
+    const top = mountBook({ binding: 'top', openPages: 2, cover: false }).wrapper;
+    await loadImagesAs(400, 300, top);
+    expect(top.attributes('style')).toContain('aspect-ratio: 400 / 600');
+    const side = mountBook({ openPages: 2, cover: false }).wrapper;
+    await loadImagesAs(400, 300, side);
+    expect(side.attributes('style')).toContain('aspect-ratio: 800 / 300');
+  });
+
+  it('in auto, it opens one page, however tall the screen', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(2_000);
+    const { wrapper } = mountBook({ binding: 'top' });
+    expect(wrapper.attributes('data-open-pages')).toBe('1');
+  });
+
+  it('dragging up turns to the next page and says so', async () => {
+    const { pages, wrapper } = mountBook({ binding: 'top' });
+    const drag = await dragVertically(wrapper, 350, 150);
+    expect(strips(wrapper)).toHaveLength(20);
+    await drag.release();
+    await vi.advanceTimersByTimeAsync(FLIP_MS);
+    expect(strips(wrapper)).toHaveLength(0);
+    expect(pageUnderneath(wrapper)).toBe(pages[1]);
+    expect(wrapper.emitted('flip')).toEqual([[1]]);
+  });
+
+  it('a horizontal drag does not turn the leaf: it is the page scrolling', async () => {
+    const { wrapper } = mountBook({ binding: 'top' });
+    const drag = await dragVertically(wrapper, 200, 190, -150);
+    expect(strips(wrapper)).toHaveLength(0);
+    await drag.release();
+    expect(wrapper.emitted('flip')).toBeUndefined();
+  });
+
+  it('each strip of the leaf carries its piece of the page in a reflected child', async () => {
+    const { pages, wrapper } = mountBook({ binding: 'top' });
+    await wrapper.setProps({ page: 1 });
+    const front = wrapper.findAll<HTMLElement>('.storytype-flip-book__strip-image');
+    expect(front).toHaveLength(10);
+    const first = front[0]?.element.style;
+    expect(first?.backgroundImage).toContain(encodeURIComponent('<svg').slice(0, 8));
+    expect(first?.backgroundPosition).toBe('0px 0%');
+    expect(first?.transform).toBe(TRANSPOSED);
+    // The strip itself has no image: only the child, under the light.
+    const strip = wrapper.get<HTMLElement>('.storytype-flip-book__strip').element.style;
+    expect(strip.backgroundImage).toBe('');
+    await vi.advanceTimersByTimeAsync(FLIP_MS);
+    expect(pageUnderneath(wrapper)).toBe(pages[1]);
+  });
+
+  it('the side-bound book has no reflection anywhere', () => {
+    const { wrapper } = mountBook();
+    expect(wrapper.classes()).not.toContain('storytype-flip-book--top');
+    expect(wrapper.get<HTMLElement>('.storytype-flip-book__stage').element.style.transform).toBe(
+      'translateX(0px)'
+    );
+    expect(wrapper.get<HTMLImageElement>('img').element.style.transform).toBe('');
+  });
+});
