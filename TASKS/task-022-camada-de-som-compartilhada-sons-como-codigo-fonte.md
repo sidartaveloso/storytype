@@ -120,3 +120,13 @@ Proposta, a confirmar na revisão:
     arquivo.
   - Story `Sound catalogue` no `SoundToggle`: um botão por som, as receitas
     e os recortes servidos pelo próprio Storybook.
+- Crédito a quem criou os sons do earshot (pedido de Sidarta Veloso,
+  2026-11-25: "vale a pena dar os créditos a eles", e só para os sons que
+  vieram de lá, não para o pacote inteiro): os dois READMEs, o JSDoc de
+  `EARSHOT_SOUNDS` e de `earshotPack`, o `LICENSE-EARSHOT.md` e a story do
+  catálogo dizem "sons criados por Leon Lin no earshot (MIT)", com o
+  repositório e o site, e que o crédito vale só para esses recortes.
+  Proposta, para Sidarta Veloso decidir: o crédito também como dado,
+  `EARSHOT_CREDIT` (autor, obra, licença, links e a linha pronta), em cada
+  recorte como `credit`, e `creditsFor(ids)`, que dá os créditos só dos sons
+  que um app usa. O tipo `SoundCredit` serve a outros catálogos que vierem.
