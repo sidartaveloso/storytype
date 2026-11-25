@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, within } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import {
   errorMessageNeutralMock,
   errorMessagePortugueseMock,
@@ -91,3 +92,9 @@ export const Styles: Story = {
     expect(getComputedStyle(button as Element).width).toBe('32px');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(ErrorMessage) };

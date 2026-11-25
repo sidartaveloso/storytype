@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { generateMockData } from './Avatar.mock';
 import Avatar from './Avatar.vue';
 
@@ -123,3 +124,9 @@ export const Interacao: Story = {
     expect(canvasElement).toBeDefined();
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(Avatar) };
