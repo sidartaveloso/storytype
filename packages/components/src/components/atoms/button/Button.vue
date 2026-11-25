@@ -9,7 +9,7 @@
     type="button"
     :disabled="disabled"
     :aria-label="ariaLabel"
-    :aria-pressed="pressed === undefined ? undefined : String(pressed)"
+    :aria-pressed="pressed"
     @click="emit('click', $event)"
   >
     <Icon v-if="icon" :icon="icon" :size="size === 'sm' ? 16 : 18" />
