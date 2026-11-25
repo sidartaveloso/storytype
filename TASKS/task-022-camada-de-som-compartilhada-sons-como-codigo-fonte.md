@@ -97,3 +97,25 @@ Proposta, a confirmar na revisão:
   em 100%; `normalize` sem nada a mudar.
 - Publicação: o processo de release do repositório ainda não conhece o pacote
   novo; entra junto com a decisão do nome e o lançamento.
+- Complemento de Sidarta Veloso (2026-11-25): os sons em si também vêm para
+  o Storytype, como catálogo genérico; ficam de fora os nomes de domínio
+  (movimentos, peças e marca de cada projeto), que são do mapa dele.
+  - 28 recortes do earshot 0.4.0 (MIT, © 2026 Leon Lin) em
+    `packages/sounds/files/earshot`, com `LICENSE-EARSHOT.md`, exportados em
+    `@storytype/sounds/files/*`; `EARSHOT_SOUNDS` e `earshotPack(url)` no
+    código. O script `extract:earshot` (em `scripts/earshot`, TypeScript
+    rodado pelo Node) refaz os recortes a partir do site do earshot, com o
+    ffmpeg; o plano e os argumentos do ffmpeg têm testes. Nenhum recorte vem
+    de gravação (a família `fit/` fica de fora).
+  - 18 sons sintetizados novos, com nomes genéricos (proposta; os nomes são
+    decisão de Sidarta Veloso): `cloth-grab`, `cloth-drag`, `whoosh-turn`,
+    `thump-short`, `swish-tap`, `fall-slap`, `whoosh-fall`, `fall-side`,
+    `slap`, `slide-down`, `settle-soft`, `double-knock`, `hum-falling`,
+    `charge-spark`, `ping-bright`, `switch-amplify`, `data-chirps` e
+    `boot-arpeggio`, todos sob `synth/`, 25 ao todo. A envoltória e as
+    frequências são as das receitas de origem, multiplicadas pela taxa da
+    camada; o `switch-amplify` troca o recorte de interruptor que a origem
+    carregava por um clique sintetizado, porque uma receita não espera
+    arquivo.
+  - Story `Sound catalogue` no `SoundToggle`: um botão por som, as receitas
+    e os recortes servidos pelo próprio Storybook.
