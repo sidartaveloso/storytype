@@ -4,9 +4,8 @@
       <p class="earshot__kicker">@storytype/sounds-earshot</p>
       <h1 class="earshot__title">earshot</h1>
       <p class="earshot__lead">
-        Every sound of earshot: {{ sounds.length }} sounds in {{ groups.length }} groups, the ones
-        its site publishes for earshot 1.0.0 and {{ keptCount }} members of its bank the site leaves
-        out, kept from earshot 0.4.0. All at one level ({{ loudness }}
+        Every sound of earshot: the {{ sounds.length }} sounds its site publishes for earshot 1.0.0,
+        in {{ groups.length }} groups, all at one level ({{ loudness }}
         LUFS), so a map can mix them. Pick a group, play a sound, or play them all in sequence.
       </p>
       <aside class="earshot__credit" aria-label="Credit">
@@ -78,26 +77,21 @@ const groups = EARSHOT_GROUPS;
 const loudness = EARSHOT_LOUDNESS_LUFS;
 const credit = EARSHOT_CREDIT;
 const learnedCount = sounds.filter(sound => sound.learned).length;
-const keptCount = sounds.filter(sound => sound.version !== '1.0.0').length;
 const countOf = (name: string): number => sounds.filter(sound => sound.group === name).length;
 
 const group = ref(groups[0] ?? '');
 const shown = computed(() => sounds.filter(sound => sound.group === group.value));
 
 /** What a row says besides the sound's own words. */
-const note = (loop: boolean, learned: boolean, version: string): string | undefined =>
-  [
-    loop ? 'A loop, about 6 s' : '',
-    learned ? 'Made from recordings in the public domain' : '',
-    version !== '1.0.0' ? `From earshot ${version}` : '',
-  ]
+const note = (loop: boolean, learned: boolean): string | undefined =>
+  [loop ? 'A loop, about 6 s' : '', learned ? 'Made from recordings in the public domain' : '']
     .filter(Boolean)
     .join(' · ') || undefined;
 
 const entries = computed((): SoundMapEntry[] =>
   shown.value.map(sound => ({
     movement: sound.id,
-    where: note(sound.loop, sound.learned, sound.version),
+    where: note(sound.loop, sound.learned),
     intent: sound.says,
   }))
 );
