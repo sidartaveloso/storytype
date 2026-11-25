@@ -96,6 +96,7 @@ import type { FlipBookEmits, FlipBookProps } from './FlipBook.types';
 
 const props = withDefaults(defineProps<FlipBookProps>(), {
   durationMs: 900,
+  maxPassageMs: 1800,
   strips: 10,
   perspective: 2400,
   ambient: 0.4,
@@ -182,6 +183,16 @@ let flipId = 0;
 let waitingForImages = false;
 /** The page asked for by the prop while a flip had not finished. */
 let pending: number | null = null;
+/**
+ * Where the prop sent the book, when it is far: the leaves pass one by one
+ * until the pair there, each in its share of the passage time.
+ */
+let destination: {
+  readonly position: number;
+  readonly msPerLeaf: number;
+} | null = null;
+/** The duration of the flip under way: the prop's, or that of one leaf of the passage. */
+let flipDuration = props.durationMs;
 let dragStart: { readonly x: number; readonly y: number } | null = null;
 const scheduledFrames = new Set<number>();
 let stopMeasuring: (() => void) | null = null;
@@ -319,6 +330,10 @@ function jumpTo(position: number): void {
 function startFlip(towards: FlipDirection, who: Origin, automatic: boolean): void {
   const id = ++flipId;
   origin = who;
+  if (who === 'user') {
+    destination = null;
+    flipDuration = props.durationMs;
+  }
   phase = automatic ? 'completing' : 'dragging';
   const current = currentPosition.value;
   const two = pagesOnScreen.value === 2;
@@ -356,7 +371,7 @@ function complete(smooth: boolean): void {
   phase = 'completing';
   const start = Date.now();
   const from = progress.value;
-  const duration = props.durationMs * (1 - from);
+  const duration = flipDuration * (1 - from);
   const step = () =>
     onNextFrame(() => {
       if (id !== flipId) return;
@@ -450,27 +465,40 @@ function onLoad(event: Event): void {
 }
 
 /**
- * Takes the book to the prop's page: turning, if it is in the adjacent pair
- * (and there is a duration); jumping, if it is further away. In the same pair,
- * nothing changes.
+ * Takes the book to the prop's page: in the same pair, nothing changes; in the
+ * adjacent pair, the leaf turns; further away, the leaves pass one by one until
+ * there, each in its share of `maxPassageMs` (never slower than `durationMs`).
+ * With no duration, or no visible page, the book jumps straight there.
  */
 function sync(): void {
-  if (direction.value !== null || pending === null) return;
-  const page = pending;
-  pending = null;
-  const target = spreadPosition(page);
+  if (direction.value !== null) return;
+  if (pending !== null) {
+    const page = pending;
+    pending = null;
+    destination = null;
+    const target = spreadPosition(page);
+    const current = currentPosition.value;
+    if (target === current) return;
+    const canFlip =
+      props.durationMs > 0 && page >= 0 && page < props.pages.length && firstVisible.value !== null;
+    if (!canFlip) {
+      jumpTo(target);
+      return;
+    }
+    const leaves = Math.abs(target - current) / pagesOnScreen.value;
+    destination = {
+      position: target,
+      msPerLeaf: Math.min(props.durationMs, props.maxPassageMs / leaves),
+    };
+  }
+  if (destination === null) return;
   const current = currentPosition.value;
-  if (target === current) return;
-  const adjacent =
-    Math.abs(target - current) === pagesOnScreen.value &&
-    page >= 0 &&
-    page < props.pages.length &&
-    firstVisible.value !== null;
-  if (adjacent && props.durationMs > 0) {
-    startFlip(target > current ? 'forward' : 'backward', 'prop', true);
+  if (destination.position === current) {
+    destination = null;
     return;
   }
-  jumpTo(target);
+  flipDuration = destination.msPerLeaf;
+  startFlip(destination.position > current ? 'forward' : 'backward', 'prop', true);
 }
 
 watch(
@@ -494,6 +522,7 @@ watch([pagesOnScreen, () => props.cover], () => {
   dragStart = null;
   dragging.value = false;
   pending = null;
+  destination = null;
   jumpTo(spreadPosition(referencePage));
 });
 
