@@ -1487,8 +1487,5 @@ export const EARSHOT_DATA: EarshotData = {
     ["pad/glass", "Notes and loops", "a glassy shimmering synthesizer pad", 5.044, 0, "pad-glass.mp3", "6a2b444fad5cca7e1e264208fe0bd5e20698e2eb96306cc49464f3336d989409", [], "1.0.0", -0.8, "48debcad18682a7f8fe9c226fd083a27f074dc165a351fca1e9a62952902a9b6"],
     ["mallet/celesta", "Notes and loops", "a short glockenspiel note", 0.405, 0, "mallet-celesta.mp3", "bf65dbf22008c9a7b4cc289d1f3133d2158d35f04be9c351abe81850736d5e4c", [], "1.0.0", -4.3, "c409924adc4ff0ff9414ce078d1483175f9bfd9f30ed521ea6100488dc3c0519"],
     ["mallet/glock", "Notes and loops", "a short glockenspiel note", 0.464, 0, "mallet-glock.mp3", "141889b45f5a5f4b57514292ea821e13643ea9be03e45aa45b3c174935891afa", [], "1.0.0", -4.4, "fe9309184447f460656de6a12d4c67d3edb2bea63a909dd99b76c1ffd8659df0"],
-    ["notify/m0", "Interface", "a long notification bell from earshot’s bank (member m0), cut at 1.8 s with a fade", 1.8, 4, "notify-m0.mp3", "945863330c627ae13f806f455016709e8fc6723a189e6f30556fe9397137f041", [], "0.4.0", 4.9, "f31fd1d6ce226386c64970d73d1b9e692a78b340774998e2594542b214287996"],
-    ["notify/m3", "Interface", "a long notification bell from earshot’s bank (member m3), cut at 1.8 s with a fade", 1.8, 4, "notify-m3.mp3", "cef21ea4cbcea67f1cbfd072fc655307168ed00e86dcc98edc88ba1e16a8fa2a", [], "0.4.0", 5.6, "e1f4f2686d748f8d382a62ad9e36c7c5681c0301f05260cb1213d0eeaeface9c"],
-    ["pro_notify/ding_1822", "Interface", "a notification ding from earshot’s bank (member ding_1822)", 0.29, 0, "pro_notify-ding_1822.mp3", "4aa7022f2e1b2a3396df3743ae10363ca7fd4a1d5eac41ad0859c2b84ee90356", [], "0.4.0", -2.1, "2094aa3ed06c5d6b1864635693f44cc76ed19640f9fa2813296230cf6dacce55"],
   ],
 };

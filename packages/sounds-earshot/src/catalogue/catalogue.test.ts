@@ -15,7 +15,7 @@ const FILES = join(import.meta.dirname, '../../files');
 const mp3s = readdirSync(FILES).filter(f => f.endsWith('.mp3'));
 const byId = new Map(EARSHOT_SOUNDS.map(sound => [sound.id, sound]));
 
-/** The earshot sounds maps already use: earshot 1.0.0 takes, and three bank members kept from 0.4.0. */
+/** The earshot sounds maps already use, as earshot 1.0.0 renders them. */
 const IN_USE = [
   'swipe/cloth',
   'swipe/glide',
@@ -54,14 +54,11 @@ const IN_USE = [
   'pro_tap/soft',
   'mallet/pluck',
 ];
-const KEPT_FROM_0_4_0 = ['notify/m0', 'notify/m3', 'pro_notify/ding_1822'];
 
 describe('the earshot catalogue', () => {
-  it('has every sound of earshot 1.0.0 and the three bank members its site leaves out', () => {
-    expect(EARSHOT_SOUNDS.filter(s => s.version === '1.0.0')).toHaveLength(922);
-    expect(EARSHOT_SOUNDS.filter(s => s.version === '0.4.0').map(s => s.id)).toEqual(
-      KEPT_FROM_0_4_0
-    );
+  it('has every sound of earshot 1.0.0, in its 11 groups', () => {
+    expect(EARSHOT_SOUNDS).toHaveLength(922);
+    expect(EARSHOT_SOUNDS.every(s => s.version === '1.0.0')).toBe(true);
     expect(EARSHOT_GROUPS).toHaveLength(11);
     expect(EARSHOT_GROUPS[0]).toBe('Interface');
   });
@@ -72,9 +69,16 @@ describe('the earshot catalogue', () => {
     expect(ids.every(id => !id.includes('@'))).toBe(true);
   });
 
-  it('the sounds maps use are here, under their ids: 1.0.0 takes, and the three from 0.4.0', () => {
+  it('the sounds maps use are here, under their ids', () => {
     for (const id of IN_USE) expect(byId.get(id)?.version, id).toBe('1.0.0');
-    for (const id of KEPT_FROM_0_4_0) expect(byId.get(id)?.version, id).toBe('0.4.0');
+  });
+
+  it('the bank members earshot 1.0.0 leaves out are not here: their stand-ins are', () => {
+    for (const id of ['notify/m0', 'notify/m3', 'pro_notify/ding_1822']) {
+      expect(byId.has(id), id).toBe(false);
+    }
+    expect(byId.has('note/harp')).toBe(true);
+    expect(byId.has('notify/mid_wood')).toBe(true);
   });
 
   it('every sound is a file of the package, every file a sound, its SHA-256 as recorded', () => {
@@ -101,9 +105,9 @@ describe('the earshot catalogue', () => {
     const pack = earshotPack(file => `/sounds/${file}`);
     expect(pack['swipe/paper']).toBe('/sounds/swipe-paper.mp3');
     expect(Object.keys(pack)).toHaveLength(EARSHOT_SOUNDS.length);
-    expect(earshotPack(file => file, { ids: ['toggle/on', 'notify/m0'] })).toEqual({
+    expect(earshotPack(file => file, { ids: ['toggle/on', 'note/harp'] })).toEqual({
       'toggle/on': 'toggle-on.mp3',
-      'notify/m0': 'notify-m0.mp3',
+      'note/harp': 'note-harp.mp3',
     });
   });
 

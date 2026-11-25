@@ -17,14 +17,10 @@ English: [README.md](./README.md).
 
 ## O que tem
 
-- **925 sons** nos 11 grupos do earshot: Interface (165), Film and motion
-  (214), Everyday things (199), Kitchen (30), Animals (24), People (21),
-  Vehicles (12), Weather and places (46), Games and action (100), Drums (45),
-  Notes and loops (69).
-- Todos os sons do earshot 1.0.0 como o site os publica (922), e três membros
-  do banco do earshot que o site deixa de fora, mantidos do earshot 0.4.0, cujo
-  site os publicava: `notify/m0` e `notify/m3` (cortados em 1,8 s) e
-  `pro_notify/ding_1822`. O banco é o mesmo nas duas versões.
+- **922 sons**, todos os que o earshot 1.0.0 publica, nos 11 grupos dele:
+  Interface (162), Film and motion (214), Everyday things (199), Kitchen (30),
+  Animals (24), People (21), Vehicles (12), Weather and places (46), Games and
+  action (100), Drums (45), Notes and loops (69).
 - 455 feitos de gravações em domínio público (558 gravações e coleções
   creditadas); 49 loops de cerca de 6 s.
 - **Um nível só**: cada som levado a -21 LUFS (integrado, EBU R128), nunca

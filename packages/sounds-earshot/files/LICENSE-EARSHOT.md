@@ -4,15 +4,11 @@ Sounds created by **Leon Lin** in [earshot](https://github.com/Leonxlnx/earshot)
 (MIT, <https://leonxlnx.github.io/earshot-site/>). This credit covers every
 sound in this folder.
 
-The `.mp3` files in this folder are the sounds of earshot as the project's site
-publishes them (<https://leonxlnx.github.io/earshot-site/>, `data/sounds.json`
-and `sounds/<id>.mp3`): every sound of earshot 1.0.0, rendered by earshot from
-its id. Three members of earshot's bank that the site does not publish
-(`notify/m0` and `notify/m3`, cut at 1.8 s, and `pro_notify/ding_1822`) come
-from earshot 0.4.0, whose site did; the bank is the same in both versions
-(`forge_v2r6+forge04r1+fit1+pluck1`). Every sound is brought to one loudness
-(-21 LUFS integrated, EBU R128, never above a -1 dBFS true peak) and encoded as
-MP3 (LAME VBR 4), with no metadata.
+The `.mp3` files in this folder are the sounds of earshot 1.0.0 as the
+project's site publishes them (<https://leonxlnx.github.io/earshot-site/>,
+`data/sounds.json` and `sounds/<id>.mp3`), rendered by earshot from their ids.
+Every sound is brought to one loudness (-21 LUFS integrated, EBU R128, never
+above a -1 dBFS true peak) and encoded as MP3 (LAME VBR 4), with no metadata.
 
 Some sounds are made from recordings in the public domain (CC0 1.0, or an
 explicit dedication): earshot keeps each recording as numbers and renders a

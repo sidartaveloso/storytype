@@ -8,9 +8,8 @@
  * recordings and the code of the sounds, to know which recordings each sound
  * is made from. A sound made from a recording that is not in the public
  * domain is left out, and said. Every sound already here stays: a sound the
- * site renders differently comes in beside it, under its id and version. The
- * bank members the site does not publish come from `sources/`. Each new
- * sound is brought to the catalogue's loudness (`--target`, in LUFS, never
+ * site renders differently comes in beside it, under its id and version. Each
+ * new sound is brought to the catalogue's loudness (`--target`, in LUFS, never
  * above a -1 dBFS true peak) and encoded as MP3. It writes `files/`,
  * `files/CREDITS-RECORDINGS.md` and `src/data/earshot.ts`. Needs ffmpeg.
  */
@@ -33,7 +32,6 @@ import {
 import type { Recording } from './extract.types';
 import { encodeArguments, gainFor, measureArguments, parseLevel, TARGET_LUFS } from './level.ts';
 import { type CatalogueSound, type IncomingSound, mergeCatalogue } from './merge.ts';
-import { RETAINED } from './retained.ts';
 import { CATALOGUE_PATH, parseSiteCatalogue, SITE_URL, soundPath } from './site.ts';
 import { CREDITS_FILE, catalogueModule, DATA_FILE, recordingsMarkdown } from './write.ts';
 
@@ -41,7 +39,6 @@ const run = promisify(execFile);
 const REPOSITORY = 'Leonxlnx/earshot';
 const root = resolve(import.meta.dirname, '../..');
 const filesFolder = join(root, 'files');
-const sourcesFolder = join(root, 'sources');
 const dataPath = join(root, 'src/data', DATA_FILE);
 
 const option = (name: string): string | undefined => {
@@ -154,7 +151,7 @@ async function main(): Promise<void> {
     new Set(recordings.flatMap(recording => recording.designs))
   );
 
-  // The sounds offered now: the site's, then the bank members it does not publish.
+  // The sounds offered now: the site's.
   const sources = new Map<string, string>();
   const incoming: IncomingSound[] = [];
   const leftOut: string[] = [];
@@ -185,12 +182,6 @@ async function main(): Promise<void> {
       sourceSha256: sha256(await readFile(path)),
       credits,
     });
-  }
-  const onSite = new Set(site.sounds.map(sound => sound.id));
-  for (const kept of RETAINED.filter(sound => !onSite.has(sound.id))) {
-    const path = join(sourcesFolder, kept.source);
-    sources.set(`${kept.id}@${kept.version}`, path);
-    incoming.push({ ...kept, sourceSha256: sha256(await readFile(path)), credits: [] });
   }
 
   // Merge, then level and encode what is new.
