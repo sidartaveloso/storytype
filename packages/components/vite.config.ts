@@ -49,7 +49,8 @@ export default defineConfig({
       cssFileName: 'styles',
     },
     rollupOptions: {
-      external: ['vue', 'quasar'],
+      // `@lucide/vue` is a peer: the icons drawn are those of the consumer's version.
+      external: ['vue', 'quasar', /^@lucide\/vue(\/|$)/],
       output: {
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
