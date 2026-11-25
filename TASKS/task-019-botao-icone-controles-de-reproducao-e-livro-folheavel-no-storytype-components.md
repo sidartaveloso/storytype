@@ -40,8 +40,10 @@ No padrão do pacote (pasta kebab-case, arquivos PascalCase,
 - `molecules/flip-book` — `FlipBook`: um livro aberto em uma página ou em duas
   sobre a lombada, em que a folha vira em 3D, curvando em faixas com luz e
   sombra. As páginas são URLs de imagem; a página aberta é controlada por
-  quem usa (`page`); arrastar ou deslizar vira a folha e emite `flip`. Com
-  `openPages: 'auto'`, abre em duas a partir de `twoPageMinWidth`.
+  quem usa (`page`); arrastar ou deslizar vira a folha e emite `flip`. Indo
+  pela prop a uma página distante, as folhas passam uma a uma até ela, dentro
+  de `maxPassageMs`. Com `openPages: 'auto'`, abre em duas a partir de
+  `twoPageMinWidth`.
 
 O que não é componente vai para `src/utils`: `utils/page-flip`, a geometria da
 virada e as páginas visíveis juntas, funções puras testáveis sem navegador.
