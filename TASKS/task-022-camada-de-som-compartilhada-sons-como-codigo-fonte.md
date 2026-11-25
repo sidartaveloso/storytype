@@ -130,3 +130,12 @@ Proposta, a confirmar na revisão:
   `EARSHOT_CREDIT` (autor, obra, licença, links e a linha pronta), em cada
   recorte como `credit`, e `creditsFor(ids)`, que dá os créditos só dos sons
   que um app usa. O tipo `SoundCredit` serve a outros catálogos que vierem.
+- Área própria dos sons no Storybook (pedido de Sidarta Veloso, 2026-11-25:
+  "uma área com essa história só dos sons, e aí sim também dando créditos
+  para eles"): a seção `Sounds`, logo depois da introdução, com a página
+  `Catalogue` (`.storybook/sounds`): os sintetizados por família (interface;
+  corpo, tecido e ar; pequena eletrônica) e os recortes do earshot com o
+  crédito em destaque ("Sounds created by Leon Lin in earshot (MIT)", com o
+  repositório e o site, e que o crédito vale só para esses recortes). Um
+  botão por som. A story `Sound catalogue` saiu do `SoundToggle`, que fica
+  com o que é dele.
