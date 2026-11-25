@@ -40,6 +40,8 @@ export const SHOWCASE_OVERRIDES: Readonly<Record<string, ShowcaseOverride>> = {
     note: 'An alarm you hear, not see: a synthesised chime that grows louder and more frequent until someone mutes it.',
   },
   AlertDialog: { mode: 'frame' },
+  // One page on a phone, two across the spine from 640 px: the book shows what auto does.
+  FlipBook: { story: 'PictureBook' },
 };
 
 const storyExportsOf = (module: StoriesModule): readonly string[] =>

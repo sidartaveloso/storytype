@@ -87,7 +87,8 @@ onMounted(() => {
     return;
   }
   if (typeof ResizeObserver !== 'undefined' && stage.value !== undefined) {
-    observer = new ResizeObserver(measure);
+    // Applied on the next frame: a change of size inside the callback would loop.
+    observer = new ResizeObserver(() => requestAnimationFrame(measure));
     observer.observe(stage.value);
   }
 });

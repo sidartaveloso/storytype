@@ -13,6 +13,7 @@
         </p>
         <nav class="intro__actions" aria-label="On this page">
           <a class="intro__button intro__button--primary" href="#shelf">Browse the shelf</a>
+          <a class="intro__button" href="#flip-book">Meet the FlipBook</a>
           <a class="intro__button" href="#make-it-yours">Make it yours</a>
           <a class="intro__button" href="#use-or-improve">Use or improve</a>
         </nav>
@@ -67,6 +68,18 @@
           <p>{{ value.text }}</p>
         </article>
       </div>
+    </section>
+
+    <!-- The spotlight -->
+    <section id="flip-book" class="intro__section" aria-labelledby="flip-book-title">
+      <p class="intro__kicker">Spotlight · FlipBook</p>
+      <h2 id="flip-book-title" class="intro__h2">Anything made of pages, turned by hand</h2>
+      <p class="intro__section-lead">
+        Books, magazines, catalogues, menus, portfolios, calendars: give the FlipBook the pages and
+        it becomes a book whose leaf curls in 3D, with light and shadow. Page across the spine or,
+        with the spine at the top, upwards. Your readers drag it, swipe it, or press your buttons.
+      </p>
+      <FlipBookSpotlight />
     </section>
 
     <!-- The shelf -->
@@ -194,6 +207,7 @@ import BrandShowcase from './BrandShowcase.vue';
 import ComponentCard from './ComponentCard.vue';
 import { BREAKPOINTS, groupByLevel } from './catalog';
 import type { AtomicLevel } from './catalog.types';
+import FlipBookSpotlight from './FlipBookSpotlight.vue';
 import { CATALOG, customizationFor, docsHref, STORY_COUNT } from './showcase';
 
 const groups = groupByLevel(CATALOG);
@@ -418,6 +432,14 @@ $font: system-ui, -apple-system, 'Segoe UI', sans-serif;
     display: grid;
     gap: 18px;
     scroll-margin-top: 16px;
+  }
+
+  &__kicker {
+    margin: 0 0 -10px;
+    font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $brand;
   }
 
   &__h2 {

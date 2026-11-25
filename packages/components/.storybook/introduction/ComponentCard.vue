@@ -84,7 +84,8 @@ const fitToCard = () => {
 onMounted(() => {
   fitToCard();
   if (typeof ResizeObserver !== 'undefined' && strip.value) {
-    observer = new ResizeObserver(fitToCard);
+    // Applied on the next frame: a change of size inside the callback would loop.
+    observer = new ResizeObserver(() => requestAnimationFrame(fitToCard));
     observer.observe(strip.value);
   }
 });

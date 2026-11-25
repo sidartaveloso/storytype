@@ -85,6 +85,9 @@ export function brandProperties(brand: Brand): Readonly<Record<string, string>> 
     '--storytype-connection-status-danger': brand.alert,
     '--storytype-connection-status-retry-bg': brand.primary,
     '--storytype-error-message-danger': brand.alertOnLight,
+    '--storytype-button-primary-bg': brand.primary,
+    '--storytype-button-font-family': brand.font,
+    '--storytype-playback-controls-font-family': brand.font,
   };
 }
 
