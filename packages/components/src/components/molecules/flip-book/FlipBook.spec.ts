@@ -21,6 +21,20 @@ const pageUnderneath = (wrapper: Book) => wrapper.get('img').attributes('src');
 const openPage = (wrapper: Book) => Number(wrapper.attributes('data-page'));
 
 /**
+ * Advances time in 50 ms steps and notes each open page, without repeats: the
+ * sequence the book went through.
+ */
+async function sequenceUntil(wrapper: Book, ms: number) {
+  const seen = [openPage(wrapper)];
+  for (let time = 0; time < ms; time += 50) {
+    await vi.advanceTimersByTimeAsync(50);
+    const open = openPage(wrapper);
+    if (seen.at(-1) !== open) seen.push(open);
+  }
+  return seen;
+}
+
+/**
  * Dispatches a pointer event on the book and waits for the render. Built by
  * hand: `trigger` assigns `button` and `clientX` after creating the event, and
  * jsdom's `PointerEvent` inherits them as read-only.
@@ -120,12 +134,26 @@ describe('FlipBook', () => {
     expect(wrapper.emitted('flip')).toBeUndefined();
   });
 
-  it('the prop goes to a distant page: it jumps straight there, without turning', async () => {
+  it('the prop goes to a distant page: the leaves pass one by one until it, without emitting', async () => {
     const { pages, wrapper } = mountBook();
     await wrapper.setProps({ page: 3 });
+    expect(strips(wrapper)).toHaveLength(20);
+    // Three leaves in the maximum passage time (1800 ms): 600 ms each.
+    expect(await sequenceUntil(wrapper, 1_800 + 300)).toEqual([0, 1, 2, 3]);
     expect(strips(wrapper)).toHaveLength(0);
     expect(pageUnderneath(wrapper)).toBe(pages[3]);
-    expect(openPage(wrapper)).toBe(3);
+    expect(wrapper.emitted('flip')).toBeUndefined();
+  });
+
+  it('the passage fits the given time, and with durationMs 0 the book jumps straight there', async () => {
+    const { wrapper } = mountBook({ maxPassageMs: 600 });
+    await wrapper.setProps({ page: 3 });
+    expect(await sequenceUntil(wrapper, 600 + 300)).toEqual([0, 1, 2, 3]);
+
+    const still = mountBook({ durationMs: 0 }).wrapper;
+    await still.setProps({ page: 3 });
+    expect(strips(still)).toHaveLength(0);
+    expect(openPage(still)).toBe(3);
   });
 
   it('a prop change during the flip waits for the leaf to settle', async () => {
@@ -270,12 +298,14 @@ describe('FlipBook on two pages', () => {
     expect(wrapper.emitted('flip')).toBeUndefined();
   });
 
-  it('the other page of the same pair changes nothing; a distant one jumps', async () => {
+  it('the other page of the same pair changes nothing; to a distant one, the leaves pass pair by pair', async () => {
     const { pages, wrapper } = await mountTwo();
     await wrapper.setProps({ page: 1 });
     expect(strips(wrapper)).toHaveLength(0);
     expect(openPage(wrapper)).toBe(0);
     await wrapper.setProps({ page: 5 });
+    expect(strips(wrapper)).toHaveLength(20);
+    expect(await sequenceUntil(wrapper, 1_800 + 300)).toEqual([0, 2, 4]);
     expect(strips(wrapper)).toHaveLength(0);
     expect(underneath(wrapper, pages).map(([page]) => page)).toEqual([4, 5]);
   });

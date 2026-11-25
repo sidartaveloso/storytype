@@ -96,7 +96,8 @@ posição (`3 of 10`); todo texto vem de `labels` e de `formatPosition`.
 O `FlipBook` (`molecules/flip-book`) é um livro aberto em uma página ou em duas
 sobre a lombada, com a folha virando em 3D. As páginas são URLs de imagem; a
 página aberta é a prop `page`, e arrastar ou deslizar vira a folha e emite
-`flip`. As funções puras por trás dele — a geometria da virada e o
+`flip`; até uma página distante, as folhas passam uma a uma, dentro de
+`maxPassageMs`. As funções puras por trás dele — a geometria da virada e o
 `visiblePages` — ficam em `utils/page-flip`. É adaptado do flipbook-vue (MIT); a
 licença fica ao lado do componente.
 

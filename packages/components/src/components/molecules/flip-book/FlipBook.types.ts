@@ -7,8 +7,9 @@
  * FlipBook — a book open on one page or on two, across the spine, whose leaf
  * turns in 3D, curling in strips with light and shadow. The open page comes
  * from the caller (the `page` prop); dragging or swiping turns the leaf and
- * says so (`flip`). The drawing is decorative for screen readers: the caller
- * provides the text.
+ * says so (`flip`). Going to a distant page, the leaves pass one by one until
+ * it. The drawing is decorative for screen readers: the caller provides the
+ * text.
  */
 export interface FlipBookType {
   models: FlipBookModels;
@@ -32,8 +33,14 @@ export interface FlipBookProps {
    * open, the book shows the pair that contains it.
    */
   page: number;
-  /** Duration of the flip, in ms. Default 900. */
+  /** Duration of the flip, in ms. Default 900. With 0, nothing animates: the book jumps straight there. */
   durationMs?: number;
+  /**
+   * To a distant page, the leaves pass one by one: the whole passage takes at
+   * most this long, in ms, and each leaf its share (never more than
+   * `durationMs`). Default 1800.
+   */
+  maxPassageMs?: number;
   /** How many vertical strips split the page along the curve. Default 10. */
   strips?: number;
   /** Perspective distance, in px. Default 2400. */

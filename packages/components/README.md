@@ -102,7 +102,8 @@ start/pause/resume/replay (by the `state`) and next together with the position
 
 `FlipBook` (`molecules/flip-book`) is a book open on one page or on two over
 the spine, the leaf turning in 3D. The pages are image URLs; the open page is
-the `page` prop, and dragging or swiping turns the leaf and emits `flip`. The
+the `page` prop, and dragging or swiping turns the leaf and emits `flip`; to a
+distant page, the leaves pass one by one, within `maxPassageMs`. The
 pure functions behind it — the geometry of the turn and `visiblePages` — are in
 `utils/page-flip`. It is adapted from flipbook-vue (MIT); the licence sits next
 to the component.
