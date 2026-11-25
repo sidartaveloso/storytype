@@ -178,19 +178,25 @@ Proposta, a confirmar na revisão:
     nas duas versões; a 1.0.0 é outra tomada de cada som, cerca de 5 dB mais
     alta.
   - Sidarta ouviu o antes e o depois dos 39 sons que os mapas usam e
-    escolheu: os 36 que o site publica passam à tomada 1.0.0; `notify/m0`,
-    `notify/m3` (cortados em 1,8 s) e `pro_notify/ding_1822`, membros do banco
-    que o site não publica, ficam com a cópia 0.4.0 (em `sources/`).
-  - `@storytype/sounds-earshot` (pacote novo, nome proposto, para Sidarta
-    decidir): 925 sons nos 11 grupos do earshot, todos levados a -21 LUFS
-    (o nível dos recortes 0.4.0), nunca acima de -1 dBFS de pico real, em MP3
-    VBR 4: 28,7 MB (no npm, cerca de 28 MB). O SHA-256 de cada arquivo é
-    conferido nos testes. Dois loops de vento sobem muito para chegar ao nível
-    (`wind/mountain`, +21 dB; `wind/window`, +8 dB).
+    escolheu: os 36 que o site publica passam à tomada 1.0.0.
+  - Decisão de Sidarta Veloso (2026-11-25): os três membros do banco que o
+    site 1.0.0 não publica (`notify/m0`, `notify/m3` e
+    `pro_notify/ding_1822`) saem do catálogo, que fica só com a 1.0.0. Os
+    substitutos, também decisão dele, já estão no catálogo e são tocados com
+    semitons pela camada: `notify/m3` → `note/harp` a −3 semitons,
+    `notify/m0` → `note/harp` a 0, `pro_notify/ding_1822` →
+    `notify/mid_wood` a +12,6 semitons. A troca nos mapas fica com cada
+    projeto.
+  - `@storytype/sounds-earshot` (nome decidido por Sidarta Veloso em
+    2026-11-25): os 922 sons do earshot 1.0.0, nos 11 grupos dele, todos
+    levados a -21 LUFS (o nível dos recortes 0.4.0), nunca acima de -1 dBFS
+    de pico real, em MP3 VBR 4: 28,7 MB (no npm, cerca de 28 MB). O SHA-256
+    de cada arquivo é conferido nos testes. Dois loops de vento sobem muito
+    para chegar ao nível (`wind/mountain`, +21 dB; `wind/window`, +8 dB).
   - O `extract:earshot` traz a versão que o site publica e nunca tira o que já
     está aqui: um id novo entra com o próprio id; uma tomada nova de um id que
     já está aqui entra ao lado, como `id@versão`. Rodar duas vezes não muda
-    nada.
+    nada; refeito do zero, o catálogo saiu idêntico byte a byte.
   - Créditos das gravações: 455 sons são feitos de gravações em domínio
     público (CC0 1.0, as 943 listadas nos CREDITS.md do earshot). O script
     liga cada som às gravações dele pelos arquivos de créditos, pelo código do
@@ -206,5 +212,5 @@ Proposta, a confirmar na revisão:
   - A marca sonora de um produto fica no produto (decisão de Sidarta Veloso,
     2026-11-25); não entra no Storytype.
   - Storybook: a área `Sounds` tem `Catalogue` (os 25 sintetizados) e
-    `earshot` (`sounds--earshot`, os 925 por grupo e família, servidos pelo
+    `earshot` (`sounds--earshot`, os 922 por grupo e família, servidos pelo
     `staticDirs`).
