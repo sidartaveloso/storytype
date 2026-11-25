@@ -8,6 +8,15 @@ import FlipBook from './FlipBook.vue';
 /** The whole flip, with room for the frames at the start and at the end. */
 const FLIP_MS = 1_100;
 
+/*
+ * A flip runs on every animation frame (about 70 of them per second of fake
+ * time), each one through Vue and jsdom's style parser. Alone, a flip test
+ * takes about half a second; under the load of the whole repository's tests
+ * in parallel, one took longer than Vitest's 5 s default and failed with no
+ * assertion broken. The timing is fake and deterministic: only the budget grows.
+ */
+const ANIMATION = { timeout: 20_000 };
+
 function mountBook(extra: Partial<FlipBookProps> = {}) {
   const { props } = generateMockData();
   const wrapper = mount(FlipBook, { props: { ...props, ...extra } });
@@ -99,7 +108,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('FlipBook', () => {
+describe('FlipBook', ANIMATION, () => {
   it('shows the open page, as a decorative drawing for screen readers', () => {
     const { pages, wrapper } = mountBook({ page: 2 });
     expect(pageUnderneath(wrapper)).toBe(pages[2]);
@@ -250,7 +259,7 @@ describe('FlipBook', () => {
   });
 });
 
-describe('FlipBook on two pages', () => {
+describe('FlipBook on two pages', ANIMATION, () => {
   it('opens the pair side by side, with the spine in the middle', async () => {
     const { pages, wrapper } = await mountTwo();
     expect(underneath(wrapper, pages)).toEqual([
@@ -381,7 +390,7 @@ describe('FlipBook on two pages', () => {
   });
 });
 
-describe('FlipBook with the spine at the top', () => {
+describe('FlipBook with the spine at the top', ANIMATION, () => {
   const TRANSPOSED = 'matrix(0, 1, 1, 0, 0, 0)';
 
   /** Drags vertically, from `from` to `to` (in px on screen), and releases. */
