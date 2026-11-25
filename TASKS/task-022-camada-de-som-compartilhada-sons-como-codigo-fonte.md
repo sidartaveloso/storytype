@@ -139,3 +139,8 @@ Proposta, a confirmar na revisão:
   repositório e o site, e que o crédito vale só para esses recortes). Um
   botão por som. A story `Sound catalogue` saiu do `SoundToggle`, que fica
   com o que é dele.
+- O motor retoma o áudio suspenso a cada toque: quando o primeiro gesto não
+  conta para o navegador (um clique sintético, uma aba em segundo plano), o
+  `AudioContext` fica suspenso e os toques seguintes, que já são gestos de
+  verdade, tentam de novo. Conferido no Chromium: depois do clique automático
+  da story, um clique de verdade toca, com o contexto em `running`.
