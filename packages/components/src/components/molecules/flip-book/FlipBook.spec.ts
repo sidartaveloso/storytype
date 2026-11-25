@@ -1,7 +1,16 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import { generateMockData, generateNumberedPages } from './FlipBook.mock';
+import {
+  calendarPages,
+  cataloguePages,
+  generateMockData,
+  generateNumberedPages,
+  magazinePages,
+  menuPages,
+  notepadPages,
+  pictureBookPages,
+} from './FlipBook.mock';
 import type { FlipBookProps } from './FlipBook.types';
 import FlipBook from './FlipBook.vue';
 
@@ -481,5 +490,36 @@ describe('FlipBook with the spine at the top', ANIMATION, () => {
       'translateX(0px)'
     );
     expect(wrapper.get<HTMLImageElement>('img').element.style.transform).toBe('');
+  });
+});
+
+describe('the sample publications', () => {
+  /** The width and height an SVG data URL declares. */
+  const sizeOf = (url: string) => {
+    const svg = decodeURIComponent(url.replace(/^data:image\/svg\+xml,/, ''));
+    const [, width, height] = /<svg[^>]* width="(\d+)" height="(\d+)"/.exec(svg) ?? [];
+    return `${width}x${height}`;
+  };
+
+  it.each([
+    ['picture book', pictureBookPages(), 8, '300x400'],
+    ['magazine', magazinePages(), 6, '420x560'],
+    ['catalogue', cataloguePages(), 4, '420x560'],
+    ['menu', menuPages(), 4, '360x520'],
+    ['wall calendar', calendarPages(), 9, '480x320'],
+    ['notepad', notepadPages(), 4, '320x420'],
+  ] as const)('%s: %i SVG pages, all of one size', (_, pages, count, size) => {
+    expect(pages).toHaveLength(count);
+    for (const url of pages) {
+      expect(url.startsWith('data:image/svg+xml,')).toBe(true);
+      expect(sizeOf(url)).toBe(size);
+    }
+  });
+
+  it('the calendar lays each month on the right weekdays: 1 January 2027 is a Friday', () => {
+    const january = decodeURIComponent(calendarPages()[2] ?? '');
+    expect(january).toContain('January 2027');
+    // Seven columns from x = 24 in 432 px: Friday is the fifth, ending at 24 + 5 × 61.7 − 8.
+    expect(january).toMatch(/<text x="324\.[0-9]+" y="104"[^>]*>1<\/text>/);
   });
 });
