@@ -21,7 +21,7 @@ marca sonora e os arquivos de som escolhidos, com as licenças deles.
 Proposta, a confirmar na revisão:
 
 - Pacote novo `packages/sounds`, publicado como **`@storytype/sounds`**
-  (proposta: o Storytype é em inglês; o nome é decisão de Sidarta Veloso).
+  (nome aprovado por Sidarta Veloso em 2026-11-25: "Aprovo o nome").
   MIT, ESM, tipos, sem dependências de runtime.
 - **Pacote de sons:** id → fonte. A fonte é a URL de um arquivo ou uma
   receita, uma função que sintetiza o som na hora pelo Web Audio.
@@ -72,8 +72,9 @@ Proposta, a confirmar na revisão:
 
 - Fora de escopo: migrar os projetos que têm a cópia (passo seguinte, a
   pedido de Sidarta Veloso) e publicar no npm.
-- O nome `@storytype/sounds` é proposta; o pacote está em `packages/sounds`,
-  na versão `0.0.0`, com changeset `minor`.
+- O nome `@storytype/sounds` foi aprovado por Sidarta Veloso (2026-11-25); o
+  lançamento no npm fica para quando ele pedir. O pacote está em
+  `packages/sounds`, na versão `0.0.0`, com changeset `minor`.
 - Pastas por serviço, no padrão de módulos do repositório: `sound-layer`
   (as regras e o estado), `web-audio-engine`, `recipes`, `sound-levels` e
   `browser`, cada uma com `.ts`, `.types.ts`, `.test.ts` e `index.ts`. Build
