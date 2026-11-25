@@ -1,6 +1,6 @@
 # Task 019 — botão, ícone, controles de reprodução e livro folheável no @storytype/components
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
@@ -40,15 +40,19 @@ No padrão do pacote (pasta kebab-case, arquivos PascalCase,
 - `molecules/flip-book` — `FlipBook`: um livro aberto em uma página ou em duas
   sobre a lombada, em que a folha vira em 3D, curvando em faixas com luz e
   sombra. As páginas são URLs de imagem; a página aberta é controlada por
-  quem usa (`page`); arrastar ou deslizar vira a folha e emite `flip`. Com
-  `openPages: 'auto'`, abre em duas a partir de `twoPageMinWidth`.
+  quem usa (`page`); arrastar ou deslizar vira a folha e emite `flip`. Indo
+  pela prop a uma página distante, as folhas passam uma a uma até ela, dentro
+  de `maxPassageMs`. Com `openPages: 'auto'`, abre em duas a partir de
+  `twoPageMinWidth`.
 
 O que não é componente vai para `src/utils`: `utils/page-flip`, a geometria da
 virada e as páginas visíveis juntas, funções puras testáveis sem navegador.
 
 Os ícones dos controles de reprodução são os do `@lucide/vue`, que entra como
-dependência par opcional: só quem usa `PlaybackControls` precisa dele, e o
-ícone desenhado é o da versão de quem usa.
+dependência par (como o `vue`): o ícone desenhado é o da versão de quem usa, e
+o pnpm e o npm o instalam sozinhos para quem ainda não tem. Opcional, ele
+quebraria quem importa da raiz do pacote sem tê-lo, porque a raiz exporta o
+`PlaybackControls`.
 
 O `FlipBook` é adaptado do flipbook-vue (MIT, © 2019-2023 Takeshi Sone); a
 licença vai ao lado do componente e o cabeçalho dos arquivos adaptados diz de
@@ -56,27 +60,48 @@ onde vêm, como a licença pede.
 
 ## Tasks
 
-- [ ] `Icon` e `Button`
-- [ ] `PlaybackControls`, com `@lucide/vue` como dependência par opcional e
-      externo no build
-- [ ] `utils/page-flip` e `FlipBook`, com a licença
-- [ ] Exportar no `src/index.ts`; changeset `minor` do `@storytype/components`
-- [ ] Gates: biome, typecheck, specs, stories (navegador, com a11y), build e
+- [x] `Icon` e `Button`
+- [x] `PlaybackControls`, com `@lucide/vue` como dependência par e externo no
+      build
+- [x] `utils/page-flip` e `FlipBook`, com a licença
+- [x] Exportar no `src/index.ts`; changeset `minor` do `@storytype/components`
+- [x] Gates: biome, typecheck, specs, stories (navegador, com a11y), build e
       `storytype analyze`
 
 ## Critérios de Aceitação
 
-- [ ] Os quatro componentes e o `utils/page-flip` no `@storytype/components`,
+- [x] Os quatro componentes e o `utils/page-flip` no `@storytype/components`,
       com API em inglês e textos visíveis por props
-- [ ] As cores e medidas de `Button` e `PlaybackControls` mudam por custom
+- [x] As cores e medidas de `Button` e `PlaybackControls` mudam por custom
       properties `--storytype-…`, de um ancestral ou do próprio elemento (uma
       story confere)
-- [ ] Nenhum nome de empresa, produto ou projeto de origem em código, mocks,
+- [x] Nenhum nome de empresa, produto ou projeto de origem em código, mocks,
       stories, docs ou commits; os exemplos usam termos genéricos
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` (specs e stories) e
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` (specs e stories) e
       `pnpm build` limpos em `packages/components`
-- [ ] `storytype analyze` sem cair da nota de hoje
+- [x] `storytype analyze` sem cair da nota de hoje
 
 ## Notes
 
 - Fora de escopo: publicar no npm (a pedido de Sidarta Veloso).
+- `Button`: `pressed` ausente não põe `aria-pressed`; `pressed: false` põe
+  `aria-pressed="false"`, para o leitor de tela anunciar os botões de um grupo
+  de escolha como alternáveis, mesmo os que não estão marcados.
+- As fontes têm padrão `system-ui, -apple-system, 'Segoe UI', sans-serif`, e não
+  `inherit`: o `font` abreviado da posição dos controles não aceita `inherit`
+  dentro do `var()`.
+- `PlaybackControls` usa `role="group"` num `<div>`. O Biome sugere `<fieldset>`
+  (`a11y/useSemanticElements`), que é para agrupar campos de formulário e traz
+  borda, espaçamento e `min-inline-size` próprios; a regra fica desligada só
+  para esse arquivo, no `biome.json` (um comentário de supressão na raiz do
+  template viraria um nó a mais na raiz em modo de desenvolvimento).
+- Com `prefers-reduced-motion: reduce`, o `Button` zera a duração da
+  transição.
+- `FlipBook`: os specs rodam no jsdom (os de origem rodavam no happy-dom). O
+  `trigger` do vue-test-utils não consegue preencher `button` e `clientX` num
+  `PointerEvent` do jsdom, então o spec cria o evento; e o jsdom não carrega
+  imagens, então o spec dá `complete` às imagens. O componente é o mesmo.
+- Gates de 2026-11-24: `pnpm lint` (só o aviso antigo do `CardAction`),
+  `pnpm typecheck`, `pnpm test` (218 specs e 131 stories no Chromium, com
+  a11y), `pnpm build` e `storytype analyze` em 96%, como antes, com 18 de 18
+  componentes em 100%. O `normalize` não tem nada a mudar.
