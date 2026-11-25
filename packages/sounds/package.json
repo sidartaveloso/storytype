@@ -1,0 +1,60 @@
+{
+  "name": "@storytype/sounds",
+  "version": "0.0.0",
+  "description": "Sounds as source code: one layer for the sounds of an interface, with intent, silences, mute, volume and reduced motion respected",
+  "keywords": [
+    "sound",
+    "audio",
+    "web-audio",
+    "ui-sounds",
+    "earcons",
+    "accessibility",
+    "storytype",
+    "typescript"
+  ],
+  "author": "Sidarta Veloso <sidartaveloso@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sidartaveloso/storytype.git",
+    "directory": "packages/sounds"
+  },
+  "bugs": {
+    "url": "https://github.com/sidartaveloso/storytype/issues"
+  },
+  "homepage": "https://github.com/sidartaveloso/storytype#readme",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./files/*": "./files/*"
+  },
+  "files": [
+    "dist",
+    "files",
+    "README.md",
+    "README.pt-BR.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "lint": "biome lint src",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "extract:earshot": "node scripts/earshot/extract-earshot.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.5",
+    "vitest": "^4.1.11"
+  }
+}
