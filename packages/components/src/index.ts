@@ -48,6 +48,8 @@ export { default as RadioList } from './components/molecules/radio-list/RadioLis
 export * from './components/organisms/counter-panel/CounterPanel.types';
 // --- Organisms ---
 export { default as CounterPanel } from './components/organisms/counter-panel/CounterPanel.vue';
+export * from './components/organisms/sound-map/SoundMap.types';
+export { default as SoundMap } from './components/organisms/sound-map/SoundMap.vue';
 export * from './components/templates/print-sheet/PrintSheet.types';
 // --- Templates ---
 export { default as PrintSheet } from './components/templates/print-sheet/PrintSheet.vue';
