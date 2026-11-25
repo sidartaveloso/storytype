@@ -65,7 +65,7 @@ const preview: Preview = {
     /** The introduction first; then the layers, in order. */
     options: {
       storySort: {
-        order: ['Introduction', '*'],
+        order: ['Introduction', 'Sounds', '*'],
       },
     },
     /**

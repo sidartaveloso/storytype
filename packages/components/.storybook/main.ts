@@ -5,6 +5,8 @@ const config: StorybookConfig = {
     // The introduction opens the Storybook: the shelf, live, and how to use it.
     './introduction/Introduction.mdx',
     './introduction/Introduction.stories.ts',
+    // The sounds of @storytype/sounds, with the credit to who made them.
+    './sounds/Sounds.stories.ts',
     '../src/components/**/*.stories.ts',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
