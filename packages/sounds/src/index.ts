@@ -6,6 +6,7 @@
  * when it stays silent. No framework: Vue, any other, or plain TypeScript.
  */
 export * from './browser';
+export * from './earshot';
 export * from './recipes';
 export * from './sound-layer';
 export * from './sound-levels';
