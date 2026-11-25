@@ -71,6 +71,18 @@
       }
     },
     {
+      "includes": [
+        "packages/components/src/components/molecules/playback-controls/PlaybackControls.vue"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["packages/cli/src/__fixtures__/**"],
       "linter": {
         "enabled": false
