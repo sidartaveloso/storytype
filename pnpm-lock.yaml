@@ -175,6 +175,9 @@ importers:
       '@storytype/sounds':
         specifier: workspace:*
         version: link:../sounds
+      '@storytype/sounds-earshot':
+        specifier: workspace:*
+        version: link:../sounds-earshot
       '@types/node':
         specifier: ^20.19.43
         version: 20.19.43
@@ -228,6 +231,25 @@ importers:
         version: 5.9.3
 
   packages/sounds:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.43
+        version: 20.19.43
+      tsup:
+        specifier: ^8.0.2
+        version: 8.5.1(@swc/core@1.15.47)(jiti@2.6.1)(postcss@8.5.25)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.4.5
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.11
+        version: 4.1.11(@types/node@20.19.43)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-v8@4.1.11)(jsdom@30.0.1)(vite@8.2.0(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.102.0))
+
+  packages/sounds-earshot:
+    dependencies:
+      '@storytype/sounds':
+        specifier: workspace:*
+        version: link:../sounds
     devDependencies:
       '@types/node':
         specifier: ^20.19.43

@@ -7,6 +7,7 @@ import {
   memoryStorage,
   SYNTHESIZED_SOUNDS,
 } from '@storytype/sounds';
+import { EARSHOT_SOUNDS } from '@storytype/sounds-earshot';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { onBeforeUnmount, ref } from 'vue';
 import { responsive } from '../../../../.storybook/responsive';
@@ -35,7 +36,10 @@ const FULL: Partial<SoundMapProps> = {
   groups: soundMapGroupsMock,
   sequences: soundMapSequencesMock,
   silences: soundMapSilencesMock,
-  credits: creditsFor(ENTRIES.flatMap(entry => entry.sounds ?? [])),
+  credits: creditsFor(
+    ENTRIES.flatMap(entry => entry.sounds ?? []),
+    EARSHOT_SOUNDS
+  ),
 };
 
 /**

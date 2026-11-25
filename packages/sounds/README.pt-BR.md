@@ -95,8 +95,7 @@ seu `storage` (`memoryStorage()` guarda as preferências em memória).
 | `layer.setMicrophoneOpen(open)` | Cala tudo enquanto um microfone ouve |
 | `createWebAudioEngine(options)` | O motor: arquivos baixados e decodificados uma vez; receitas chamadas a cada toque |
 | `SYNTHESIZED_SOUNDS` | 25 receitas, sem arquivo (veja o catálogo abaixo) |
-| `EARSHOT_SOUNDS`, `earshotPack(url)` | 28 recortes do earshot, criados por Leon Lin (MIT), arquivos em `@storytype/sounds/files/earshot`; `url` diz onde o seu app serve cada arquivo |
-| `EARSHOT_CREDIT`, `creditsFor(ids)` | O crédito dos recortes do earshot, como dado, e os créditos dos sons que o app usa |
+| `creditsFor(ids, ...catálogos)` | Os créditos dos sons que o app usa, um por obra, a partir dos catálogos de onde vêm (como o `EARSHOT_SOUNDS` do `@storytype/sounds-earshot`) |
 | `SOUND_LEVELS`, `preferencesForLevel`, `levelOfPreferences` | Alto, médio, baixo e desligado, para um seletor de nível |
 | `installUnlock(targets, layer)`, `browserStorage(window)`, `memoryStorage()` | As peças de que o `createBrowserSounds` é feito |
 
@@ -109,8 +108,8 @@ Dois componentes do `@storytype/components` trabalham com uma camada: o
 interface, para ouvir e revisar: cada movimento com a intenção, a natureza e o
 que a tela mostra; grupos, sequências de passos, os silêncios de propósito e
 os créditos (`creditsFor`); um botão por som e "Play all in sequence", com a
-linha que toca em destaque. A página **Sounds** do Storybook dele é um
-`SoundMap` do catálogo inteiro, com os créditos.
+linha que toca em destaque. A área **Sounds** do Storybook dele toca cada som
+daqui e cada som do earshot, com os créditos.
 
 ## O catálogo
 
@@ -121,26 +120,16 @@ Tiques e estalos para passos pequenos; sinos e um arpejo para marcos; tecido,
 ar, baques e tapas para movimentos físicos; zumbidos, faíscas, plins e bipes
 para pequena eletrônica. Cada um recebe o ganho e o tom do mapa.
 
-**Recortes do earshot** (`EARSHOT_SOUNDS`, `earshotPack`).
-
-> **Crédito.** Estes sons foram criados por **Leon Lin** no
-> [earshot](https://github.com/Leonxlnx/earshot) (MIT,
-> [site](https://leonxlnx.github.io/earshot-site/)). O crédito vale só para os
-> recortes do earshot: não para os `SYNTHESIZED_SOUNDS`, nem para outros sons
-> deste pacote. Ele também é dado: `EARSHOT_CREDIT` (autor, obra, licença,
-> links e uma linha pronta, "Sounds by Leon Lin, from earshot (MIT)"), em cada
-> recorte como `credit`, e `creditsFor(ids)` dá os créditos dos sons que o app
-> de fato usa, para a tela de créditos dele.
-
-Os recortes: `hover_tick/detent`, `hover_tick/ping`, `pro_hover_tick/detent`, `pro_click/soft`, `pro_click/tink`, `pro_tap/soft`, `pro_tap/glass`, `toggle/on`, `toggle/off`, `toggle/latch`, `toggle/rocker`, `toggle/micro`, `swipe/paper`, `swipe/glide`, `pro_zip/down`, `pro_zip/down_warm`, `ui_pop/soft`, `ui_pop/boop`, `pro_pop/chirp`, `pro_pop/thup`, `pro_pop_in/deep`, `mallet/celesta`, `mallet/pluck`, `mallet/up4`, `notify/mid_wood`, `notify/mid_tine`, `pro_notify/ding_1822`, `pro_logo_sting/taps_tone`.
-Recortes do [earshot](https://github.com/Leonxlnx/earshot) 0.4.0, sons feitos em
-código, sob a licença MIT, que vai junto em
-`files/earshot/LICENSE-EARSHOT.md`.
-`pnpm --filter @storytype/sounds extract:earshot --cache <pasta>` refaz os
-recortes a partir do site do earshot (precisa do ffmpeg).
+**Mais sons, em arquivos**: o [`@storytype/sounds-earshot`](../sounds-earshot)
+é o catálogo inteiro do [earshot](https://github.com/Leonxlnx/earshot), sons
+criados por Leon Lin (MIT), todos no mesmo nível e com os créditos. É um pacote
+à parte para este continuar leve.
 
 ```ts
-// Copie node_modules/@storytype/sounds/files/earshot para public/sounds, e:
+import { SYNTHESIZED_SOUNDS } from '@storytype/sounds';
+import { earshotPack } from '@storytype/sounds-earshot';
+
+// Copie para public/sounds os arquivos do earshot que usar, e:
 const pack = { ...SYNTHESIZED_SOUNDS, ...earshotPack(file => `/sounds/${file}`) };
 ```
 

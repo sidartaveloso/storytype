@@ -10,6 +10,8 @@ const config: StorybookConfig = {
     '../src/components/**/*.stories.ts',
   ],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
+  // The earshot catalogue's files (@storytype/sounds-earshot), served as they are.
+  staticDirs: [{ from: '../../sounds-earshot/files', to: '/earshot' }],
   framework: {
     name: '@storybook/vue3-vite',
     options: {},
