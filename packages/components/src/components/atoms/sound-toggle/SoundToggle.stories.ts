@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import {
   createSoundLayer,
   createWebAudioEngine,
+  EARSHOT_CREDIT,
   EARSHOT_SOUNDS,
   earshotPack,
   installUnlock,
@@ -277,7 +278,7 @@ export const Catalogue: Story = {
         said.value =
           result.kind === 'played' ? `Played ${id}.` : `${id} stayed silent: ${result.reason}.`;
       };
-      return { layer, synthesised, earshot, said, play };
+      return { layer, synthesised, earshot, said, play, credit: EARSHOT_CREDIT };
     },
     template: `
       <div style="display: grid; gap: 14px; max-width: 880px">
@@ -294,8 +295,14 @@ export const Catalogue: Story = {
           </div>
         </section>
         <section aria-labelledby="earshot-title">
-          <p id="earshot-title" style="margin: 0 0 8px; font-weight: 650">
-            earshot clips ({{ earshot.length }}) — MIT, the licence ships with the files
+          <p id="earshot-title" style="margin: 0 0 4px; font-weight: 650">
+            earshot clips ({{ earshot.length }})
+          </p>
+          <p style="margin: 0 0 8px; font-size: 13px">
+            {{ credit.text }}:
+            <a :href="credit.url" target="_blank" rel="noopener">repository</a> ·
+            <a :href="credit.site" target="_blank" rel="noopener">site</a>.
+            This credit covers these clips only, not the synthesised sounds.
           </p>
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
             <Button v-for="id in earshot" :key="id" size="sm" @click="play(id)">{{ id }}</Button>
