@@ -1,6 +1,6 @@
 # Task 021 — Introdução do Storybook: a vitrine dos componentes
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
