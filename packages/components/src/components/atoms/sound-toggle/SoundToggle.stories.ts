@@ -2,9 +2,6 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import {
   createSoundLayer,
   createWebAudioEngine,
-  EARSHOT_CREDIT,
-  EARSHOT_SOUNDS,
-  earshotPack,
   installUnlock,
   levelOfPreferences,
   memoryStorage,
@@ -230,92 +227,6 @@ export const Levels: Story = {
       'aria-pressed',
       'true'
     );
-  },
-};
-
-/** The earshot clips of `@storytype/sounds`, as URLs the Storybook serves. */
-const earshotUrls = import.meta.glob<string>('../../../../../sounds/files/earshot/*.mp3', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-});
-const EARSHOT_PACK = earshotPack(
-  file => earshotUrls[`../../../../../sounds/files/earshot/${file}`] ?? ''
-);
-
-/**
- * The sound catalogue of `@storytype/sounds`: every synthesised sound (no
- * file) and every earshot clip (MIT, files in the package). Click to listen;
- * a project's map then says which movement plays which.
- */
-export const Catalogue: Story = {
-  name: 'Sound catalogue',
-  render: () => ({
-    components: { SoundToggle, Button },
-    setup() {
-      const synthesised = Object.keys(SYNTHESIZED_SOUNDS);
-      const earshot = EARSHOT_SOUNDS.map(sound => sound.id as string);
-      const ids = [...synthesised, ...earshot];
-      const layer = createSoundLayer<string>({
-        pack: { ...SYNTHESIZED_SOUNDS, ...EARSHOT_PACK },
-        map: {
-          definitions: ids.map(id => ({
-            movement: id,
-            sounds: [id] as [string],
-            intent: 'Listen to it.',
-            nature: 'milestone' as const,
-            visualCue: 'The button pressed.',
-          })),
-        },
-        engine: createWebAudioEngine(),
-        storage: memoryStorage(),
-      });
-      const stop = installUnlock([document], layer);
-      onBeforeUnmount(stop);
-      const said = ref('Click a sound to hear it.');
-      const play = (id: string) => {
-        const result = layer.play(id);
-        said.value =
-          result.kind === 'played' ? `Played ${id}.` : `${id} stayed silent: ${result.reason}.`;
-      };
-      return { layer, synthesised, earshot, said, play, credit: EARSHOT_CREDIT };
-    },
-    template: `
-      <div style="display: grid; gap: 14px; max-width: 880px">
-        <div style="display: flex; align-items: center; gap: 10px">
-          <SoundToggle :sounds="layer" variant="outline" show-label />
-          <p aria-live="polite" style="margin: 0">{{ said }}</p>
-        </div>
-        <section aria-labelledby="synthesised-title">
-          <p id="synthesised-title" style="margin: 0 0 8px; font-weight: 650">
-            Synthesised in code ({{ synthesised.length }}) — no files, no third-party licence
-          </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <Button v-for="id in synthesised" :key="id" size="sm" @click="play(id)">{{ id }}</Button>
-          </div>
-        </section>
-        <section aria-labelledby="earshot-title">
-          <p id="earshot-title" style="margin: 0 0 4px; font-weight: 650">
-            earshot clips ({{ earshot.length }})
-          </p>
-          <p style="margin: 0 0 8px; font-size: 13px">
-            {{ credit.text }}:
-            <a :href="credit.url" target="_blank" rel="noopener">repository</a> ·
-            <a :href="credit.site" target="_blank" rel="noopener">site</a>.
-            This credit covers these clips only, not the synthesised sounds.
-          </p>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px">
-            <Button v-for="id in earshot" :key="id" size="sm" @click="play(id)">{{ id }}</Button>
-          </div>
-        </section>
-      </div>`,
-  }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'synth/page-turn' }));
-    await expect(canvas.getByText('Played synth/page-turn.')).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'swipe/paper' }));
-    await expect(canvas.getByText('Played swipe/paper.')).toBeInTheDocument();
   },
 };
 

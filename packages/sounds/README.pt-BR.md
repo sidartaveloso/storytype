@@ -105,7 +105,8 @@ monte os nós, ligue-os ao `destination` (que já leva o volume), comece em `at`
 e multiplique as frequências por `rate`.
 
 O `SoundToggle` do `@storytype/components` é um botão de som pronto para uma
-camada.
+camada, e a página **Sounds** do Storybook dele toca cada som do catálogo,
+com os créditos.
 
 ## O catálogo
 

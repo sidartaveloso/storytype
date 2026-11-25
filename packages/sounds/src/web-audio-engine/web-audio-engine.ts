@@ -59,6 +59,9 @@ export function createWebAudioEngine(options: WebAudioEngineOptions = {}): Audio
     play(request) {
       const audio = context;
       if (audio === null) return;
+      // The first gesture may not have counted (a synthetic click, a tab in the
+      // background): every play, inside a real gesture, tries again.
+      if (audio.state === 'suspended') void audio.resume().catch(() => {});
       const { source } = request;
       if (typeof source === 'function') {
         try {

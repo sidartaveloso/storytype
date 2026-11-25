@@ -126,7 +126,22 @@ Proposta, a confirmar na revisão:
   `EARSHOT_SOUNDS` e de `earshotPack`, o `LICENSE-EARSHOT.md` e a story do
   catálogo dizem "sons criados por Leon Lin no earshot (MIT)", com o
   repositório e o site, e que o crédito vale só para esses recortes.
-  Proposta, para Sidarta Veloso decidir: o crédito também como dado,
+  O crédito também como dado (aprovado por Sidarta Veloso em 2026-11-25:
+  "Boa, gostei. Gostei, pode aprovar."):
   `EARSHOT_CREDIT` (autor, obra, licença, links e a linha pronta), em cada
   recorte como `credit`, e `creditsFor(ids)`, que dá os créditos só dos sons
   que um app usa. O tipo `SoundCredit` serve a outros catálogos que vierem.
+- Área própria dos sons no Storybook (pedido de Sidarta Veloso, 2026-11-25:
+  "uma área com essa história só dos sons, e aí sim também dando créditos
+  para eles"): a seção `Sounds`, logo depois da introdução, com a página
+  `Catalogue` (`.storybook/sounds`): os sintetizados por família (interface;
+  corpo, tecido e ar; pequena eletrônica) e os recortes do earshot com o
+  crédito em destaque ("Sounds created by Leon Lin in earshot (MIT)", com o
+  repositório e o site, e que o crédito vale só para esses recortes). Um
+  botão por som. A story `Sound catalogue` saiu do `SoundToggle`, que fica
+  com o que é dele.
+- O motor retoma o áudio suspenso a cada toque: quando o primeiro gesto não
+  conta para o navegador (um clique sintético, uma aba em segundo plano), o
+  `AudioContext` fica suspenso e os toques seguintes, que já são gestos de
+  verdade, tentam de novo. Conferido no Chromium: depois do clique automático
+  da story, um clique de verdade toca, com o contexto em `running`.
