@@ -48,27 +48,52 @@ Proposta, a confirmar na revisão:
 
 ## Tasks
 
-- [ ] Pacote `packages/sounds` com build, testes e tipos
-- [ ] Camada: regras, variantes, preferências e motivo do silêncio
-- [ ] Motor Web Audio, com arquivo e receita
-- [ ] Receitas sintetizadas de exemplo
-- [ ] Níveis de som e `subscribe`
-- [ ] Ligação ao navegador: destravar no primeiro gesto, `localStorage`,
+- [x] Pacote `packages/sounds` com build, testes e tipos
+- [x] Camada: regras, variantes, preferências e motivo do silêncio
+- [x] Motor Web Audio, com arquivo e receita
+- [x] Receitas sintetizadas de exemplo
+- [x] Níveis de som e `subscribe`
+- [x] Ligação ao navegador: destravar no primeiro gesto, `localStorage`,
       `prefers-reduced-motion`
-- [ ] `SoundToggle` no `@storytype/components`, com stories
-- [ ] Changesets; gates
+- [x] `SoundToggle` no `@storytype/components`, com stories
+- [x] Changesets; gates
 
 ## Critérios de Aceitação
 
-- [ ] As regras da camada cobertas por testes, cada uma com o motivo do
+- [x] As regras da camada cobertas por testes, cada uma com o motivo do
       silêncio
-- [ ] Um som de arquivo e um som sintetizado tocam pelo mesmo `play()`
-- [ ] O botão de som acompanha o estado (silenciado ou não) e o guarda
-- [ ] Nenhum projeto de origem citado em código, docs, tasks ou commits
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` limpos no
+- [x] Um som de arquivo e um som sintetizado tocam pelo mesmo `play()`
+- [x] O botão de som acompanha o estado (silenciado ou não) e o guarda
+- [x] Nenhum projeto de origem citado em código, docs, tasks ou commits
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` limpos no
       pacote novo e em `packages/components`; `storytype analyze` sem cair
 
 ## Notes
 
 - Fora de escopo: migrar os projetos que têm a cópia (passo seguinte, a
   pedido de Sidarta Veloso) e publicar no npm.
+- O nome `@storytype/sounds` é proposta; o pacote está em `packages/sounds`,
+  na versão `0.0.0`, com changeset `minor`.
+- Pastas por serviço, no padrão de módulos do repositório: `sound-layer`
+  (as regras e o estado), `web-audio-engine`, `recipes`, `sound-levels` e
+  `browser`, cada uma com `.ts`, `.types.ts`, `.test.ts` e `index.ts`. Build
+  por `tsup` (um ESM e os tipos), testes no Vitest em Node. O TypeScript do
+  pacote é o 5, como o do CLI: o `tsup` monta os tipos com uma opção que o
+  TypeScript 6 recusa (`baseUrl`).
+- Uma regra do original que é de um projeto só (a cascata de moedas por
+  valor) não entra; o genérico dela é `play(movement, { notes })`, várias
+  notas conferidas uma vez pelas regras.
+- Movimento fora do mapa cala com o motivo `unknown-movement`; mapa que cita
+  som fora do pacote é recusado na criação.
+- O `SoundToggle` não importa o pacote de sons: recebe uma interface mínima
+  (`preferences`, `subscribe`, `toggleMuted`) que a camada cumpre. O
+  `@storytype/components` só tem o pacote de sons como dependência de
+  desenvolvimento, para as stories (mesa de sons e níveis, com as receitas
+  sintetizadas). O nome segue o estado ("Mute sounds" / "Unmute sounds"), sem
+  `aria-pressed`, que com o nome mudando diria duas vezes a mesma coisa.
+- Gates de 2026-11-25, sem cache (`turbo run … --force`): lint, typecheck e
+  build nos 13 alvos; testes: sons 43, CLI 238, componentes 270 specs e 160
+  stories no Chromium; `storytype analyze` em 96%, com 19 de 19 componentes
+  em 100%; `normalize` sem nada a mudar.
+- Publicação: o processo de release do repositório ainda não conhece o pacote
+  novo; entra junto com a decisão do nome e o lançamento.
