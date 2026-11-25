@@ -145,3 +145,27 @@ Proposta, a confirmar na revisão:
   `AudioContext` fica suspenso e os toques seguintes, que já são gestos de
   verdade, tentam de novo. Conferido no Chromium: depois do clique automático
   da story, um clique de verdade toca, com o contexto em `running`.
+- `SoundMap` (pedido de Sidarta Veloso, 2026-11-25: a área dos sons "bem
+  parecido" com um mapa de sons que toca tudo em sequência; o nome é
+  proposta, para ele decidir): organismo do `@storytype/components` que
+  recebe a camada e as definições do mapa. Cada movimento aparece com a
+  intenção, a natureza (gesto ou marco), onde toca e o que a tela mostra, e
+  tem um botão para ouvir. Opcionais: grupos (cada um com o seu botão),
+  sequências de passos (passo sem movimento é silêncio de propósito), os
+  silêncios e os créditos (`creditsFor`). "Play all in sequence" toca um som
+  a cada `interval` (2 s), com a linha que toca destacada (`aria-current`) e
+  rolando até ficar à vista (sem rolagem suave com menos movimento); o mesmo
+  botão para. Silenciar, volume e, com `v-model:reduced-motion`, a chave de
+  menos movimento. `layout="grid"` para catálogo, textos por `labels`, cores
+  por `--storytype-sound-map-*`. Como o `SoundToggle`, não importa o pacote
+  de sons: recebe uma interface mínima que a camada cumpre.
+  - A página `Sounds` virou um `SoundMap` do catálogo inteiro: sintetizados
+    por família, com o que cada som é, e os recortes do earshot por família,
+    com o crédito no topo, em cada grupo e na seção de créditos.
+  - Stories: Default, Complete, Play all in sequence, Steps, Reduced motion,
+    em português, com marca inventada, Responsive e Styles. Conferido no
+    Chromium: a sequência avança com o áudio em `running`, nos sintetizados
+    e nos recortes.
+  - Gates sem cache: 17 de 17; specs dos componentes 281 (11 do
+    `SoundMap`); `storytype analyze packages/components` em 96%, com 20 de
+    20 componentes em 100%; `normalize` sem nada a mudar.
