@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, within } from 'storybook/test';
+import { responsive } from '../../../../.storybook/responsive';
 import { generateMockData } from './GroupCards.mock';
 import type { GroupCardsProps } from './GroupCards.types';
 import GroupCards from './GroupCards.vue';
@@ -89,3 +90,9 @@ export const Interacao: Story = {
     expect(canvas.queryByText('Card um')).not.toBeNull();
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsive(args => renderSlots(args as GroupCardsProps)) };

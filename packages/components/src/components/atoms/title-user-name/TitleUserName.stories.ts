@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, within } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { generateMockData } from './TitleUserName.mock';
 import TitleUserName from './TitleUserName.vue';
 
@@ -78,3 +79,9 @@ export const Interacao: Story = {
     expect(canvas.queryByText('Sidarta Veloso')).not.toBeNull();
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(TitleUserName) };
