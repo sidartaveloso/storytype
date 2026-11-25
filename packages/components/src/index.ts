@@ -22,6 +22,8 @@ export * from './components/atoms/error-message/ErrorMessage.types';
 export { default as ErrorMessage } from './components/atoms/error-message/ErrorMessage.vue';
 export * from './components/atoms/icon/Icon.types';
 export { default as Icon } from './components/atoms/icon/Icon.vue';
+export * from './components/atoms/sound-toggle/SoundToggle.types';
+export { default as SoundToggle } from './components/atoms/sound-toggle/SoundToggle.vue';
 export * from './components/atoms/title-user-name/TitleUserName.types';
 export { default as TitleUserName } from './components/atoms/title-user-name/TitleUserName.vue';
 export * from './components/molecules/alert-dialog/AlertDialog.types';

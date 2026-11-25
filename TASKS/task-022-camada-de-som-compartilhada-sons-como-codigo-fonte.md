@@ -1,6 +1,6 @@
 # Task 022 — Camada de som compartilhada: sons como código-fonte
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
@@ -21,7 +21,7 @@ marca sonora e os arquivos de som escolhidos, com as licenças deles.
 Proposta, a confirmar na revisão:
 
 - Pacote novo `packages/sounds`, publicado como **`@storytype/sounds`**
-  (proposta: o Storytype é em inglês; o nome é decisão de Sidarta Veloso).
+  (nome aprovado por Sidarta Veloso em 2026-11-25: "Aprovo o nome").
   MIT, ESM, tipos, sem dependências de runtime.
 - **Pacote de sons:** id → fonte. A fonte é a URL de um arquivo ou uma
   receita, uma função que sintetiza o som na hora pelo Web Audio.
@@ -48,27 +48,85 @@ Proposta, a confirmar na revisão:
 
 ## Tasks
 
-- [ ] Pacote `packages/sounds` com build, testes e tipos
-- [ ] Camada: regras, variantes, preferências e motivo do silêncio
-- [ ] Motor Web Audio, com arquivo e receita
-- [ ] Receitas sintetizadas de exemplo
-- [ ] Níveis de som e `subscribe`
-- [ ] Ligação ao navegador: destravar no primeiro gesto, `localStorage`,
+- [x] Pacote `packages/sounds` com build, testes e tipos
+- [x] Camada: regras, variantes, preferências e motivo do silêncio
+- [x] Motor Web Audio, com arquivo e receita
+- [x] Receitas sintetizadas de exemplo
+- [x] Níveis de som e `subscribe`
+- [x] Ligação ao navegador: destravar no primeiro gesto, `localStorage`,
       `prefers-reduced-motion`
-- [ ] `SoundToggle` no `@storytype/components`, com stories
-- [ ] Changesets; gates
+- [x] `SoundToggle` no `@storytype/components`, com stories
+- [x] Changesets; gates
 
 ## Critérios de Aceitação
 
-- [ ] As regras da camada cobertas por testes, cada uma com o motivo do
+- [x] As regras da camada cobertas por testes, cada uma com o motivo do
       silêncio
-- [ ] Um som de arquivo e um som sintetizado tocam pelo mesmo `play()`
-- [ ] O botão de som acompanha o estado (silenciado ou não) e o guarda
-- [ ] Nenhum projeto de origem citado em código, docs, tasks ou commits
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` limpos no
+- [x] Um som de arquivo e um som sintetizado tocam pelo mesmo `play()`
+- [x] O botão de som acompanha o estado (silenciado ou não) e o guarda
+- [x] Nenhum projeto de origem citado em código, docs, tasks ou commits
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` limpos no
       pacote novo e em `packages/components`; `storytype analyze` sem cair
 
 ## Notes
 
 - Fora de escopo: migrar os projetos que têm a cópia (passo seguinte, a
   pedido de Sidarta Veloso) e publicar no npm.
+- O nome `@storytype/sounds` foi aprovado por Sidarta Veloso (2026-11-25); o
+  lançamento no npm fica para quando ele pedir. O pacote está em
+  `packages/sounds`, na versão `0.0.0`, com changeset `minor`.
+- Pastas por serviço, no padrão de módulos do repositório: `sound-layer`
+  (as regras e o estado), `web-audio-engine`, `recipes`, `sound-levels` e
+  `browser`, cada uma com `.ts`, `.types.ts`, `.test.ts` e `index.ts`. Build
+  por `tsup` (um ESM e os tipos), testes no Vitest em Node. O TypeScript do
+  pacote é o 5, como o do CLI: o `tsup` monta os tipos com uma opção que o
+  TypeScript 6 recusa (`baseUrl`).
+- Uma regra do original que é de um projeto só (a cascata de moedas por
+  valor) não entra; o genérico dela é `play(movement, { notes })`, várias
+  notas conferidas uma vez pelas regras.
+- Movimento fora do mapa cala com o motivo `unknown-movement`; mapa que cita
+  som fora do pacote é recusado na criação.
+- O `SoundToggle` não importa o pacote de sons: recebe uma interface mínima
+  (`preferences`, `subscribe`, `toggleMuted`) que a camada cumpre. O
+  `@storytype/components` só tem o pacote de sons como dependência de
+  desenvolvimento, para as stories (mesa de sons e níveis, com as receitas
+  sintetizadas). O nome segue o estado ("Mute sounds" / "Unmute sounds"), sem
+  `aria-pressed`, que com o nome mudando diria duas vezes a mesma coisa.
+- Gates de 2026-11-25, sem cache (`turbo run … --force`): lint, typecheck e
+  build nos 13 alvos; testes: sons 43, CLI 238, componentes 270 specs e 160
+  stories no Chromium; `storytype analyze` em 96%, com 19 de 19 componentes
+  em 100%; `normalize` sem nada a mudar.
+- Publicação: o processo de release do repositório ainda não conhece o pacote
+  novo; entra junto com a decisão do nome e o lançamento.
+- Complemento de Sidarta Veloso (2026-11-25): os sons em si também vêm para
+  o Storytype, como catálogo genérico; ficam de fora os nomes de domínio
+  (movimentos, peças e marca de cada projeto), que são do mapa dele.
+  - 28 recortes do earshot 0.4.0 (MIT, © 2026 Leon Lin) em
+    `packages/sounds/files/earshot`, com `LICENSE-EARSHOT.md`, exportados em
+    `@storytype/sounds/files/*`; `EARSHOT_SOUNDS` e `earshotPack(url)` no
+    código. O script `extract:earshot` (em `scripts/earshot`, TypeScript
+    rodado pelo Node) refaz os recortes a partir do site do earshot, com o
+    ffmpeg; o plano e os argumentos do ffmpeg têm testes. Nenhum recorte vem
+    de gravação (a família `fit/` fica de fora).
+  - 18 sons sintetizados novos, com nomes genéricos (proposta; os nomes são
+    decisão de Sidarta Veloso): `cloth-grab`, `cloth-drag`, `whoosh-turn`,
+    `thump-short`, `swish-tap`, `fall-slap`, `whoosh-fall`, `fall-side`,
+    `slap`, `slide-down`, `settle-soft`, `double-knock`, `hum-falling`,
+    `charge-spark`, `ping-bright`, `switch-amplify`, `data-chirps` e
+    `boot-arpeggio`, todos sob `synth/`, 25 ao todo. A envoltória e as
+    frequências são as das receitas de origem, multiplicadas pela taxa da
+    camada; o `switch-amplify` troca o recorte de interruptor que a origem
+    carregava por um clique sintetizado, porque uma receita não espera
+    arquivo.
+  - Story `Sound catalogue` no `SoundToggle`: um botão por som, as receitas
+    e os recortes servidos pelo próprio Storybook.
+- Crédito a quem criou os sons do earshot (pedido de Sidarta Veloso,
+  2026-11-25: "vale a pena dar os créditos a eles", e só para os sons que
+  vieram de lá, não para o pacote inteiro): os dois READMEs, o JSDoc de
+  `EARSHOT_SOUNDS` e de `earshotPack`, o `LICENSE-EARSHOT.md` e a story do
+  catálogo dizem "sons criados por Leon Lin no earshot (MIT)", com o
+  repositório e o site, e que o crédito vale só para esses recortes.
+  Proposta, para Sidarta Veloso decidir: o crédito também como dado,
+  `EARSHOT_CREDIT` (autor, obra, licença, links e a linha pronta), em cada
+  recorte como `credit`, e `creditsFor(ids)`, que dá os créditos só dos sons
+  que um app usa. O tipo `SoundCredit` serve a outros catálogos que vierem.
