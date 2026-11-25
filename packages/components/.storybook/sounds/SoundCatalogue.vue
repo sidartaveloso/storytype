@@ -5,35 +5,16 @@
       <h1 class="sounds__title">Sounds</h1>
       <p class="sounds__lead">
         Sounds as source code: each movement of an interface gets a sound chosen with intent, and
-        one layer decides when it plays, when it stays silent and why. These are the sounds that
-        come with it: {{ synthesisedCount }} synthesised in code and {{ earshotCount }} earshot
-        clips. Your project's map says which movement plays which; the names of your domain stay in
-        your project.
+        one layer decides when it plays, when it stays silent and why. These are the
+        {{ synthesisedCount }}
+        sounds <code>@storytype/sounds</code> makes in code, with the Web Audio API, at the moment
+        they play: no files to load, no third-party licence. Your project's map says which movement
+        plays which; the names of your domain stay in your project. The earshot catalogue, every
+        sound of it, is on the next page.
       </p>
-      <aside class="sounds__credit" aria-label="Credit">
-        <p>
-          Sounds created by <strong>{{ credit.author }}</strong> in
-          <a :href="credit.url" target="_blank" rel="noopener">{{ credit.work }}</a>
-          ({{ credit.license }}) ·
-          <a :href="credit.site" target="_blank" rel="noopener">earshot's site</a>
-        </p>
-        <p class="sounds__credit-scope">
-          This credit covers the earshot clips only, not the synthesised sounds. The licence ships
-          with the files, in <code>files/earshot/LICENSE-EARSHOT.md</code>, and the credit is also
-          data: <code>EARSHOT_CREDIT</code>, and <code>creditsFor(ids)</code> for the sounds an app
-          uses.
-        </p>
-      </aside>
     </header>
 
-    <SoundMap
-      :sounds="layer"
-      :entries="entries"
-      :groups="groups"
-      :credits="credits"
-      layout="grid"
-      :interval="1200"
-    />
+    <SoundMap :sounds="layer" :entries="entries" :groups="groups" layout="grid" :interval="1200" />
   </main>
 </template>
 
@@ -41,9 +22,6 @@
 import {
   createSoundLayer,
   createWebAudioEngine,
-  creditsFor,
-  EARSHOT_CREDIT,
-  EARSHOT_SOUNDS,
   installUnlock,
   memoryStorage,
   SYNTHESIZED_SOUNDS,
@@ -54,7 +32,6 @@ import type {
   SoundMapGroup,
 } from '../../src/components/organisms/sound-map/SoundMap.types';
 import SoundMap from '../../src/components/organisms/sound-map/SoundMap.vue';
-import { STORYBOOK_EARSHOT_PACK } from './earshot-pack';
 
 /** What each synthesised sound is, and what it suits. */
 const SYNTHESISED: Readonly<Record<string, string>> = {
@@ -85,47 +62,19 @@ const SYNTHESISED: Readonly<Record<string, string>> = {
   'synth/boot-arpeggio': 'A low hum, then a start-up arpeggio.',
 };
 
-/** The earshot families, by the start of the id. */
-const EARSHOT_FAMILIES = [
-  {
-    title: 'earshot · Ticks, clicks and taps',
-    prefixes: ['hover_tick/', 'pro_hover_tick/', 'pro_click/', 'pro_tap/'],
-  },
-  { title: 'earshot · Switches', prefixes: ['toggle/'] },
-  {
-    title: 'earshot · Swipes, zips and pops',
-    prefixes: ['swipe/', 'pro_zip/', 'ui_pop/', 'pro_pop/', 'pro_pop_in/'],
-  },
-  {
-    title: 'earshot · Notes and signals',
-    prefixes: ['mallet/', 'notify/', 'pro_notify/', 'pro_logo_sting/'],
-  },
-] as const;
-
-const EARSHOT_NOTE = 'Sounds created by Leon Lin in earshot (MIT).';
-
-const earshotIds = EARSHOT_SOUNDS.map(sound => sound.id as string);
 const synthesisedIds = Object.keys(SYNTHESIZED_SOUNDS);
 const synthesisedCount = synthesisedIds.length;
-const earshotCount = earshotIds.length;
-const credit = EARSHOT_CREDIT;
 
-const entries: SoundMapEntry[] = [
-  ...synthesisedIds.map(id => ({
-    movement: id,
-    label: id.replace('synth/', ''),
-    sounds: [id],
-    intent: SYNTHESISED[id],
-  })),
-  // The id is the name: no need to show it twice.
-  ...earshotIds.map(id => ({ movement: id })),
-];
+const entries: SoundMapEntry[] = synthesisedIds.map(id => ({
+  movement: id,
+  label: id.replace('synth/', ''),
+  sounds: [id],
+  intent: SYNTHESISED[id],
+}));
 
 const groups: SoundMapGroup[] = [
   {
-    title: 'Synthesised · Interface',
-    description:
-      'Made with the Web Audio API at the moment they play: no files to load, no third-party licence.',
+    title: 'Interface',
     movements: [
       'synth/tick',
       'synth/pop',
@@ -137,7 +86,7 @@ const groups: SoundMapGroup[] = [
     ],
   },
   {
-    title: 'Synthesised · Body, cloth and air',
+    title: 'Body, cloth and air',
     movements: [
       'synth/cloth-grab',
       'synth/cloth-drag',
@@ -154,7 +103,7 @@ const groups: SoundMapGroup[] = [
     ],
   },
   {
-    title: 'Synthesised · Small electronics',
+    title: 'Small electronics',
     movements: [
       'synth/ping-bright',
       'synth/data-chirps',
@@ -164,20 +113,13 @@ const groups: SoundMapGroup[] = [
       'synth/boot-arpeggio',
     ],
   },
-  ...EARSHOT_FAMILIES.map(family => ({
-    title: family.title,
-    description: EARSHOT_NOTE,
-    movements: earshotIds.filter(id => family.prefixes.some(prefix => id.startsWith(prefix))),
-  })),
 ];
-
-const credits = creditsFor([...synthesisedIds, ...earshotIds]);
 
 // Every sound as a milestone of its own: here, listening is the point.
 const layer = createSoundLayer<string>({
-  pack: { ...SYNTHESIZED_SOUNDS, ...STORYBOOK_EARSHOT_PACK },
+  pack: SYNTHESIZED_SOUNDS,
   map: {
-    definitions: [...synthesisedIds, ...earshotIds].map(id => ({
+    definitions: synthesisedIds.map(id => ({
       movement: id,
       sounds: [id] as [string],
       intent: 'Listen to it.',
@@ -233,32 +175,6 @@ $font: system-ui, -apple-system, 'Segoe UI', sans-serif;
     max-width: 46em;
     font: 400 16px/1.6 $font;
     color: $muted;
-  }
-
-  &__credit {
-    display: grid;
-    gap: 6px;
-    max-width: 46em;
-    padding: 14px 16px;
-    border-left: 4px solid $brand;
-    border-radius: 10px;
-    background: #f5f6fd;
-
-    p {
-      margin: 0;
-      font: 400 14px/1.55 $font;
-      color: #1f2433;
-    }
-
-    a {
-      color: $brand;
-      font-weight: 600;
-    }
-  }
-
-  &__credit-scope {
-    font-size: 13px !important;
-    color: $muted !important;
   }
 }
 </style>
