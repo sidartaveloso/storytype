@@ -1,5 +1,9 @@
 # earshot sounds
 
+Sounds created by **Leon Lin** in [earshot](https://github.com/Leonxlnx/earshot)
+(MIT, <https://leonxlnx.github.io/earshot-site/>). This credit covers the clips in
+this folder only.
+
 The `.mp3` files in this folder are clips of the sounds of
 [earshot](https://github.com/Leonxlnx/earshot) 0.4.0 (bank
 `forge_v2r6+forge04r1+fit1+pluck1`), as published on the project's site

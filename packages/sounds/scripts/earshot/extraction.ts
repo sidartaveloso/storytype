@@ -21,7 +21,7 @@ const isRecording = (id: string): boolean => id.startsWith('fit/');
 /** The clips to cut, in the order of the list; refuses a recording or a sound the catalogue lacks. */
 export function extractionPlan(
   catalogue: SiteCatalogue,
-  sounds: readonly EarshotSound[]
+  sounds: readonly Pick<EarshotSound, 'id' | 'file' | 'maxDurationS'>[]
 ): ExtractionStep[] {
   return sounds.map(sound => {
     if (isRecording(sound.id)) {

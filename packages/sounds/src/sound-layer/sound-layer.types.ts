@@ -14,6 +14,23 @@ export interface RecipeContext {
   readonly rate: number;
 }
 
+/**
+ * Who made a sound, for the credits a screen shows: only for the sounds that
+ * came from someone else's work.
+ */
+export interface SoundCredit {
+  readonly author: string;
+  /** The work the sounds come from. */
+  readonly work: string;
+  readonly license: string;
+  /** The work's repository. */
+  readonly url: string;
+  /** The work's site, when it has one. */
+  readonly site?: string;
+  /** The credit as one line, ready to show. */
+  readonly text: string;
+}
+
 /** Where a sound comes from: the URL of an audio file, or a recipe. */
 export type SoundSource = string | SoundRecipe;
 
