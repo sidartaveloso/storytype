@@ -39,6 +39,7 @@
     "docs:preview": "pnpm --filter docs preview",
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run",
+    "reservar:npm": "node scripts/reservar-nomes-no-npm.mts",
     "commit": "cz"
   },
   "config": {
@@ -56,6 +57,7 @@
     "@semantic-release/npm": "^13.1.5",
     "commitizen": "^4.3.2",
     "cz-conventional-changelog": "^3.3.0",
+    "npm": "11.18.0",
     "semantic-release": "^25.0.5",
     "taskin": "^3.0.3",
     "turbo": "^2.10.9",
