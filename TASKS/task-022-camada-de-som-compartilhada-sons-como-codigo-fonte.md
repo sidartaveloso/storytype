@@ -1,6 +1,6 @@
 # Task 022 — Camada de som compartilhada: sons como código-fonte
 
-Status: in-progress
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
