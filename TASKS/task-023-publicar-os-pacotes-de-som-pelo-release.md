@@ -1,6 +1,6 @@
 # Task 023 — Publicar os pacotes de som pelo release
 
-Status: pending
+Status: in-progress
 Type: chore
 Assignee: sidartaveloso
 
