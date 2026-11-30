@@ -1,0 +1,54 @@
+# Task 023 — Publicar os pacotes de som pelo release
+
+Status: pending
+Type: chore
+Assignee: sidartaveloso
+
+## Description
+
+Pedido de Sidarta Veloso (2026-11-30): publicar no npm o que está pronto na
+develop, pelo fluxo de release do repositório, com tudo atualizado e
+funcionando.
+
+Quem publica é o semantic-release, na `main` (`.releaserc.json` e
+`.github/workflows/release.yml`), com uma versão só para todos os pacotes e o
+npm autenticado por trusted publishing (OIDC), sem token. Os changesets em
+`.changeset/` descrevem as mudanças, mas nenhum passo do release os consome.
+
+O release ainda não conhece os dois pacotes novos da task-022:
+`@storytype/sounds` e `@storytype/sounds-earshot`. O segundo depende do
+primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
+
+## Design
+
+- **`.releaserc.json`:** um `@semantic-release/npm` para `packages/sounds` e
+  outro para `packages/sounds-earshot`, antes dos componentes; os dois
+  `package.json` entram nos assets do `@semantic-release/git`, para a versão
+  ficar commitada como a do cli e a dos componentes.
+- **Dependências de workspace:** `scripts/resolve-workspace-deps.mjs` troca,
+  no passo de publish (depois do commit do release e antes do `npm publish`),
+  cada `workspace:` dos pacotes publicados pela versão do release, como o
+  `pnpm publish` faria (`workspace:*` vira a versão exata, `workspace:^` vira
+  `^versão`). O commit do release fica com `workspace:*`, e o lockfile não
+  muda.
+- **Workflow:** os dois pacotes nos `paths`; build e testes deles antes dos
+  componentes (os mocks do `SoundToggle` e do `SoundMap` tipam pelo `dist` do
+  `@storytype/sounds`).
+- **Trusted publishing:** o npm só aceita configurar o trusted publisher num
+  pacote que já existe. Cada pacote novo precisa de uma primeira publicação
+  manual (um marcador `0.0.0-bootstrap.0`, com a tag `bootstrap`) e do
+  trusted publisher configurado, antes do release. Só quem tem a conta do
+  npm faz isso.
+- **`RELEASE.md`:** os pacotes publicados e o passo a passo de um pacote novo.
+
+## Tasks
+
+- [ ] Os dois pacotes no `.releaserc.json` e no workflow
+- [ ] Resolver as dependências `workspace:` no publish
+- [ ] `RELEASE.md` com os pacotes e o pacote novo
+- [ ] Gates sem cache
+- [ ] Marcador e trusted publisher dos dois pacotes no npm
+- [ ] develop na main e release
+- [ ] Os pacotes no npm, instaláveis
+
+## Notes
