@@ -43,12 +43,20 @@ primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
 
 ## Tasks
 
-- [ ] Os dois pacotes no `.releaserc.json` e no workflow
-- [ ] Resolver as dependências `workspace:` no publish
-- [ ] `RELEASE.md` com os pacotes e o pacote novo
-- [ ] Gates sem cache
+- [x] Os dois pacotes no `.releaserc.json` e no workflow
+- [x] Resolver as dependências `workspace:` no publish
+- [x] `RELEASE.md` com os pacotes e o pacote novo
+- [x] Gates sem cache
 - [ ] Marcador e trusted publisher dos dois pacotes no npm
 - [ ] develop na main e release
 - [ ] Os pacotes no npm, instaláveis
 
 ## Notes
+
+- A próxima versão é a 0.6.0: 22 commits `feat` desde `release-v0.5.0`, nenhum
+  breaking. Os cinco pacotes saem com ela.
+- Gates sem cache (`pnpm exec turbo run lint typecheck build test --force`):
+  21 de 21. No `npm pack` do npm 12, o `@storytype/sounds-earshot` tem 929
+  arquivos e 29,5 MB, com `dist` e `files/CREDITS-RECORDINGS.md`.
+- O fluxo deste repositório não tem `staging`: a branch da task entra na
+  develop, e a develop entra na main para o release.
