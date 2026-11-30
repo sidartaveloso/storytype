@@ -35,10 +35,14 @@ primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
   componentes (os mocks do `SoundToggle` e do `SoundMap` tipam pelo `dist` do
   `@storytype/sounds`).
 - **Trusted publishing:** o npm só aceita configurar o trusted publisher num
-  pacote que já existe. Cada pacote novo precisa de uma primeira publicação
-  manual (um marcador `0.0.0-bootstrap.0`, com a tag `bootstrap`) e do
-  trusted publisher configurado, antes do release. Só quem tem a conta do
-  npm faz isso.
+  pacote que já existe. `pnpm reservar:npm` (`scripts/reservar-nomes-no-npm.mts`,
+  em TypeScript, a pedido de Sidarta Veloso, que não quer rodar `.sh`) reserva
+  o nome de cada pacote novo do release com a `0.1.0-stage` (tag `stage`) e
+  liga o trusted publisher de todos ao `release.yml` com `npm trust`, pedindo o
+  código do 2FA uma vez. A reserva não pode ser `0.0.0-…`: o npm recusa a 0.0.0
+  e as pré-versões dela. O npm do script é uma devDependency fixada na versão
+  que o @semantic-release/npm já usa (11.18.0), para o release não mudar de
+  npm. Só quem tem a conta do npm roda o script.
 - **`RELEASE.md`:** os pacotes publicados e o passo a passo de um pacote novo.
 
 ## Tasks
@@ -47,7 +51,9 @@ primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
 - [x] Resolver as dependências `workspace:` no publish
 - [x] `RELEASE.md` com os pacotes e o pacote novo
 - [x] Gates sem cache
-- [ ] Marcador e trusted publisher dos dois pacotes no npm
+- [x] `pnpm reservar:npm`, ensaiado contra um npm de mentira (2FA, código
+      reaproveitado, 409)
+- [ ] Reserva e trusted publisher dos dois pacotes no npm (Sidarta)
 - [ ] develop na main e release
 - [ ] Os pacotes no npm, instaláveis
 
