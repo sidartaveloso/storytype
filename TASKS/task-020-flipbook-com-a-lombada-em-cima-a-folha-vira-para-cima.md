@@ -1,6 +1,6 @@
 # Task 020 — FlipBook com a lombada em cima: a folha vira para cima
 
-Status: in-progress
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
