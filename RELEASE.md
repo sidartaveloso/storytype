@@ -67,18 +67,24 @@ Fica em npmjs.com → o pacote → **Settings** → **Trusted Publisher**.
 O npm só aceita configurar o trusted publisher num pacote que já existe. Antes
 do primeiro release de um pacote novo:
 
-1. Com a sua conta do npm (o login e o 2FA acontecem no navegador), rode:
-
-   ```bash
-   bash scripts/npm-bootstrap.sh packages/<pasta-do-pacote>
-   ```
-
-   O script publica um marcador (`0.0.0-bootstrap.0`, com a tag `bootstrap`),
-   liga o trusted publisher ao `release.yml` com `npm trust` e marca o marcador
-   como obsoleto.
-2. Inclua o pacote no `.releaserc.json` (um `@semantic-release/npm` e o
+1. Inclua o pacote no `.releaserc.json` (um `@semantic-release/npm` e o
    `package.json` nos assets do `@semantic-release/git`) e no `release.yml`
    (`paths`, build e testes).
+2. Com a sua conta do npm, num terminal, rode:
+
+   ```bash
+   pnpm reservar:npm
+   ```
+
+   Para cada pacote do `.releaserc.json` que ainda não existe no npm, o script
+   publica uma reserva do nome (`0.1.0-stage`, com a tag `stage`). Depois liga o
+   trusted publisher de cada pacote ao `release.yml` com `npm trust`; o que já
+   estava configurado o npm responde com 409, e o script segue. Sem sessão no
+   npm, ele abre o `npm login`. O código do 2FA é pedido pelo próprio script e
+   reaproveitado enquanto o npm o aceitar. `--dry-run` mostra o que faria, sem
+   escrever nada no npm.
+
+   A reserva não pode ser `0.0.0-…`: o npm recusa a 0.0.0 e as pré-versões dela.
 3. Rode o release em até 2 dias: o npm descarta o trusted publisher que não
    publicou nada nesse prazo.
 
