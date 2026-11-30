@@ -67,6 +67,9 @@ importers:
       cz-conventional-changelog:
         specifier: ^3.3.0
         version: 3.3.0(@types/node@20.19.43)(typescript@6.0.3)
+      npm:
+        specifier: 11.18.0
+        version: 11.18.0
       semantic-release:
         specifier: ^25.0.5
         version: 25.0.5(typescript@6.0.3)
