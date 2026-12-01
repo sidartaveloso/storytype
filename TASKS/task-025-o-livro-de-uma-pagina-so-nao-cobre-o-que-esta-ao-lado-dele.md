@@ -1,6 +1,6 @@
 # Task 025 — O livro de uma página só não cobre o que está ao lado dele
 
-Status: pending
+Status: done
 Type: fix
 Assignee: sidartaveloso
 
