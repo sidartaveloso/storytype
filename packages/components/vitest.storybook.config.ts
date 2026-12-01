@@ -55,6 +55,13 @@ export default mergeConfig(
         instances: [{ browser: 'chromium' }],
       },
     },
+    optimizeDeps: {
+      // The stories import `storybook/test`, which brings Testing Library and
+      // `aria-query` (CommonJS). Without it pre-bundled, a fresh install (a new
+      // worktree, the CI) fails to load the setup file: the scanner does not
+      // find it on its own, and only an old cache hid that.
+      include: ['storybook/test'],
+    },
     server: {
       fs: {
         // The addon serves its own setup file from the store, which pnpm keeps
