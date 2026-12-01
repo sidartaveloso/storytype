@@ -1,6 +1,6 @@
 {
   "name": "@storytype/sounds-earshot",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "The earshot catalogue as files for @storytype/sounds: every sound of each earshot version, with the credits of who made it",
   "keywords": [
     "sound",
