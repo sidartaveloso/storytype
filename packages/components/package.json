@@ -87,18 +87,22 @@
     "test:stories": "vitest run --config vitest.storybook.config.ts"
   },
   "peerDependencies": {
+    "@lucide/vue": "^1.0.0",
     "vue": "^3.5.0"
   },
   "dependencies": {
     "quasar": "^2.17.0"
   },
   "devDependencies": {
+    "@lucide/vue": "~1.77.0",
     "@quasar/extras": "^2.0.2",
     "@storybook/addon-a11y": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
     "@storybook/addon-vitest": "^10.5.10",
     "@storybook/vue3": "^10.5.10",
     "@storybook/vue3-vite": "^10.5.10",
+    "@storytype/sounds": "workspace:*",
+    "@storytype/sounds-earshot": "workspace:*",
     "@types/node": "^20.19.43",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitest/browser": "^4.1.11",

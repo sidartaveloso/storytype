@@ -29,31 +29,64 @@ BREAKING CHANGE: Node.js 16+ agora é obrigatório"
 
 ## Configuração Inicial
 
-### 1. Criar Token do NPM
+### Pacotes publicados
 
-1. Acesse [npmjs.com](https://www.npmjs.com/) e faça login
-2. Vá para **Access Tokens** → [https://www.npmjs.com/settings/YOUR_USERNAME/tokens](https://www.npmjs.com/settings/YOUR_USERNAME/tokens)
-3. Clique em **Generate New Token** → **Classic Token**
-4. Escolha tipo: **Automation** (recomendado para CI/CD)
-5. Copie o token gerado (começa com `npm_`)
+Todos saem juntos, com a mesma versão, a do release:
 
-### 2. Adicionar Secret no GitHub
+- `@storytype/cli` - O CLI
+- `storytype` - Alias do CLI, para facilitar a instalação
+- `@storytype/sounds` - A camada de som
+- `@storytype/sounds-earshot` - O catálogo do earshot, para o `@storytype/sounds`
+- `@storytype/components` - Os componentes Vue
 
-1. Vá para o repositório no GitHub
-2. **Settings** → **Secrets and variables** → **Actions**
-3. Clique em **New repository secret**
-4. Nome: `NPM_TOKEN`
-5. Cole o token do NPM
-6. Clique em **Add secret**
+Cada um tem um `@semantic-release/npm` no `.releaserc.json` e
+`"publishConfig": { "access": "public" }` no `package.json`.
 
-### 3. Configurar npm Packages
+As dependências `workspace:` entre eles ficam assim no repositório. No publish,
+`scripts/resolve-workspace-deps.mjs` troca cada uma pela versão do release, como
+o `pnpm publish` faria (`workspace:*` vira a versão exata), porque o `npm publish`
+as deixaria literais no tarball. O alias `storytype` tem o próprio script,
+`scripts/sync-alias-dep.mjs`.
 
-Este projeto publica dois pacotes no npm:
+### Autenticação no npm: trusted publishing
 
-- `@storytype/cli` - O pacote principal com o código
-- `storytype` - Alias para facilitar a instalação
+O workflow publica pelo [trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+do npm (OIDC), sem token: a permissão `id-token: write` do `release.yml` e, em
+cada pacote no npmjs.com, um trusted publisher do GitHub Actions com:
 
-Ambos são configurados com `"publishConfig": { "access": "public" }` para serem públicos no npm.
+- Organization or user: `sidartaveloso`
+- Repository: `storytype`
+- Workflow filename: `release.yml`
+- Environment: vazio
+- Allowed actions: `npm publish`
+
+Fica em npmjs.com → o pacote → **Settings** → **Trusted Publisher**.
+
+### Pacote novo
+
+O npm só aceita configurar o trusted publisher num pacote que já existe. Antes
+do primeiro release de um pacote novo:
+
+1. Inclua o pacote no `.releaserc.json` (um `@semantic-release/npm` e o
+   `package.json` nos assets do `@semantic-release/git`) e no `release.yml`
+   (`paths`, build e testes).
+2. Com a sua conta do npm, num terminal, rode:
+
+   ```bash
+   pnpm reservar:npm
+   ```
+
+   Para cada pacote do `.releaserc.json` que ainda não existe no npm, o script
+   publica uma reserva do nome (`0.1.0-stage`, com a tag `stage`). Depois liga o
+   trusted publisher de cada pacote ao `release.yml` com `npm trust`; o que já
+   estava configurado o npm responde com 409, e o script segue. Sem sessão no
+   npm, ele abre o `npm login`. O código do 2FA é pedido pelo próprio script e
+   reaproveitado enquanto o npm o aceitar. `--dry-run` mostra o que faria, sem
+   escrever nada no npm.
+
+   A reserva não pode ser `0.0.0-…`: o npm recusa a 0.0.0 e as pré-versões dela.
+3. Rode o release em até 2 dias: o npm descarta o trusted publisher que não
+   publicou nada nesse prazo.
 
 ## Workflow
 
@@ -100,29 +133,24 @@ Após o merge, acompanhe:
 
 ## Release Manual (Emergência)
 
-Se precisar fazer release manual:
-
-```bash
-# 1. Certifique-se de estar na main atualizada
-git checkout main
-git pull
-
-# 2. Rode semantic-release localmente
-NPM_TOKEN=seu_token_npm npx semantic-release --no-ci
-```
+O trusted publishing só vale dentro do workflow, então o release manual também
+roda nele: em **Actions** → **Release** → **Run workflow**, na `main`
+(`workflow_dispatch`). Serve, por exemplo, para repetir um release que parou no
+meio do publish.
 
 ## Troubleshooting
 
-### Erro: "npm ERR! 403 Forbidden"
+### Erro: "ENONPMTOKEN", "404 Not Found" ou "403 Forbidden" no npm
 
-- Verifique se o `NPM_TOKEN` está configurado corretamente no GitHub
-- Confirme que o token não expirou
-- Verifique se o token tem permissão de **publish**
+- Confira o trusted publisher do pacote no npmjs.com (veja "Autenticação no npm")
+- Pacote que ainda não existe no npm precisa do passo "Pacote novo"
+- O `repository.url` do `package.json` precisa ser o deste repositório
 
 ### Release não foi criado
 
 - Verifique se os commits seguem conventional commits
-- Confirme que houve mudanças no diretório `packages/cli/`
+- Confirme que o push mudou algum dos `paths` do `release.yml` (os pacotes
+  publicados, o próprio workflow ou o `.releaserc.json`)
 - Veja os logs do GitHub Actions para detalhes
 
 ### Versão incorreta gerada

@@ -7,6 +7,8 @@ on:
     paths:
       - 'packages/cli/**'
       - 'packages/storytype/**'
+      - 'packages/sounds/**'
+      - 'packages/sounds-earshot/**'
       - 'packages/components/**'
       - '.github/workflows/release.yml'
       - '.releaserc.json'
@@ -68,6 +70,15 @@ jobs:
 
       - name: Run tests
         run: pnpm --filter @storytype/cli test
+
+      # Antes dos componentes: os mocks do SoundToggle e do SoundMap tipam pelo
+      # dist do @storytype/sounds. O filtro do pnpm roda em ordem topologica, entao
+      # o sounds sai antes do sounds-earshot, que depende dele.
+      - name: Build sounds packages
+        run: pnpm --filter @storytype/sounds --filter @storytype/sounds-earshot build
+
+      - name: Run sounds tests
+        run: pnpm --filter @storytype/sounds --filter @storytype/sounds-earshot test
 
       - name: Build components package
         run: pnpm --filter @storytype/components build

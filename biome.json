@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.svg"]
+    "includes": ["**", "!**/*.svg", "!packages/sounds-earshot/src/data"]
   },
   "formatter": {
     "enabled": true,
@@ -66,6 +66,18 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/components/src/components/molecules/playback-controls/PlaybackControls.vue"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
           }
         }
       }
