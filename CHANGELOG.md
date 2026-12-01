@@ -1,3 +1,39 @@
+# [0.6.0](https://github.com/sidartaveloso/storytype/compare/release-v0.5.0...release-v0.6.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* **components:** aria-pressed do Button pelo booleano (task-019) ([1512fe3](https://github.com/sidartaveloso/storytype/commit/1512fe3a19f1c8b5bff6a27ec1c5560667e46f41))
+* **components:** contadores do painel de bandeja nao encolhem nem quebram linha (task-018) ([61b9d85](https://github.com/sidartaveloso/storytype/commit/61b9d85a1d918e0e5001e5adbb48c6692af2b342))
+* **components:** cores do painel de bandeja valem de qualquer ancestral (task-018) ([60b96e5](https://github.com/sidartaveloso/storytype/commit/60b96e52a2bf2b09830c44f73182e9e2d4d1567a))
+* **sounds:** retoma o áudio suspenso a cada toque (task-022) ([946bcd0](https://github.com/sidartaveloso/storytype/commit/946bcd005502389ce56177bc8f2b023a601dec68))
+
+
+### Features
+
+* **components:** crédito do earshot na story do catálogo de sons (task-022) ([7cfed3a](https://github.com/sidartaveloso/storytype/commit/7cfed3a57d4e7208a6009d6294a20d1328b5d60a))
+* **components:** exporta botão, ícone, controles e livro (task-019) ([5113f12](https://github.com/sidartaveloso/storytype/commit/5113f129f12560d8a024d50212aa9d45da4a295b))
+* **components:** FlipBook com a lombada em cima (task-020) ([38dd8fe](https://github.com/sidartaveloso/storytype/commit/38dd8fe790c83ec0de0f34eb906ff89ceb1c8cb5))
+* **components:** FlipBook e utils/page-flip (task-019) ([d2bd43e](https://github.com/sidartaveloso/storytype/commit/d2bd43e77e96e3645a5ce008970fff0792bbd720))
+* **components:** Icon e Button (task-019) ([1b575f2](https://github.com/sidartaveloso/storytype/commit/1b575f2d375e118df188ba45d58636114f5bb4eb))
+* **components:** no FlipBook, as folhas passam uma a uma até a página distante (task-019) ([8bdcf7d](https://github.com/sidartaveloso/storytype/commit/8bdcf7db436ccf9c304f16cbb6484c469cad0001))
+* **components:** PlaybackControls (task-019) ([d8f8e26](https://github.com/sidartaveloso/storytype/commit/d8f8e26055ce355c9a244c81313daa63fe5ead04))
+* **components:** publicações de exemplo e usos reais nas stories do FlipBook (task-021) ([fbc3c72](https://github.com/sidartaveloso/storytype/commit/fbc3c7208b3b7330e0397acc06c7a82229c7a334))
+* **components:** SoundMap, o mapa dos sons de uma interface (task-022) ([02cade0](https://github.com/sidartaveloso/storytype/commit/02cade0718ea458ebb6b3237cc647a06aa46065e))
+* **components:** SoundToggle, o botão de som (task-022) ([7804cb0](https://github.com/sidartaveloso/storytype/commit/7804cb09a8c913716ecaf9ea5170805a4c0874fc))
+* **components:** story do catálogo de sons no SoundToggle (task-022) ([e6c73f9](https://github.com/sidartaveloso/storytype/commit/e6c73f9b083bb627d28238ac3228e208f19d41fb))
+* **components:** story Responsive nas três larguras do padrão (task-021) ([6b79816](https://github.com/sidartaveloso/storytype/commit/6b7981648df046f43f2a4da000e193bc05bc3946))
+* **sounds-earshot:** o catálogo do earshot, todos os sons num nível só (task-022) ([be8ef8c](https://github.com/sidartaveloso/storytype/commit/be8ef8c186aa3d8616e782ba518f52cf5ab09a66))
+* **sounds:** catálogo de sons genéricos no @storytype/sounds (task-022) ([2d47a01](https://github.com/sidartaveloso/storytype/commit/2d47a0126b5783bf1996069e5adefe4b45d1b407))
+* **sounds:** crédito a Leon Lin nos recortes do earshot (task-022) ([ba1be48](https://github.com/sidartaveloso/storytype/commit/ba1be48e948a60d15a9a1538d07280fe386cfd13))
+* **sounds:** o pacote @storytype/sounds, sons como código-fonte (task-022) ([27a537d](https://github.com/sidartaveloso/storytype/commit/27a537deed20b1a23973c69b57b0e349f437a101))
+* **storybook:** a área Sounds com o catálogo do earshot (task-022) ([02d12ac](https://github.com/sidartaveloso/storytype/commit/02d12acdaec4233c32053b5afcbaa8bab988d1b1))
+* **storybook:** a área Sounds, com o catálogo e o crédito do earshot (task-022) ([68111b3](https://github.com/sidartaveloso/storytype/commit/68111b3154babfaa0292e3ef600491c4fa5aa0ad))
+* **storybook:** a página earshot com os 922 sons da 1.0.0 (task-022) ([2ec5ddb](https://github.com/sidartaveloso/storytype/commit/2ec5ddb6605a526ea045719de6cd91efaca5b9a9))
+* **storybook:** a página Sounds como um SoundMap do catálogo (task-022) ([d69b6e0](https://github.com/sidartaveloso/storytype/commit/d69b6e00c4df8229668e0729c3430a94388ca1a9))
+* **storybook:** introdução com a vitrine dos componentes (task-021) ([a6c62b3](https://github.com/sidartaveloso/storytype/commit/a6c62b3e6372545e754c1235a3b68192f2d2ae9a))
+* **storybook:** o FlipBook em destaque na introdução (task-021) ([8e06d7c](https://github.com/sidartaveloso/storytype/commit/8e06d7cb284a9b74f7d95d08d54126c9ba0dca36))
+
 # [0.5.0](https://github.com/sidartaveloso/storytype/compare/release-v0.4.0...release-v0.5.0) (2026-11-01)
 
 
