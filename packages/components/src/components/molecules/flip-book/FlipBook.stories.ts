@@ -211,6 +211,87 @@ export const TwoPagesWithCover: Story = {
 };
 
 /**
+ * Beside other content — a lone cover sits in the centre, so the stage is pulled
+ * past the book. What is beside the book (a sidebar) keeps the pointer: it is
+ * clicked and shows its own cursor. The pages are still the book's, to drag.
+ */
+export const BesideOtherContent: Story = {
+  name: 'Beside other content',
+  args: { ...flipBookTwoPagesWithCoverMock },
+  render: args => ({
+    components: { FlipBook },
+    setup() {
+      const clicks = ref(0);
+      return { args, clicks };
+    },
+    template: `
+      <div style="display: flex; gap: 8px; align-items: flex-start; padding: 8px">
+        <div style="flex: 0 0 80px">
+          <button type="button" style="width: 100%; height: 120px" @click="clicks++">
+            Beside the book
+          </button>
+          <p aria-live="polite">Clicked {{ clicks }} times</p>
+        </div>
+        <div style="flex: 0 0 672px"><FlipBook v-bind="args" /></div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const beside = canvas.getByRole('button', { name: 'Beside the book' });
+    // The lone cover in the centre, its image laid out: the stage is pulled to
+    // the left of the book.
+    const book = canvasElement.querySelector('.storytype-flip-book') as HTMLElement;
+    await waitFor(() => {
+      expect(state(canvasElement).stage).not.toBe('translateX(0px)');
+      expect(book.getBoundingClientRect().height).toBeGreaterThan(0);
+    });
+    const box = beside.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.right - 10, box.top + box.height / 2);
+    // The point of the button is the button's, with its own cursor, not the book's.
+    await expect(hit?.closest('button')).toBe(beside);
+    await expect(getComputedStyle(hit as Element).cursor).not.toBe('grab');
+    // The cover is still the book's: a drag on it reaches the book.
+    const cover = canvasElement.querySelector('.storytype-flip-book__page');
+    const page = (cover as Element).getBoundingClientRect();
+    const onPage = document.elementFromPoint(
+      page.left + page.width / 2,
+      page.top + page.height / 2
+    );
+    await expect(onPage?.closest('.storytype-flip-book')).not.toBeNull();
+    // Dragged to the left, the cover turns; once the leaf lands, the open pair
+    // sits inside the book again (centred), not over what is beside it.
+    const at = (type: string, x: number) =>
+      book.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 1,
+          button: 0,
+          clientX: x,
+          clientY: page.top + page.height / 2,
+          bubbles: true,
+        })
+      );
+    // Let go halfway: the leaf finishes the turn on its own, as with a hand.
+    const release = page.right - 10 - page.width * 0.6;
+    at('pointerdown', page.right - 10);
+    for (let x = page.right - 10; x >= release; x -= 15) at('pointermove', x);
+    at('pointerup', release);
+    await waitFor(
+      () => {
+        const now = state(canvasElement);
+        expect(now.pages).toHaveLength(2);
+        expect(now.turning).toBe(false);
+        expect(now.stage).toBe('translateX(0px)');
+      },
+      { timeout: 4_000 }
+    );
+    const bookBox = book.getBoundingClientRect();
+    for (const open of canvasElement.querySelectorAll('.storytype-flip-book__page')) {
+      await expect(open.getBoundingClientRect().left).toBeGreaterThanOrEqual(bookBox.left - 1);
+    }
+  },
+};
+
+/**
  * The spine at the top — a notepad: the sheet turns upwards, around the
  * horizontal spine. Drag it up to turn it, or use the buttons.
  */
