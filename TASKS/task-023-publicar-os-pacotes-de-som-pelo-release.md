@@ -53,9 +53,9 @@ primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
 - [x] Gates sem cache
 - [x] `pnpm reservar:npm`, ensaiado contra um npm de mentira (2FA, código
       reaproveitado, 409)
-- [ ] Reserva e trusted publisher dos dois pacotes no npm (Sidarta)
-- [ ] develop na main e release
-- [ ] Os pacotes no npm, instaláveis
+- [x] Reserva e trusted publisher dos dois pacotes no npm (Sidarta)
+- [x] develop na main e release
+- [x] Os pacotes no npm, instaláveis
 
 ## Notes
 
@@ -66,3 +66,17 @@ primeiro por `workspace:*`, que o `npm publish` deixaria literal no tarball.
   arquivos e 29,5 MB, com `dist` e `files/CREDITS-RECORDINGS.md`.
 - O fluxo deste repositório não tem `staging`: a branch da task entra na
   develop, e a develop entra na main para o release.
+- Sidarta Veloso rodou o `pnpm reservar:npm` (2026-11-30): as reservas
+  `0.1.0-stage` de `@storytype/sounds` e `@storytype/sounds-earshot` foram
+  aceitas (o publish respondeu 202) e a confiança dos dois foi criada (201);
+  nos pacotes que já existiam o npm respondeu 409. O documento completo de um
+  pacote novo levou uns 5 minutos para aparecer no registry.
+- Release 0.6.0 (run 46543525515 do workflow Release): troca de token OIDC
+  aceita nos cinco pacotes, `resolve-workspace-deps` trocou o `workspace:*` do
+  `sounds-earshot` por `0.6.0`, os cinco publicados com a tag `latest`, tag
+  `release-v0.6.0` no commit `55043fe`, que voltou para a develop.
+- Os cinco pacotes instalam do npm na 0.6.0, numa pasta vazia, sem nenhum
+  `workspace:` no manifesto: `@storytype/sounds` (25 sons sintetizados,
+  `creditsFor`), `@storytype/sounds-earshot` (922 sons em 11 grupos, 924
+  arquivos em `files/`), `@storytype/components` (`SoundToggle`, `SoundMap`),
+  `@storytype/cli` e `storytype` (`storytype --version` responde 0.6.0).
