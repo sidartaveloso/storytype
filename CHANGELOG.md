@@ -1,3 +1,10 @@
+## [0.6.1](https://github.com/sidartaveloso/storytype/compare/release-v0.6.0...release-v0.6.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **components:** o livro de uma página só não cobre o que está ao lado dele (task-025) ([3936356](https://github.com/sidartaveloso/storytype/commit/3936356ed44726a37acfece06ac2809474a12b4e))
+
 # [0.6.0](https://github.com/sidartaveloso/storytype/compare/release-v0.5.0...release-v0.6.0) (2026-12-01)
 
 
