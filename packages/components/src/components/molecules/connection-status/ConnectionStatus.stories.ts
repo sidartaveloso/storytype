@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, within } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import {
   alertMock,
   connectingMock,
@@ -95,3 +96,9 @@ export const Styles: Story = {
     expect(getComputedStyle(dot as Element).backgroundColor).toBe('rgb(96, 165, 250)');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(ConnectionStatus) };

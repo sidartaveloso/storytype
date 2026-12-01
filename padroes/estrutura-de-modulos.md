@@ -3,16 +3,16 @@ tipo: documento
 tipo_documento: registro_padrao_tecnico
 categoria: engenharia
 codigo:
-versao: 2
+versao: 3
 status: rascunho
 fonte_oficial: true
 metodologia_versao: '0.1'
 estrutura_versao: '1'
 responsavel: Sidarta Veloso
 funcao_responsavel: lider_tech
-autor: agente (Claude Code)
+autor: Sidarta Veloso
 criado_em: 2026-07-22
-atualizado_em: 2026-09-03
+atualizado_em: 2026-11-25
 ---
 
 # Registro de Padrão Técnico — Estrutura de módulos (classe/serviço)
@@ -23,11 +23,11 @@ Tipo semântico:
 
 ## Propósito
 
-Padronizar a organização de arquivos por classe ou serviço no código da
-[nome removido], de modo que implementação, tipos, testes e mocks tenham lugar
+Padronizar a organização de arquivos por classe ou serviço no código do
+Storytype, de modo que implementação, tipos, testes e mocks tenham lugar
 previsível — e que múltiplas implementações de um mesmo contrato compartilhem
-os testes. Precedente: o próprio taskin já usa isto (`hook-runner.ts` /
-`.mock.ts` / `.test.ts`).
+os testes. Precedente: os módulos de `packages/sounds/src/` já usam isto
+(`sound-layer.ts` / `.types.ts` / `.test.ts` / `index.ts`).
 
 ## A estrutura, por classe ou serviço
 
@@ -91,17 +91,17 @@ uma em memória):
 2. Escreve-se `nome-da-classe-ou-servico.contract.test.ts` — um arquivo que
    **exporta uma função** com os testes de comportamento do contrato:
    ```ts
-   export function testesDeContrato(criar: () => Contrato): void {
+   export function contractTests(create: () => Contract): void {
      /* it(...) */
    }
    ```
 3. O `.test.ts` de **cada implementação** importa e roda essa função contra a
    sua instância:
    ```ts
-   // nome.fs.test.ts
-   testesDeContrato(() => new NomeFs(dirTemporario));
-   // nome.mock.test.ts
-   testesDeContrato(() => new NomeMock());
+   // name.fs.test.ts
+   contractTests(() => new NameFs(tempDir));
+   // name.mock.test.ts
+   contractTests(() => new NameMock());
    ```
 
 Assim o comportamento é especificado uma vez e verificado em toda implementação
@@ -109,7 +109,7 @@ Assim o comportamento é especificado uma vez e verificado em toda implementaç�
 
 ```mermaid
 flowchart LR
-  T[".types.ts<br/>interface Contrato"] --> C[".contract.test.ts<br/>testesDeContrato(criar)"]
+  T[".types.ts<br/>interface Contract"] --> C[".contract.test.ts<br/>contractTests(create)"]
   C --> R[".fs.test.ts<br/>impl real"]
   C --> M[".mock.test.ts<br/>impl mock"]
   T --> IR[".fs.ts"]
@@ -119,10 +119,10 @@ flowchart LR
 ## Tipagem
 
 - **Discriminated unions** para estados e variantes — com campo discriminante
-  explícito e exaustividade garantida por uma função que recebe `never` (ver
-  [typestate-handles.md](./typestate-handles.md)). O nome dela segue o idioma do
-  projeto, como qualquer outro: `casoImpossivel` num projeto em português,
-  `assertNever` num projeto em inglês.
+  explícito e exaustividade garantida por uma função que recebe `never`. O nome
+  dela segue o idioma do projeto, como qualquer outro: `assertNever` no
+  Storytype (`packages/cli/src/assert-never.ts`), `casoImpossivel` num projeto
+  em português.
 - **Estado impossível não se representa.** Dois booleanos para três estados
   mutuamente exclusivos, ou um `success: boolean` ao lado de um `error?: string`,
   admitem combinações que não existem — e o consumidor não consegue estreitar o
@@ -150,36 +150,29 @@ projeto. Português **não** é obrigatório.
 - Código anterior à adoção do idioma migra sob demanda, não retroativamente em
   massa.
 
-### Idioma por projeto
+O Storytype é um projeto em **inglês**.
 
-| projeto     | idioma   |
-| ----------- | -------- |
-| `storytype` | inglês   |
-| `taskin`    | inglês   |
+Exemplo em projeto **inglês** (o Storytype): `sound-layer/sound-layer.ts`,
+função `createSoundLayer`, tipo `PlayResult` (união discriminada por `kind`).
 
-Projeto novo declara o seu aqui ao nascer.
-
-Exemplo em projeto **inglês**: `component-detector/component-detector.ts`,
-classe `ComponentDetector` com método `detect`, tipo `DetectionPlan` (union
-discriminada por `action`).
-
-Exemplo em projeto **português**: `sincronizador-taskin/sincronizador-taskin.ts`,
-classe `SincronizadorTaskin` com método `executar`, tipo `PlanoSync` (union
-discriminada por `acao`).
+Exemplo em projeto **português**: `camada-de-som/camada-de-som.ts`, função
+`criarCamadaDeSom`, tipo `ResultadoDoToque` (união discriminada por `tipo`).
 
 ## Serviços são classes, e implementam uma interface
 
 O comportamento vive em **classes** (não funções soltas), com dependências
-injetadas no construtor (`constructor(private readonly repo: IRepositorioPacote)`).
+injetadas no construtor
+(`constructor(private readonly repository: IComponentRepository)`).
 
 Toda classe de serviço **implementa uma interface** declarada no `.types.ts`:
 
-- A interface se chama `I<Nome>` (ex.: `IPlanejadorSync`, `IRepositorioPacote`)
-  e fica **no topo do `.types.ts`, logo abaixo dos imports** — a leitura começa
-  pelo contrato, não pelos detalhes.
-- A classe `implements` a interface (`class PlanejadorSync implements IPlanejadorSync`).
-- Múltiplas implementações usam o sufixo de variante: `RepositorioPacoteFs`,
-  `RepositorioPacoteMock`, ambas `implements IRepositorioPacote`.
+- A interface se chama `I<Nome>` (ex.: `IComponentDetector`,
+  `IComponentRepository`) e fica **no topo do `.types.ts`, logo abaixo dos
+  imports** — a leitura começa pelo contrato, não pelos detalhes.
+- A classe `implements` a interface
+  (`class ComponentDetector implements IComponentDetector`).
+- Múltiplas implementações usam o sufixo de variante: `ComponentRepositoryFs`,
+  `ComponentRepositoryMock`, ambas `implements IComponentRepository`.
 - As dependências de uma classe são tipadas pela **interface**, nunca pela
   implementação concreta.
 
@@ -188,8 +181,8 @@ ao máximo; um comentário é sinal de que um nome ou tipo poderia ser melhor.
 
 ## Relação com o canônico
 
-- Padrões irmãos: [typestate-handles.md](./typestate-handles.md),
-  [arquitetura-casos-de-uso.md](./arquitetura-casos-de-uso.md).
-- Aplicado a partir de: `packages/types/src/integracao/taskin/` (primeira
-  camada construída sob este padrão). Código anterior (`dominio/`) precede o
-  registro e migra sob demanda, não retroativamente em massa.
+- Aplicado em: `packages/sounds/src/` (`sound-layer/`, `web-audio-engine/`,
+  `credits/`, `sound-levels/`, `browser/`) e `packages/sounds-earshot/src/catalogue/`.
+- Código anterior em `packages/cli/src/` (como `component-detector.ts` e
+  `analyzer.ts`, soltos na pasta) precede o registro e migra sob demanda, não
+  retroativamente em massa.

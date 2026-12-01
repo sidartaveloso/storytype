@@ -13,7 +13,8 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "node scripts/sync-alias-dep.mjs ${nextRelease.version}"
+        "prepareCmd": "node scripts/sync-alias-dep.mjs ${nextRelease.version}",
+        "publishCmd": "node scripts/resolve-workspace-deps.mjs ${nextRelease.version}"
       }
     ],
     [
@@ -26,6 +27,18 @@
       "@semantic-release/npm",
       {
         "pkgRoot": "packages/storytype"
+      }
+    ],
+    [
+      "@semantic-release/npm",
+      {
+        "pkgRoot": "packages/sounds"
+      }
+    ],
+    [
+      "@semantic-release/npm",
+      {
+        "pkgRoot": "packages/sounds-earshot"
       }
     ],
     [
@@ -48,7 +61,13 @@
     [
       "@semantic-release/git",
       {
-        "assets": ["CHANGELOG.md", "packages/cli/package.json", "packages/components/package.json"],
+        "assets": [
+          "CHANGELOG.md",
+          "packages/cli/package.json",
+          "packages/sounds/package.json",
+          "packages/sounds-earshot/package.json",
+          "packages/components/package.json"
+        ],
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ]

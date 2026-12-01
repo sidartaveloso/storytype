@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect } from 'storybook/test';
+import { responsiveOf } from '../../../../.storybook/responsive';
 import { generateMockData } from './CardAction.mock';
 import CardAction from './CardAction.vue';
 
@@ -107,3 +108,9 @@ export const Estilos: Story = {
     expect(getComputedStyle(firstItem).marginBottom).toBe('8px');
   },
 };
+
+/**
+ * Responsive — the component at a phone, a tablet and a desktop width, one
+ * under the other (§9.6 of the standard).
+ */
+export const Responsive: Story = { ...responsiveOf(CardAction) };
