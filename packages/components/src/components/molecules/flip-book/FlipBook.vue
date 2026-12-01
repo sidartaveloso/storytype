@@ -724,9 +724,16 @@ onBeforeUnmount(() => {
     position: relative;
   }
 
+  /*
+   * The stage is two pages wide and slides to centre a lone page: the half
+   * with no page then goes past the book, over what is beside it. It takes no
+   * pointer, so that half never steals a click or the cursor; the book itself
+   * (the root, under the pages) takes the drag.
+   */
   &__stage {
     position: absolute;
     inset: 0;
+    pointer-events: none;
   }
 
   &__page {
