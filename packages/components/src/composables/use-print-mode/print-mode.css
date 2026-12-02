@@ -7,14 +7,21 @@
  * black-and-white class goes on the printed element itself (or below where the
  * brand is set), so it wins by being closer.
  *
- * `-ink-2` is derived from `-ink` where it is declared, and inherited as a
- * finished colour: setting `-ink` on an ancestor does NOT change it. Set the
- * three together, `-ink-2` included (the same `color-mix` works).
+ * `-ink-2` is a shade of `-ink`. A custom property is computed where it is
+ * declared and inherited as a finished colour, so the one on `:root` would
+ * stay neutral under a brand set on an ancestor. That is why it is declared
+ * again on the printed element (`.storytype-print-scope`, which the sheet
+ * already is): there it follows whatever `-ink` reaches it. To use another
+ * shade, set `-ink-2` on that element itself.
  */
 :where(:root) {
   --storytype-print-ink: #1d2733;
   --storytype-print-ink-2: color-mix(in srgb, var(--storytype-print-ink) 92%, #ffffff);
   --storytype-print-muted: #5b6673;
+}
+
+:where(.storytype-print-scope) {
+  --storytype-print-ink-2: color-mix(in srgb, var(--storytype-print-ink) 92%, #ffffff);
 }
 
 .storytype-print-bw {

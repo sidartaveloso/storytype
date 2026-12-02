@@ -193,9 +193,9 @@ export const WithPrintMode: Story = {
 };
 
 /**
- * Brand colours — a project sets the three print colours on an ancestor
- * (`-ink-2` too: it is derived where it is declared, not where `-ink` is
- * changed), and the black-and-white class on the sheet still wins.
+ * Brand colours — a project sets its ink and muted colour on an ancestor;
+ * `-ink-2` follows that ink on the sheet, and the black-and-white class on the
+ * sheet still wins.
  */
 export const BrandColors: Story = {
   name: 'Brand colours',
@@ -203,7 +203,7 @@ export const BrandColors: Story = {
     components: { PrintSheetGrid },
     setup: () => ({ args }),
     template: `
-      <div style="--storytype-print-ink:#071d35;--storytype-print-ink-2:color-mix(in srgb, #071d35 92%, #ffffff);--storytype-print-muted:#4a5c70">
+      <div style="--storytype-print-ink:#071d35;--storytype-print-muted:#4a5c70">
         <PrintSheetGrid v-bind="args" />
         <PrintSheetGrid v-bind="args" print-mode="bw" style="margin-top:16px" />
       </div>
