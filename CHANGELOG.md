@@ -1,3 +1,16 @@
+# [0.7.0](https://github.com/sidartaveloso/storytype/compare/release-v0.6.1...release-v0.7.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **components:** ink-2 acompanha a marca e a diferença dos estilos é pura (task-026) ([3c08881](https://github.com/sidartaveloso/storytype/commit/3c08881af4aae88a2e808e744cd85aa6575ec24a))
+* **components:** o que a revisão da task-026 achou ([9d9c116](https://github.com/sidartaveloso/storytype/commit/9d9c1169367327ccd21daf856dd4df630df61d5e))
+
+
+### Features
+
+* **components:** modo de impressão, CSS de fragmento e a folha montada (task-026) ([291a8fe](https://github.com/sidartaveloso/storytype/commit/291a8fe63dbfca73c242b731e7062cc8bbc04b73))
+
 ## [0.6.1](https://github.com/sidartaveloso/storytype/compare/release-v0.6.0...release-v0.6.1) (2026-12-01)
 
 
