@@ -22,13 +22,19 @@ export * from './components/atoms/error-message/ErrorMessage.types';
 export { default as ErrorMessage } from './components/atoms/error-message/ErrorMessage.vue';
 export * from './components/atoms/icon/Icon.types';
 export { default as Icon } from './components/atoms/icon/Icon.vue';
+export * from './components/atoms/simple-term/SimpleTerm.types';
+export { default as SimpleTerm } from './components/atoms/simple-term/SimpleTerm.vue';
 export * from './components/atoms/sound-toggle/SoundToggle.types';
 export { default as SoundToggle } from './components/atoms/sound-toggle/SoundToggle.vue';
 export * from './components/atoms/title-user-name/TitleUserName.types';
 export { default as TitleUserName } from './components/atoms/title-user-name/TitleUserName.vue';
+export * from './components/atoms/toggle-switch/ToggleSwitch.types';
+export { default as ToggleSwitch } from './components/atoms/toggle-switch/ToggleSwitch.vue';
 export * from './components/molecules/alert-dialog/AlertDialog.types';
 // --- Molecules ---
 export { default as AlertDialog } from './components/molecules/alert-dialog/AlertDialog.vue';
+export * from './components/molecules/audio-transcript-player/AudioTranscriptPlayer.types';
+export { default as AudioTranscriptPlayer } from './components/molecules/audio-transcript-player/AudioTranscriptPlayer.vue';
 export * from './components/molecules/card-action/CardAction.types';
 export { default as CardAction } from './components/molecules/card-action/CardAction.vue';
 export * from './components/molecules/connection-status/ConnectionStatus.types';
@@ -45,8 +51,14 @@ export * from './components/molecules/playback-controls/PlaybackControls.types';
 export { default as PlaybackControls } from './components/molecules/playback-controls/PlaybackControls.vue';
 export * from './components/molecules/radio-list/RadioList.types';
 export { default as RadioList } from './components/molecules/radio-list/RadioList.vue';
-export * from './components/organisms/counter-panel/CounterPanel.types';
+export * from './components/molecules/reader-guide/ReaderGuide.types';
+export { default as ReaderGuide } from './components/molecules/reader-guide/ReaderGuide.vue';
+export * from './components/molecules/reader-navigation/ReaderNavigation.types';
+export { default as ReaderNavigation } from './components/molecules/reader-navigation/ReaderNavigation.vue';
+export * from './components/organisms/content-reader/ContentReader.types';
 // --- Organisms ---
+export { default as ContentReader } from './components/organisms/content-reader/ContentReader.vue';
+export * from './components/organisms/counter-panel/CounterPanel.types';
 export { default as CounterPanel } from './components/organisms/counter-panel/CounterPanel.vue';
 export * from './components/organisms/sound-map/SoundMap.types';
 export { default as SoundMap } from './components/organisms/sound-map/SoundMap.vue';
@@ -60,10 +72,12 @@ export { default as TrayBoardScreen } from './components/templates/tray-board-sc
 
 // --- Composables ---
 export * from './composables/use-print-mode';
+export * from './composables/use-simple-reading';
 
 // --- Utils ---
 export * from './utils/earcon';
 export * from './utils/page-flip';
 export * from './utils/print-fragment';
 export * from './utils/print-geometry';
+export * from './utils/reading-focus';
 export * from './utils/user-interaction';
