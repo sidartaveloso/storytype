@@ -47,3 +47,25 @@ export interface TimedItem {
   readonly id: string;
   readonly start: number;
 }
+
+/**
+ * What is on screen while reading, to pick the item in focus: the boxes of
+ * the items and the visible band (px from the top of the viewport), and how
+ * far the page (or the area that scrolls) is scrolled.
+ */
+export interface ReadingView {
+  readonly boxes: readonly ItemBox[];
+  /** The top of the visible band, under whatever is stuck at the top. */
+  readonly visibleTop: number;
+  readonly visibleBottom: number;
+  readonly scrollTop: number;
+  readonly clientHeight: number;
+  readonly scrollHeight: number;
+  /** Where the reading line rests, as a share of the visible band. Default 0.35. */
+  readonly ratio?: number;
+  /**
+   * An item the reader went to (by the navigation, the guide, the address):
+   * at the end of the page it keeps the focus while still on screen.
+   */
+  readonly keep?: string;
+}
