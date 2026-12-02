@@ -80,8 +80,26 @@ contrato `print_settings` (`cellSource`, que resolve a URL a partir dele).
   em `SoundMap.stories.ts` até `@storytype/sounds` e `sounds-earshot` serem
   construídos, porque o `typecheck` do turbo não depende de `^build`. Isso já
   acontecia antes desta task.
+- Revisão independente (padrões e spec), em 2026-12-01. O que foi corrigido:
+  - `-ink-2` ignorava a marca posta num ancestral. Isso ficou documentado e
+    provado na story `Brand colours`, e a lista abaixo passa a mandar definir as
+    três cores.
+  - As cores fixas do aviso, da sombra e da célula vazia viraram variáveis CSS
+    com padrão.
+  - A diferença de folhas de estilo saiu do componente e foi para
+    `createFragmentCssSet`.
+  - `printModeClass` ganhou um tipo próprio.
+  - O README diz que os tokens vêm de `./styles`.
+  - A lista do print-view foi completada: o seed, o README da raiz, a mensagem de
+    "não cabe" e as linhas do `PrintCard` e dos testes.
+- O que ficou de fora de propósito:
+  - `usePrintMode` segue com getters, como na origem, e não com refs.
+  - `artScale` segue em `print-geometry`, porque converte mm em px.
+  - `.spec.ts` e CSS sem SCSS seguem os vizinhos (`print-geometry`, `PrintSheet`).
+  - No SSR, os fragmentos ficam sem estilo até a hidratação; isso está comentado
+    no componente.
 - Gates de 2026-12-01, sem cache (`pnpm check` e `turbo run lint typecheck
-  build test --force`): 21 de 21. No components, 321 specs e 182 stories no
+  build test --force`): 21 de 21. No components, 324 specs e 183 stories no
   Chromium, com o portão de acessibilidade.
 
 ## O que o print-view troca
@@ -106,10 +124,14 @@ sem publicação. O print-view não foi alterado.
     `usePrintMode({ storageKey: 'print-view-print-mode' })`.
   - A classe muda de `print-view-bw` para `storytype-print-bw`.
 - `import '../../../shared/print-mode/print-tokens.css'` sai. Entra
-  `import '@storytype/components/styles'`, que já traz os tokens.
+  `import '@storytype/components/styles'`, que já traz os tokens. É obrigatório:
+  importar só o composable não traz as variáveis nem a classe.
+- `printModeClass` agora tem o tipo `PrintModeClass`
+  (`'storytype-print-bw' | ''`), não `string`.
 - Os mocks de `'../../../shared/print-mode/index.js'` em `SheetPage.test.ts` e
-  `module/index.test.ts` passam a mockar o módulo do Storytype. O teste da linha
-  216 de `SheetPage.test.ts` passa a esperar `storytype-print-bw`.
+  `module/index.test.ts` passam a mockar o módulo do Storytype. Em
+  `SheetPage.test.ts`, as linhas 210 (`printModeClass = 'print-view-bw'`) e 216
+  passam a usar `storytype-print-bw`.
 
 ### Variáveis CSS
 
@@ -120,15 +142,25 @@ sem publicação. O print-view não foi alterado.
 | `--print-view-muted` | `--storytype-print-muted` |
 | classe `print-view-bw` | classe `storytype-print-bw` |
 
-- Os lugares são `SheetPage.vue` (linhas 398, 418, 453, 458 e 459), o comentário
-  de `mocks/directus-mocks.ts:119` e a tabela do `README.md` (por volta da linha
-  297).
+- Os lugares são:
+  - `SheetPage.vue`, linhas 398, 418, 453, 458 e 459;
+  - o comentário de `mocks/directus-mocks.ts:119`;
+  - a tabela do `packages/directus-extension/README.md`, por volta da linha 297;
+  - o `README.md` da raiz do monorepo, linhas 58–60;
+  - o fragmento de exemplo do seed, `packages/directus-extension/scripts/seed.ts:48`
+    (`var(--print-view-ink,#071d35)`).
 - **A cor da marca fica no print-view.** O padrão do Storytype é neutro
   (`#1d2733`, `#5b6673`, em `:where(:root)`, sem peso). Para manter `#071d35` e
-  `#4a5c70`, defina `--storytype-print-ink` e `--storytype-print-muted` num
-  ancestral do elemento que recebe a classe de preto e branco, por exemplo em
-  `.print-sheet-page`. Se a classe ficar no mesmo elemento que a marca, quem
-  decide é a ordem dos CSS, então não coloque as duas no mesmo lugar.
+  `#4a5c70`, defina **as três** num ancestral do elemento que recebe a classe de
+  preto e branco, por exemplo em `.print-sheet-page`:
+  `--storytype-print-ink:#071d35;--storytype-print-ink-2:color-mix(in srgb,#071d35 92%,#fff);--storytype-print-muted:#4a5c70`.
+  - O `-ink-2` não pode ficar de fora. Ele é derivado de `-ink` onde é
+    declarado, e o valor já calculado é herdado. Trocar só `-ink` num ancestral
+    deixa o `-ink-2` neutro, e é o `-ink-2` que pinta a barra (linhas 453, 458 e
+    459).
+  - A story `Brand colours` do `PrintSheetGrid` prova esse caso.
+  - Se a classe ficar no mesmo elemento que a marca, quem decide é a ordem dos
+    CSS, então não coloque as duas no mesmo lugar.
 - **Fragmentos de fora:** se o endpoint de alguma coleção desenha com
   `var(--print-view-ink)`, ele para de virar cinza. Há dois caminhos: trocar o
   nome lá, ou deixar um alias por um tempo no print-view,
@@ -138,14 +170,21 @@ sem publicação. O print-view não foi alterado.
 
 - `import { adoptFragmentCss, splitFragment } from '@storytype/components/utils/print-fragment'`.
   Também saem de lá o tipo `SplitFragment` e o novo `ReleaseFragmentCss`.
+- O import de `PrintCard.vue`, linhas 116–119, muda.
+- No `PrintCard`, `createFragmentCssSet()` (com `sync` e `releaseAll`) pode
+  substituir a contagem manual, se ele guarda mais de uma folha de estilo.
 - O atributo muda de `data-print-fragment-css` para `data-storytype-print-fragment`.
   A constante é `PRINT_FRAGMENT_STYLE_ATTRIBUTE`. Ele aparece em
   `PrintCard.test.ts:116` e em `SheetPage.test.ts:181`.
+- `layout/fragment-css.test.ts` sai junto com o módulo. Os casos dele estão em
+  `print-fragment.spec.ts`.
 
 ### `layout/art-scale.ts` (e o teste): apagar
 
-- `import { artScale, mmToPx, PX_PER_MM } from '@storytype/components/utils/print-geometry'`
-  (em `PrintCard.vue:115`).
+- Em `PrintCard.vue:115`:
+  `import { artScale, mmToPx } from '@storytype/components/utils/print-geometry'`.
+  `PX_PER_MM` também sai de lá, se alguém usar.
+- `layout/art-scale.test.ts` sai, porque os casos estão em `print-geometry.spec.ts`.
 - Os tipos mudam: `ArtSize` continua com o mesmo nome; `Box` vira `PixelBox`.
 
 ### `module/sheet-css.ts`
@@ -157,8 +196,9 @@ sem publicação. O print-view não foi alterado.
   `@media print{html,body{background:#fff}}` e
   `@media print{.print-toolbar{display:none!important}}`.
 - Há duas diferenças pequenas no CSS da célula vazia: a cor passa de `#8b98a5`
-  para `#5b6673` (contraste, por causa do portão de acessibilidade) e a fonte
-  `Inter` sai. Um fragmento embutido agora fica num invólucro `__fragment`, e a
+  para `var(--storytype-print-muted,#5b6673)` (contraste, por causa do portão de
+  acessibilidade, e acompanha a marca e o preto e branco), e a fonte `Inter`
+  sai. Um fragmento embutido agora fica num invólucro `__fragment`, e a
   raiz dele preenche a célula (`width/height:100%`).
 
 ### `SheetPage.vue`: a folha vira `PrintSheetGrid`
@@ -171,9 +211,12 @@ sem publicação. O print-view não foi alterado.
   <PrintSheetGrid :paper="paper" :cell="cell" :cells="gridCells"
     :crop-marks="cropMarks" :print-mode="printMode.printMode"
     :labels="{ empty: t('sheetCellEmpty'), frameTitle: t('sheetTitle'),
-               doesNotFit: t('sheetError', { message: '' }) }"
+               doesNotFit: t('sheetError', { message: notFitReason }) }"
     @layout="onLayout" />
   ```
+  `onLayout` guarda o número de páginas (`ready`) ou o motivo (`does-not-fit`,
+  `layout.message`, o texto que o `computeSheetGrid` lançava) em `notFitReason`.
+  Assim o aviso continua dizendo por que a célula não cabe.
 - `gridCells`: os `{ cellKey, source }` de hoje, com a URL do fragmento trocada
   pelo HTML já buscado:
   `{ key: cellKey, source: s.kind === 'fragment' ? { kind: 'fragment', html: fragments[s.url] ?? '' } : s }`.
