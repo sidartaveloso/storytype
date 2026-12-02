@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  artScale,
   computeSheetGrid,
   cropMarksCss,
   cropMarksHtml,
   formatMm,
+  mmToPx,
   PAPERS,
+  PX_PER_MM,
   pageRuleCss,
   paginate,
   resolvePaper,
+  sheetCellContentCss,
+  sheetCss,
   sheetGridCss,
   sheetPageCss,
 } from './print-geometry';
@@ -152,5 +157,83 @@ describe('sheetGridCss', () => {
 
   it('includes the crop marks', () => {
     expect(css).toContain('.print-cell__mark--tl::before');
+  });
+});
+
+describe('mmToPx', () => {
+  it('uses the CSS millimetre: 96px per inch, 25.4mm per inch', () => {
+    expect(PX_PER_MM).toBeCloseTo(3.7795, 4);
+    expect(mmToPx(25.4)).toBeCloseTo(96, 10);
+  });
+});
+
+describe('artScale', () => {
+  const art = { widthMm: 70, heightMm: 100 };
+
+  it('shrinks the art to fit the box by its tighter side', () => {
+    const box = { width: mmToPx(35), height: mmToPx(100) };
+    expect(artScale(art, box)).toBeCloseTo(0.5, 10);
+  });
+
+  it('never blows the art up past its physical size', () => {
+    expect(artScale(art, { width: 2000, height: 2000 })).toBe(1);
+  });
+
+  it('is 0 while the box has no area yet', () => {
+    expect(artScale(art, { width: 0, height: 300 })).toBe(0);
+    expect(artScale(art, { width: 300, height: -1 })).toBe(0);
+  });
+
+  it('is 0 for art without a size', () => {
+    expect(artScale({ widthMm: 0, heightMm: 100 }, { width: 300, height: 300 })).toBe(0);
+  });
+});
+
+describe('sheetCellContentCss', () => {
+  it('insets the content by bleed + frame, so it covers art + bleed and the marks stay outside', () => {
+    const css = sheetCellContentCss(STICKER);
+    expect(css).toContain(
+      '.print-cell>.print-cell__content{position:absolute;inset:7mm;overflow:hidden}'
+    );
+  });
+
+  it('makes an inlined fragment and an iframe fill the content', () => {
+    const css = sheetCellContentCss(STICKER);
+    expect(css).toContain('.print-cell__content>*{width:100%;height:100%}');
+    expect(css).toContain('.print-cell__fragment>*{width:100%;height:100%}');
+    expect(css).toContain('.print-cell__frame{width:100%;height:100%;border:0;display:block}');
+    expect(css).toContain('.print-cell__empty{');
+  });
+
+  it('follows custom class names', () => {
+    const css = sheetCellContentCss(STICKER, 'sticker');
+    expect(css).toContain('.sticker>.sticker__content{');
+    expect(css).not.toContain('print-cell');
+  });
+});
+
+describe('sheetCss', () => {
+  it('is the whole sheet: @page, page, grid, crop marks and cell content', () => {
+    const grid = computeSheetGrid(PAPERS.a4, STICKER);
+    const css = sheetCss(PAPERS.a4, STICKER, grid);
+    expect(css).toContain(pageRuleCss(PAPERS.a4));
+    expect(css).toContain(sheetPageCss(PAPERS.a4));
+    expect(css).toContain(sheetGridCss(PAPERS.a4, STICKER, grid));
+    expect(css).toContain(sheetCellContentCss(STICKER));
+  });
+
+  it('passes custom class names to every part', () => {
+    const grid = computeSheetGrid(PAPERS.a4, STICKER);
+    const css = sheetCss(PAPERS.a4, STICKER, grid, {
+      page: 'p',
+      grid: 'g',
+      cell: 'c',
+      mark: 'c__mark',
+    });
+    expect(css).toContain('.p{');
+    expect(css).toContain('.g{');
+    expect(css).toContain('.c>.c__content{');
+    expect(css).toContain('.c__mark--tl{');
+    expect(css).not.toMatch(/print-(page|grid|cell)/);
   });
 });
