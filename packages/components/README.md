@@ -185,6 +185,80 @@ import PlaybackControls from '@storytype/components/molecules/playback-controls'
 import '@storytype/components/styles';
 ```
 
+## Reader
+
+`ContentReader` (`organisms/content-reader`) is one reading screen for
+documents, reports, agreements, episodes and stories: the items on the left
+(`ReaderNavigation`), the content in the middle, and on the right a guide
+(`ReaderGuide`) that explains the item in focus in plain words. On top, the
+switches of the reading and the actions of the project (`toolbar-start`,
+`toolbar-end`: "ask for changes", "sign"). It has no domain: the project brings
+the items, the content, the explanations and the actions through slots.
+
+`format` says how the middle is shown; the items, the guide and the switches
+stay the same:
+
+| `format` | The middle | Slot |
+|---|---|---|
+| `scroll` | the items one after the other | `item` |
+| `sheets` | numbered paper sheets on a desk, scaled to fit, printed one per page; the project paginates and marks anchors with `data-reader-item` | `sheet`, `cover` |
+| `audio` | the player and the transcript (`AudioTranscriptPlayer`); the items are parts with a `start` and the focus follows the audio | `transcript-line` |
+| `stage` | whatever the project draws (a book, a grid of frames) | `stage` |
+
+Four independent states, each a `v-model`: `focused` (the item in focus),
+`navigationVisible`, `guideVisible` and `simpleReading`. Every `SimpleTerm`
+(`atoms/simple-term`) inside the reader follows `simpleReading` through
+`composables/use-simple-reading`: it shows the plain version of a marked term,
+and the other version stays in its `title`. `ToggleSwitch` (`atoms/toggle-switch`)
+draws the switches.
+
+- **Focus.** By scrolling, the item whose top crossed the reading line
+  (`readingLine`, 0.35 of the height) is in focus; at the end of the page the
+  last one, unless the item chosen in the navigation is still on screen. A
+  click on an item, the navigation and the arrows of the guide move it too;
+  `conductor: 'playback'` leaves it to the project (or the audio). The `focus`
+  event says what moved it.
+- **Scroll.** `scrollMode: 'page'` scrolls the window, with the navigation and
+  the guide stuck beside the content; `'areas'` makes each column scroll on its
+  own on wide screens.
+- **Address.** With `syncAddress`, the hash keeps the reading
+  (`#<item>&guide=0&simple=1&t=42`) and restores it on open.
+- **Narrow screens.** Under 1181 px the navigation becomes a drawer; under
+  761 px the guide goes right under the item in focus (`mobileGuide: 'inline'`)
+  or into a sheet from the bottom (`'sheet'`).
+- **Print.** Only the content prints; in `sheets`, one sheet per page.
+
+The pure rules behind it — the item on the reading line, the item playing at an
+instant, the address — are in `utils/reading-focus`. Every text comes from
+`labels` (and `audioLabels`), in English by default. Sizes and colours are
+`--storytype-content-reader-*` custom properties.
+
+```vue
+<script setup lang="ts">
+import ContentReader from '@storytype/components/organisms/content-reader';
+import SimpleTerm from '@storytype/components/atoms/simple-term';
+import '@storytype/components/styles';
+</script>
+
+<template>
+  <ContentReader
+    v-model:focused="focused"
+    v-model:simple-reading="simple"
+    :items="clauses"
+    format="scroll"
+    simple-reading-available
+    sync-address
+  >
+    <template #toolbar-end><button>Ask for changes</button></template>
+    <template #item="{ item }">
+      <h2>{{ item.title }}</h2>
+      <p><SimpleTerm term="The Contractor" simple="The studio" /> shall deliver…</p>
+    </template>
+    <template #guide="{ item }">{{ explanations[item.id] }}</template>
+  </ContentReader>
+</template>
+```
+
 ## Standard
 
 Every component ships 5 files in its folder:
