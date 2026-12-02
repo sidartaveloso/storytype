@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { computed, ref } from 'vue';
 import { READER_SAMPLE_ITEMS } from '../reader-navigation/ReaderNavigation.mock';
 import {
@@ -62,6 +62,8 @@ export const Default: Story = {
     await expect(canvas.getByRole('heading', { name: 'How and when you pay' })).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
     await expect(args.onNext).toHaveBeenCalled();
+    // Short, the body does not scroll and stays out of the tab order.
+    await expect(canvasElement.querySelector('.storytype-reader-guide__body')).not.toHaveAttribute('tabindex');
   },
 };
 
@@ -103,5 +105,30 @@ export const WalkingTheItems: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
     await expect(canvas.getByRole('heading', { name: 'Who owns what is made' })).toBeVisible();
     await expect(canvas.getByText('3 of 5')).toBeVisible();
+  },
+};
+
+/**
+ * A long explanation in a short guide: the body scrolls, so it takes the focus
+ * and the arrow keys scroll it (a short one stays out of the tab order).
+ */
+export const LongExplanationScrolls: Story = {
+  render: args => ({
+    components: { ReaderGuide },
+    setup: () => ({ args }),
+    template: `
+      <div style="max-width: 380px; height: 260px">
+        <ReaderGuide v-bind="args">
+          <p v-for="n in 6" :key="n" style="margin: 0 0 12px">
+            Part {{ n }}: you pay the studio within 30 days of approving each delivery; late payments add 1% a month.
+          </p>
+        </ReaderGuide>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const body = canvasElement.querySelector<HTMLElement>('.storytype-reader-guide__body');
+    await expect(body).not.toBeNull();
+    await expect(body?.scrollHeight).toBeGreaterThan(body?.clientHeight ?? 0);
+    await waitFor(() => expect(body).toHaveAttribute('tabindex', '0'));
   },
 };
