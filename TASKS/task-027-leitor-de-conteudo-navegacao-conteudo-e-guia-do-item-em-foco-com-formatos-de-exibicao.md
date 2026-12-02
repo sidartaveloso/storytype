@@ -1,6 +1,6 @@
 # Task 027 — Leitor de conteúdo: navegação, conteúdo e guia do item em foco, com formatos de exibição
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
@@ -63,16 +63,23 @@ Peças:
 
 ## Tasks
 
-- [ ] `utils/reading-focus`, com specs
-- [ ] `SimpleTerm` e `ToggleSwitch`
-- [ ] `ReaderNavigation` e `ReaderGuide`
-- [ ] `AudioTranscriptPlayer`
-- [ ] `ContentReader` com os formatos, o foco, o endereço, as telas estreitas e a impressão
-- [ ] README (en, pt-BR)
-- [ ] `pnpm validate`
+- [x] `utils/reading-focus`, com specs
+- [x] `SimpleTerm` e `ToggleSwitch`
+- [x] `ReaderNavigation` e `ReaderGuide`
+- [x] `AudioTranscriptPlayer`
+- [x] `ContentReader` com os formatos, o foco, o endereço, as telas estreitas e a impressão
+- [x] README (en, pt-BR)
+- [x] `pnpm validate`
 
 ## Notes
 
 - Consumidores previstos: o Playboard (formato `stage` com os quadros e o livro, `scroll` com o texto) e projetos
   que exibem documentos e episódios em áudio. Cada um troca a moldura própria pelo leitor numa task no repositório
   dele, depois da publicação.
+
+## Situação
+
+- Implementado na `feat/task-027` (480828e): leitor com os quatro formatos, peças novas e README en/pt-BR.
+- `pnpm validate` verde: analyze, lint, typecheck, specs, stories no Chromium (a11y) e build.
+- Falta: integrar na develop e publicar nova versão do `@storytype/components` (merge na main dispara o release);
+  depois, cada consumidor troca a moldura própria pelo leitor numa task no repositório dele.
