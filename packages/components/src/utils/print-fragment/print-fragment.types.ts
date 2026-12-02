@@ -14,3 +14,15 @@ export interface SplitFragment {
 
 /** Gives the stylesheet back: call it when the item no longer needs it. Safe to call twice. */
 export type ReleaseFragmentCss = () => void;
+
+/**
+ * The stylesheets one owner needs right now — a sheet, a list of cards. Each
+ * distinct stylesheet is adopted once by the owner, and shared with any other
+ * owner through `adoptFragmentCss`.
+ */
+export interface FragmentCssSet {
+  /** Adopts the stylesheets that are new, releases those no longer listed. Empty strings are skipped. */
+  sync(styles: Iterable<string>): void;
+  /** Releases every stylesheet the owner holds — when it goes away. */
+  releaseAll(): void;
+}

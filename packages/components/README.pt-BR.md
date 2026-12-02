@@ -70,7 +70,9 @@ Um fragmento imprimível é a marcação de um item (um `<article>`, não um
 documento) com o próprio `<style>`. `splitFragment(html)` tira o estilo;
 `adoptFragmentCss(css)` põe uma cópia de cada folha de estilo distinta no
 `document.head`, por mais itens que a usem, e devolve a função que a libera — o
-último a liberar a remove.
+último a liberar a remove. `createFragmentCssSet()` guarda as folhas de estilo
+de que um dono precisa agora: `sync(styles)` adota as novas e libera as que
+saíram da lista, `releaseAll()` libera todas.
 
 ### `composables/use-print-mode`
 
@@ -80,7 +82,10 @@ e `print()`. `printModeClass` é `storytype-print-bw` no preto e branco: ela
 redefine `--storytype-print-ink`, `--storytype-print-ink-2` e
 `--storytype-print-muted` em cinzas, e o que imprime com elas fica cinza. As
 cores padrão são neutras e não têm peso (`:where(:root)`); a marca vai no
-`:root` ou num ancestral, e a classe no elemento impresso.
+`:root` ou num ancestral, e a classe no elemento impresso. Defina as três
+juntas: `-ink-2` é derivada de `-ink` onde é declarada, então trocar só `-ink`
+num ancestral deixa `-ink-2` neutra. As variáveis e a classe estão em
+`@storytype/components/styles` — importar só o composable não as traz.
 
 ```ts
 import { usePrintMode } from '@storytype/components/composables/use-print-mode';
@@ -95,8 +100,10 @@ origem — `{ kind: 'fragment', html }` (embutido, com o CSS adotado uma vez),
 `{ kind: 'frame', url }` (a página do item num iframe) ou `{ kind: 'none' }`. O
 slot `content` desenha a célula de outro jeito. `cropMarks` (padrão `true`),
 `maxColumns`, `printMode` (`'color'` | `'bw'`) e `labels`. Emite `layout` com a
-grade e o número de páginas, ou `does-not-fit`. De onde vêm os itens é com quem
-usa.
+grade e o número de páginas, ou `does-not-fit` com o motivo. De onde vêm os
+itens é com quem usa. As cores de tela são propriedades CSS com padrão:
+`--storytype-print-sheet-grid-notice-border`, `-notice-bg`, `-notice-color` e
+`-page-shadow`; a célula vazia usa `--storytype-print-muted`.
 
 ```ts
 import PrintSheetGrid from '@storytype/components/templates/print-sheet-grid';
