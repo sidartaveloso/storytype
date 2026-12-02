@@ -31,10 +31,12 @@ function barrelEntries(): Record<string, string> {
       );
     }
   }
-  for (const util of readdirSync(resolve(src, 'utils'), { withFileTypes: true }).filter(d =>
-    d.isDirectory()
-  )) {
-    entries[`utils/${util.name}/index`] = resolve(src, 'utils', util.name, 'index.ts');
+  for (const folder of ['composables', 'utils']) {
+    for (const module of readdirSync(resolve(src, folder), { withFileTypes: true }).filter(d =>
+      d.isDirectory()
+    )) {
+      entries[`${folder}/${module.name}/index`] = resolve(src, folder, module.name, 'index.ts');
+    }
   }
   return entries;
 }
