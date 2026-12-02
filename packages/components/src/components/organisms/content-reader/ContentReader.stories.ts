@@ -127,6 +127,38 @@ export const Scroll: Story = {
   },
 };
 
+/**
+ * Scrolling the text from the top to the end gives the focus to every item, in
+ * order — the short ones at the end of the page too. The play function scrolls
+ * a few pixels at a time and reads the item marked in the navigation.
+ */
+export const FocusFollowsTheScroll: Story = {
+  render: args => sample(args),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const view = canvasElement.ownerDocument.defaultView ?? window;
+    const page = canvasElement.ownerDocument.scrollingElement ?? canvasElement.ownerDocument.documentElement;
+    const frame = () => new Promise(resolve => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
+    const marked = () =>
+      canvas
+        .getAllByRole('button')
+        .find(button => button.getAttribute('aria-current') === 'location')
+        ?.closest('[data-reader-navigation-item]')
+        ?.getAttribute('data-reader-navigation-item');
+    view.scrollTo({ top: 0, behavior: 'instant' });
+    await frame();
+    const seen: string[] = [];
+    const max = page.scrollHeight - view.innerHeight;
+    for (let top = 0; top <= max + 4; top += 4) {
+      view.scrollTo({ top: Math.min(top, max), behavior: 'instant' });
+      await frame();
+      const id = marked();
+      if (id && seen.at(-1) !== id) seen.push(id);
+    }
+    await expect(seen).toEqual(['scope', 'payment', 'ownership', 'secrecy', 'ending']);
+  },
+};
+
 /** Areas: the window stays still; the navigation, the text and the guide each scroll on their own. */
 export const ScrollWithAreas: Story = {
   args: { ...contentReaderAreasMock, navigationSwitch: true },
