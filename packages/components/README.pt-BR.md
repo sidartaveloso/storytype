@@ -176,6 +176,60 @@ import PlaybackControls from '@storytype/components/molecules/playback-controls'
 import '@storytype/components/styles';
 ```
 
+## Leitor
+
+`ContentReader` (`organisms/content-reader`) é uma tela de leitura para
+documentos, relatórios, acordos, episódios e histórias: os itens à esquerda
+(`ReaderNavigation`), o conteúdo no centro e, à direita, um guia
+(`ReaderGuide`) que explica em palavras simples o item em foco. Em cima, os
+interruptores da leitura e as ações do projeto (`toolbar-start`,
+`toolbar-end`: "pedir modificações", "assinar"). Não tem domínio: o projeto
+traz os itens, o conteúdo, as explicações e as ações pelos slots.
+
+`format` diz como o centro aparece; os itens, o guia e os interruptores são os
+mesmos:
+
+| `format` | O centro | Slot |
+|---|---|---|
+| `scroll` | os itens um depois do outro | `item` |
+| `sheets` | folhas de papel numeradas sobre a mesa, reduzidas para caber, impressas uma por página; o projeto pagina e marca as âncoras com `data-reader-item` | `sheet`, `cover` |
+| `audio` | o player e a transcrição (`AudioTranscriptPlayer`); os itens são partes com `start` e o foco acompanha o áudio | `transcript-line` |
+| `stage` | o que o projeto desenhar (um livro, uma grade de quadros) | `stage` |
+
+Quatro estados independentes, cada um um `v-model`: `focused` (o item em
+foco), `navigationVisible`, `guideVisible` e `simpleReading`. Todo
+`SimpleTerm` (`atoms/simple-term`) dentro do leitor segue `simpleReading` por
+`composables/use-simple-reading`: mostra a versão simples do termo marcado, e a
+outra versão fica no `title`. `ToggleSwitch` (`atoms/toggle-switch`) desenha
+os interruptores.
+
+- **Foco.** Na rolagem, fica em foco o item cujo topo passou da linha de
+  leitura (`readingLine`, 0,35 da altura); no fim da página, o último, a não
+  ser que o item escolhido na navegação ainda esteja na tela. O clique num
+  item, a navegação e as setas do guia também o movem; `conductor: 'playback'`
+  deixa o foco com o projeto (ou com o áudio). O evento `focus` diz o que o
+  moveu.
+- **Rolagem.** `scrollMode: 'page'` rola a janela, com a navegação e o guia
+  presos ao lado do conteúdo; `'areas'` faz cada coluna rolar sozinha nas telas
+  largas.
+- **Endereço.** Com `syncAddress`, o hash guarda a leitura
+  (`#<item>&guide=0&simple=1&t=42`) e a restaura ao abrir.
+- **Telas estreitas.** Abaixo de 1181 px a navegação vira gaveta; abaixo de
+  761 px o guia vai logo abaixo do item em foco (`mobileGuide: 'inline'`) ou
+  para uma folha que sobe de baixo (`'sheet'`).
+- **Impressão.** Só o conteúdo imprime; em `sheets`, uma folha por página.
+
+As regras puras por trás — o item na linha de leitura, o item tocando num
+instante, o endereço — estão em `utils/reading-focus`. Todo texto vem de
+`labels` (e `audioLabels`), em inglês por padrão. Tamanhos e cores são
+propriedades `--storytype-content-reader-*`.
+
+```ts
+import ContentReader from '@storytype/components/organisms/content-reader';
+import SimpleTerm from '@storytype/components/atoms/simple-term';
+import '@storytype/components/styles';
+```
+
 ## Padrão
 
 Todo componente traz 5 arquivos na sua pasta:

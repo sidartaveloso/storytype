@@ -63,13 +63,13 @@ Peças:
 
 ## Tasks
 
-- [ ] `utils/reading-focus`, com specs
-- [ ] `SimpleTerm` e `ToggleSwitch`
-- [ ] `ReaderNavigation` e `ReaderGuide`
-- [ ] `AudioTranscriptPlayer`
-- [ ] `ContentReader` com os formatos, o foco, o endereço, as telas estreitas e a impressão
-- [ ] README (en, pt-BR)
-- [ ] `pnpm validate`
+- [x] `utils/reading-focus`, com specs
+- [x] `SimpleTerm` e `ToggleSwitch`
+- [x] `ReaderNavigation` e `ReaderGuide`
+- [x] `AudioTranscriptPlayer`
+- [x] `ContentReader` com os formatos, o foco, o endereço, as telas estreitas e a impressão
+- [x] README (en, pt-BR)
+- [x] `pnpm validate`
 
 ## Notes
 
