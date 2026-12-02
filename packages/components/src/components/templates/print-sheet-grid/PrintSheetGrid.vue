@@ -1,5 +1,5 @@
 <template>
-  <div class="storytype-print-sheet-grid" :class="modeClass">
+  <div class="storytype-print-sheet-grid storytype-print-scope" :class="modeClass">
     <!--
       The sheet's stylesheet is global on purpose: it holds the `@page` rule and
       has to reach an inlined fragment's markup, neither of which a scoped style

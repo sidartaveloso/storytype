@@ -1,4 +1,9 @@
-import type { FragmentCssSet, ReleaseFragmentCss, SplitFragment } from './print-fragment.types';
+import type {
+  FragmentCssSet,
+  FragmentCssSyncPlan,
+  ReleaseFragmentCss,
+  SplitFragment,
+} from './print-fragment.types';
 
 /**
  * Inlining each fragment with its `<style>` puts one copy of the same
@@ -60,20 +65,33 @@ export function adoptFragmentCss(css: string): ReleaseFragmentCss {
   };
 }
 
+/**
+ * The difference between the stylesheets held and those wanted now. Pure: no
+ * document involved, so it is the part of a `sync` that is tested on its own.
+ * Empty strings are skipped, repeats count once.
+ */
+export function planFragmentCssSync(
+  held: Iterable<string>,
+  wanted: Iterable<string>
+): FragmentCssSyncPlan {
+  const heldSet = new Set(held);
+  const wantedSet = new Set([...wanted].filter(Boolean));
+  return {
+    adopt: [...wantedSet].filter(css => !heldSet.has(css)),
+    release: [...heldSet].filter(css => !wantedSet.has(css)),
+  };
+}
+
 export function createFragmentCssSet(): FragmentCssSet {
   const held = new Map<string, ReleaseFragmentCss>();
 
   function sync(styles: Iterable<string>): void {
-    const wanted = new Set([...styles].filter(Boolean));
-    for (const [css, release] of held) {
-      if (!wanted.has(css)) {
-        release();
-        held.delete(css);
-      }
+    const plan = planFragmentCssSync(held.keys(), styles);
+    for (const css of plan.release) {
+      held.get(css)?.();
+      held.delete(css);
     }
-    for (const css of wanted) {
-      if (!held.has(css)) held.set(css, adoptFragmentCss(css));
-    }
+    for (const css of plan.adopt) held.set(css, adoptFragmentCss(css));
   }
 
   return { sync, releaseAll: () => sync([]) };

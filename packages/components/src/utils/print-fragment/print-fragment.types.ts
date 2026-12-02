@@ -26,3 +26,9 @@ export interface FragmentCssSet {
   /** Releases every stylesheet the owner holds — when it goes away. */
   releaseAll(): void;
 }
+
+/** What a `sync` has to do: the stylesheets to adopt, and those to release. */
+export interface FragmentCssSyncPlan {
+  adopt: string[];
+  release: string[];
+}

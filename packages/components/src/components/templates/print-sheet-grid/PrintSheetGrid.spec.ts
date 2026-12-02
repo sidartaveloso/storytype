@@ -105,6 +105,10 @@ describe('PrintSheetGrid', () => {
     wrapper.unmount();
   });
 
+  it('is a print scope, where -ink-2 follows the ink that reaches it', () => {
+    expect(mountGrid().classes()).toContain('storytype-print-scope');
+  });
+
   it('puts the black-and-white class on the sheet in bw mode', () => {
     expect(mountGrid({ printMode: 'bw' }).classes()).toContain('storytype-print-bw');
     expect(mountGrid().classes()).not.toContain('storytype-print-bw');

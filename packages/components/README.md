@@ -81,6 +81,7 @@ its own `<style>`. `splitFragment(html)` takes the style out;
 releases it — the last one to release removes it. `createFragmentCssSet()`
 holds the stylesheets one owner needs right now: `sync(styles)` adopts the new
 ones and releases those no longer listed, `releaseAll()` lets go of them all.
+The difference itself is `planFragmentCssSync(held, wanted)`, pure.
 
 ### `composables/use-print-mode`
 
@@ -90,9 +91,11 @@ and `print()`. `printModeClass` is `storytype-print-bw` in black and white:
 it redefines `--storytype-print-ink`, `--storytype-print-ink-2` and
 `--storytype-print-muted` to greys, so whatever prints with them turns grey.
 The colour defaults are neutral and have no weight (`:where(:root)`); set your
-brand on `:root` or an ancestor, and the class on the printed element. Set the
-three together: `-ink-2` is derived from `-ink` where it is declared, so
-changing only `-ink` on an ancestor leaves `-ink-2` neutral. The variables and
+brand (`-ink`, `-muted`) on `:root` or an ancestor, and the class on the
+printed element. `-ink-2`, a shade of `-ink`, is derived again on every element
+with the class `storytype-print-scope` (`PrintSheetGrid` already has it), so it
+follows the brand set above; to use another shade, set `-ink-2` on that element
+itself. The variables and
 the class live in `@storytype/components/styles` — importing the composable
 alone does not bring them.
 
