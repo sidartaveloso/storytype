@@ -5,6 +5,7 @@ import { responsiveOf } from '../../../../.storybook/responsive';
 import { usePrintMode } from '../../../composables/use-print-mode';
 import { PAPERS } from '../../../utils/print-geometry';
 import {
+  fragmentCellsMock,
   generateMockData,
   printSheetGridBlackAndWhiteMock,
   printSheetGridDoesNotFitMock,
@@ -188,6 +189,41 @@ export const WithPrintMode: Story = {
     await waitFor(() => expect(sheet.classList.contains('storytype-print-bw')).toBe(true));
     await userEvent.click(canvas.getByRole('button', { name: 'Colour' }));
     await waitFor(() => expect(sheet.classList.contains('storytype-print-bw')).toBe(false));
+  },
+};
+
+/**
+ * Brand colours — a project sets the three print colours on an ancestor
+ * (`-ink-2` too: it is derived where it is declared, not where `-ink` is
+ * changed), and the black-and-white class on the sheet still wins.
+ */
+export const BrandColors: Story = {
+  name: 'Brand colours',
+  render: args => ({
+    components: { PrintSheetGrid },
+    setup: () => ({ args }),
+    template: `
+      <div style="--storytype-print-ink:#071d35;--storytype-print-ink-2:color-mix(in srgb, #071d35 92%, #ffffff);--storytype-print-muted:#4a5c70">
+        <PrintSheetGrid v-bind="args" />
+        <PrintSheetGrid v-bind="args" print-mode="bw" style="margin-top:16px" />
+      </div>
+    `,
+  }),
+  args: { cells: fragmentCellsMock.slice(0, 1) },
+  play: async ({ canvasElement }) => {
+    const [brand, bw] = [...canvasElement.querySelectorAll('.demo-sticker')] as HTMLElement[];
+    const [brandCode, bwCode] = [
+      ...canvasElement.querySelectorAll('.demo-sticker__code'),
+    ] as HTMLElement[];
+    expect(getComputedStyle(brand as HTMLElement).color).toBe('rgb(7, 29, 53)');
+    // `-ink-2` follows the brand, not the neutral default.
+    const probe = document.createElement('span');
+    probe.style.color = 'color-mix(in srgb, #071d35 92%, #ffffff)';
+    canvasElement.append(probe);
+    expect(getComputedStyle(brandCode as HTMLElement).color).toBe(getComputedStyle(probe).color);
+    probe.remove();
+    expect(getComputedStyle(bw as HTMLElement).color).toBe('rgb(17, 17, 17)');
+    expect(getComputedStyle(bwCode as HTMLElement).color).toBe('rgb(27, 27, 27)');
   },
 };
 
