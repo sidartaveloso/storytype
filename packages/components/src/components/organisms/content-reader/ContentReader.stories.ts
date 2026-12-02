@@ -46,6 +46,8 @@ const meta: Meta<typeof ContentReader> = {
     },
   },
   args: { ...generateMockData().props },
+  // The stories show the wide screen; the Phone story shows the narrow one.
+  globals: { viewport: { value: 'desktop', isRotated: false } },
 } satisfies Meta<typeof ContentReader>;
 
 export default meta;
