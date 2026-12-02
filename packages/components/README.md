@@ -64,6 +64,65 @@ The `PrintSheet` template (`templates/print-sheet`) is the Vue face of the same
 geometry: a sheet in mm with margin, bleed and crop marks `'inside'` or
 `'outside'` the bleed.
 
+`sheetCellContentCss(cell)` is how what goes in a cell fills it (an inlined
+fragment, an iframe or an empty placeholder, inset by bleed + frame), and
+`sheetCss(paper, cell, grid)` is the whole composed sheet in one stylesheet:
+`@page`, pages, grid, crop marks and cell content. Every CSS builder takes the
+class names (`SheetClassNames`) so it can fit an existing stylesheet.
+`mmToPx(mm)` and `artScale(art, box)` fit art drawn in mm into a box in px — a
+card, a preview — never above 1.
+
+### `utils/print-fragment`
+
+A printable fragment is one item's markup (an `<article>`, not a document) with
+its own `<style>`. `splitFragment(html)` takes the style out;
+`adoptFragmentCss(css)` puts one copy of each distinct stylesheet in
+`document.head`, however many items use it, and returns the function that
+releases it — the last one to release removes it. `createFragmentCssSet()`
+holds the stylesheets one owner needs right now: `sync(styles)` adopts the new
+ones and releases those no longer listed, `releaseAll()` lets go of them all.
+The difference itself is `planFragmentCssSync(held, wanted)`, pure.
+
+### `composables/use-print-mode`
+
+`usePrintMode({ storageKey? })`: colour or black and white, remembered in
+`localStorage` (key `storytype-print-mode`; a storage that throws is ignored),
+and `print()`. `printModeClass` is `storytype-print-bw` in black and white:
+it redefines `--storytype-print-ink`, `--storytype-print-ink-2` and
+`--storytype-print-muted` to greys, so whatever prints with them turns grey.
+The colour defaults are neutral and have no weight (`:where(:root)`); set your
+brand (`-ink`, `-muted`) on `:root` or an ancestor, and the class on the
+printed element. `-ink-2`, a shade of `-ink`, is derived again on every element
+with the class `storytype-print-scope` (`PrintSheetGrid` already has it), so it
+follows the brand set above; to use another shade, set `-ink-2` on that element
+itself. The variables and
+the class live in `@storytype/components/styles` — importing the composable
+alone does not bring them.
+
+```ts
+import { usePrintMode } from '@storytype/components/composables/use-print-mode';
+import '@storytype/components/styles';
+```
+
+### The composed sheet: `PrintSheetGrid`
+
+`PrintSheetGrid` (`templates/print-sheet-grid`) puts N items on paper for a
+print shop: `paper`, `cell` (`CellGeometry`) and `cells`, each a `key` and a
+source — `{ kind: 'fragment', html }` (inlined, its CSS adopted once),
+`{ kind: 'frame', url }` (the item's page in an iframe) or `{ kind: 'none' }`.
+The `content` slot draws a cell any other way. `cropMarks` (default `true`),
+`maxColumns`, `printMode` (`'color'` | `'bw'`) and `labels`. It emits `layout`
+with the grid and the page count, or `does-not-fit` with the reason. Where the
+items come from is the caller's business. The screen-only colours are CSS
+custom properties with a default: `--storytype-print-sheet-grid-notice-border`,
+`-notice-bg`, `-notice-color` and `-page-shadow`; the empty cell uses
+`--storytype-print-muted`.
+
+```ts
+import PrintSheetGrid from '@storytype/components/templates/print-sheet-grid';
+import { PAPERS } from '@storytype/components/utils/print-geometry';
+```
+
 ### `utils/earcon` and `utils/user-interaction`
 
 The alarm sound, synthesized with the Web Audio API, no audio file:

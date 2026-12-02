@@ -56,6 +56,63 @@ O template `PrintSheet` (`templates/print-sheet`) é a face Vue da mesma
 geometria: uma folha em mm com margem, sangria e marcas de corte `'inside'` ou
 `'outside'` da sangria.
 
+`sheetCellContentCss(cell)` é como o conteúdo preenche a célula (um fragmento
+embutido, um iframe ou o aviso de célula vazia, recuados de sangria + moldura),
+e `sheetCss(paper, cell, grid)` é a folha montada inteira numa folha de estilo:
+`@page`, páginas, grade, marcas de corte e conteúdo. Todo construtor de CSS
+recebe os nomes de classe (`SheetClassNames`), para caber num CSS que já
+existe. `mmToPx(mm)` e `artScale(art, box)` encaixam uma arte desenhada em mm
+numa caixa em px — um cartão, uma prévia —, nunca acima de 1.
+
+### `utils/print-fragment`
+
+Um fragmento imprimível é a marcação de um item (um `<article>`, não um
+documento) com o próprio `<style>`. `splitFragment(html)` tira o estilo;
+`adoptFragmentCss(css)` põe uma cópia de cada folha de estilo distinta no
+`document.head`, por mais itens que a usem, e devolve a função que a libera — o
+último a liberar a remove. `createFragmentCssSet()` guarda as folhas de estilo
+de que um dono precisa agora: `sync(styles)` adota as novas e libera as que
+saíram da lista, `releaseAll()` libera todas. A diferença em si é
+`planFragmentCssSync(held, wanted)`, pura.
+
+### `composables/use-print-mode`
+
+`usePrintMode({ storageKey? })`: colorido ou preto e branco, guardado no
+`localStorage` (chave `storytype-print-mode`; um storage que falha é ignorado),
+e `print()`. `printModeClass` é `storytype-print-bw` no preto e branco: ela
+redefine `--storytype-print-ink`, `--storytype-print-ink-2` e
+`--storytype-print-muted` em cinzas, e o que imprime com elas fica cinza. As
+cores padrão são neutras e não têm peso (`:where(:root)`); a marca vai no
+`:root` ou num ancestral (`-ink`, `-muted`), e a classe no elemento impresso.
+`-ink-2`, um tom de `-ink`, é derivada de novo em todo elemento com a classe
+`storytype-print-scope` (o `PrintSheetGrid` já tem), e acompanha a marca posta
+acima; para outro tom, defina `-ink-2` nesse próprio elemento. As variáveis e a
+classe estão em
+`@storytype/components/styles` — importar só o composable não as traz.
+
+```ts
+import { usePrintMode } from '@storytype/components/composables/use-print-mode';
+import '@storytype/components/styles';
+```
+
+### A folha montada: `PrintSheetGrid`
+
+`PrintSheetGrid` (`templates/print-sheet-grid`) põe N itens no papel para a
+gráfica: `paper`, `cell` (`CellGeometry`) e `cells`, cada uma com `key` e uma
+origem — `{ kind: 'fragment', html }` (embutido, com o CSS adotado uma vez),
+`{ kind: 'frame', url }` (a página do item num iframe) ou `{ kind: 'none' }`. O
+slot `content` desenha a célula de outro jeito. `cropMarks` (padrão `true`),
+`maxColumns`, `printMode` (`'color'` | `'bw'`) e `labels`. Emite `layout` com a
+grade e o número de páginas, ou `does-not-fit` com o motivo. De onde vêm os
+itens é com quem usa. As cores de tela são propriedades CSS com padrão:
+`--storytype-print-sheet-grid-notice-border`, `-notice-bg`, `-notice-color` e
+`-page-shadow`; a célula vazia usa `--storytype-print-muted`.
+
+```ts
+import PrintSheetGrid from '@storytype/components/templates/print-sheet-grid';
+import { PAPERS } from '@storytype/components/utils/print-geometry';
+```
+
 ### `utils/earcon` e `utils/user-interaction`
 
 O som do alarme, sintetizado pela Web Audio, sem arquivo de áudio:
