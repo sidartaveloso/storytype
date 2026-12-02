@@ -81,5 +81,6 @@ Peças:
 
 - Implementado na `feat/task-027` (480828e): leitor com os quatro formatos, peças novas e README en/pt-BR.
 - `pnpm validate` verde: analyze, lint, typecheck, specs, stories no Chromium (a11y) e build.
-- Falta: integrar na develop e publicar nova versão do `@storytype/components` (merge na main dispara o release);
+- Integrado na develop (64e7998), com o `pnpm validate` verde na develop: 389 specs, 214 stories, build.
+- Falta: publicar nova versão do `@storytype/components` (merge na main dispara o release, só com o ok);
   depois, cada consumidor troca a moldura própria pelo leitor numa task no repositório dele.
