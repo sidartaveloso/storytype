@@ -57,7 +57,7 @@ contrato `print_settings` (`cellSource`, que resolve a URL a partir dele).
 - [x] README (en, pt-BR)
 - [x] Gates: biome, typecheck, specs, stories (navegador), build
 - [x] Lista do que o print-view troca para importar daqui
-- [ ] Publicar a 0.7.0 (Sidarta) e trocar no print-view (outra task, lá)
+- [x] Publicar a 0.7.0 (Sidarta) e trocar no print-view (task-002 de lá, commit 47dce36)
 
 ## Critérios de Aceitação
 
