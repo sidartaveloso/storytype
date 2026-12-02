@@ -1,9 +1,12 @@
 import { computed, ref } from 'vue';
-import type { PrintMode, UsePrintMode, UsePrintModeOptions } from './use-print-mode.types';
+import {
+  PRINT_MODE_BW_CLASS,
+  type PrintMode,
+  type UsePrintMode,
+  type UsePrintModeOptions,
+} from './use-print-mode.types';
 
 export const PRINT_MODE_STORAGE_KEY = 'storytype-print-mode';
-/** Redefines the `--storytype-print-*` colours to greys — see `print-mode.css`. */
-export const PRINT_MODE_BW_CLASS = 'storytype-print-bw';
 
 // `localStorage` throws in some private modes and sandboxed frames: the mode
 // still works, it is just not remembered.

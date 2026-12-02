@@ -6,6 +6,10 @@
  * own brand colours on `:root` or on any ancestor of the printed element. The
  * black-and-white class goes on the printed element itself (or below where the
  * brand is set), so it wins by being closer.
+ *
+ * `-ink-2` is derived from `-ink` where it is declared, and inherited as a
+ * finished colour: setting `-ink` on an ancestor does NOT change it. Set the
+ * three together, `-ink-2` included (the same `color-mix` works).
  */
 :where(:root) {
   --storytype-print-ink: #1d2733;

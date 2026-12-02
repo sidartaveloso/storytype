@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PRINT_MODE_BW_CLASS, PRINT_MODE_STORAGE_KEY, usePrintMode } from './use-print-mode';
+import { PRINT_MODE_STORAGE_KEY, usePrintMode } from './use-print-mode';
+import { PRINT_MODE_BW_CLASS } from './use-print-mode.types';
 
 describe('usePrintMode', () => {
   beforeEach(() => localStorage.clear());

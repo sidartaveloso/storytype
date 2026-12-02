@@ -56,11 +56,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, type WatchStopHandle, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue';
 import { PRINT_MODE_BW_CLASS } from '../../../composables/use-print-mode';
 import {
-  adoptFragmentCss,
-  type ReleaseFragmentCss,
+  createFragmentCssSet,
   type SplitFragment,
   splitFragment,
 } from '../../../utils/print-fragment';
@@ -131,46 +130,30 @@ const fragments = computed(() => {
 /*
  * One copy of each fragment stylesheet in the document, however many cells
  * use it; released when no cell needs it any more, and when the sheet goes.
- * Only in the browser: there is no document to adopt into on a server.
+ * Only in the browser, after mounting: there is no document to adopt into on
+ * a server, so server-rendered fragments are unstyled until hydration.
  */
-const releases = new Map<string, ReleaseFragmentCss>();
-let stopAdopting: WatchStopHandle | undefined;
-
-function adopt(styles: readonly string[]): void {
-  const wanted = new Set(styles);
-  for (const [style, release] of releases) {
-    if (!wanted.has(style)) {
-      release();
-      releases.delete(style);
-    }
-  }
-  for (const style of wanted) {
-    if (!releases.has(style)) releases.set(style, adoptFragmentCss(style));
-  }
-}
+const fragmentCss = createFragmentCssSet();
 
 onMounted(() => {
-  stopAdopting = watch(
-    () => [...fragments.value.values()].map(fragment => fragment.css).filter(Boolean),
-    adopt,
+  watch(
+    () => [...fragments.value.values()].map(fragment => fragment.css),
+    styles => fragmentCss.sync(styles),
     { immediate: true }
   );
 });
 
-onBeforeUnmount(() => {
-  stopAdopting?.();
-  adopt([]);
-});
+onBeforeUnmount(() => fragmentCss.releaseAll());
 </script>
 
 <style scoped>
 .storytype-print-sheet-grid__notice {
   margin: 0;
   padding: 12px 16px;
-  border: 1px solid #e0b4b4;
+  border: 1px solid var(--storytype-print-sheet-grid-notice-border, #e0b4b4);
   border-radius: 8px;
-  background: #fff6f6;
-  color: #8a1f1f;
+  background: var(--storytype-print-sheet-grid-notice-bg, #fff6f6);
+  color: var(--storytype-print-sheet-grid-notice-color, #8a1f1f);
   font:
     14px / 1.4 system-ui,
     sans-serif;
@@ -178,7 +161,7 @@ onBeforeUnmount(() => {
 
 @media screen {
   .storytype-print-sheet-grid :deep(.storytype-print-page) {
-    box-shadow: 0 12px 35px rgba(15, 35, 55, 0.14);
+    box-shadow: var(--storytype-print-sheet-grid-page-shadow, 0 12px 35px rgba(15, 35, 55, 0.14));
   }
 }
 </style>

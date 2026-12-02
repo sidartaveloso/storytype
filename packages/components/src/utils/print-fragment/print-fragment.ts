@@ -1,4 +1,4 @@
-import type { ReleaseFragmentCss, SplitFragment } from './print-fragment.types';
+import type { FragmentCssSet, ReleaseFragmentCss, SplitFragment } from './print-fragment.types';
 
 /**
  * Inlining each fragment with its `<style>` puts one copy of the same
@@ -58,4 +58,23 @@ export function adoptFragmentCss(css: string): ReleaseFragmentCss {
     entry.element.remove();
     adopted.delete(css);
   };
+}
+
+export function createFragmentCssSet(): FragmentCssSet {
+  const held = new Map<string, ReleaseFragmentCss>();
+
+  function sync(styles: Iterable<string>): void {
+    const wanted = new Set([...styles].filter(Boolean));
+    for (const [css, release] of held) {
+      if (!wanted.has(css)) {
+        release();
+        held.delete(css);
+      }
+    }
+    for (const css of wanted) {
+      if (!held.has(css)) held.set(css, adoptFragmentCss(css));
+    }
+  }
+
+  return { sync, releaseAll: () => sync([]) };
 }
