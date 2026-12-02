@@ -1,6 +1,6 @@
 # Task 026 — Peças de impressão do print-view no @storytype/components
 
-Status: in-progress
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
@@ -42,29 +42,161 @@ contrato `print_settings` (`cellSource`, que resolve a URL a partir dele).
   marcas em volta do slot. A folha montada é outra coisa — papel com N itens em
   páginas — e vira o template `PrintSheetGrid`, que usa a mesma geometria. Cada
   célula é um `PrintCellSource` (`fragment` com o HTML, `frame` com a URL, ou
-  `none`), ou o slot `cell` para quem quiser desenhar a célula. O CSS dos
+  `none`), ou o slot `content` para quem quiser desenhar a célula. O CSS dos
   fragmentos é adotado e liberado pelo próprio componente. `printMode` aplica a
-  classe do preto e branco.
+  classe do preto e branco. O slot chama `content`, não `cell`: no Storybook as
+  props e os slots dividem os `args`, e `cell` já é a geometria.
 
 ## Tasks
 
-- [ ] `utils/print-geometry`: escala da arte e CSS da folha, com specs primeiro
-- [ ] `utils/print-fragment`, com specs
-- [ ] `composables/use-print-mode` e os tokens CSS, com specs; saída `./composables/*`
-- [ ] `templates/print-sheet-grid` (`.vue/.types/.mock/.spec/.stories/index`)
-- [ ] `storytype analyze` / `normalize` no pacote
-- [ ] README (en, pt-BR)
-- [ ] Gates: biome, typecheck, specs, stories (navegador), build
-- [ ] Lista do que o print-view troca para importar daqui
+- [x] `utils/print-geometry`: escala da arte e CSS da folha, com specs primeiro
+- [x] `utils/print-fragment`, com specs
+- [x] `composables/use-print-mode` e os tokens CSS, com specs; saída `./composables/*`
+- [x] `templates/print-sheet-grid` (`.vue/.types/.mock/.spec/.stories/index`)
+- [x] `storytype analyze` / `normalize` no pacote
+- [x] README (en, pt-BR)
+- [x] Gates: biome, typecheck, specs, stories (navegador), build
+- [x] Lista do que o print-view troca para importar daqui
+- [ ] Publicar a 0.7.0 (Sidarta) e trocar no print-view (outra task, lá)
 
 ## Critérios de Aceitação
 
-- [ ] Um projeto sem Directus monta uma folha com fragmentos ou iframes,
+- [x] Um projeto sem Directus monta uma folha com fragmentos ou iframes,
       com marcas de corte, em colorido ou preto e branco, só com
       `@storytype/components`
-- [ ] Nenhum nome `print-view` no Storytype
+- [x] Nenhum nome `print-view` no Storytype
 
 ## Notes
 
 - Publicar no npm e dar push é decisão de Sidarta Veloso.
-- O print-view não muda nesta task; a lista do que ele troca fica nas notas.
+- O print-view não muda nesta task; a lista do que ele troca está abaixo.
+- `storytype normalize --dry-run`: nada a mudar. `storytype analyze`: 21
+  componentes, 130/135. Os 5 pontos que faltam já faltavam antes: o pacote não
+  tem pasta `docs/`.
+- Conferido no Storybook: o fragmento preenche a célula (arte + sangria), o
+  iframe e a célula vazia ocupam o lugar delas, as marcas de corte ficam na
+  moldura e o preto e branco chega ao fragmento.
+- Achado no caminho: numa worktree nova, `pnpm typecheck` do components falha
+  em `SoundMap.stories.ts` até `@storytype/sounds` e `sounds-earshot` serem
+  construídos, porque o `typecheck` do turbo não depende de `^build`. Isso já
+  acontecia antes desta task.
+- Gates de 2026-12-01, sem cache (`pnpm check` e `turbo run lint typecheck
+  build test --force`): 21 de 21. No components, 321 specs e 182 stories no
+  Chromium, com o portão de acessibilidade.
+
+## O que o print-view troca
+
+Storytype: branch `feat/task-026` (worktree `great-chatelet-01f4c1`), sem push e
+sem publicação. O print-view não foi alterado.
+
+### Versão mínima
+
+- `packages/directus-extension/package.json`: `@storytype/components` de `^0.4.0`
+  para **`^0.7.0`**. É a próxima minor depois da 0.6.1: o semantic-release lança
+  uma minor por causa do `feat`. Enquanto ela não estiver no npm, dá para testar
+  com `link:` para `storytype/packages/components`, mas sem commitar.
+
+### Modo de impressão (`shared/print-mode/`): apagar a pasta
+
+- `import { usePrintMode } from '@storytype/components/composables/use-print-mode'`
+  - Os tipos mudam de nome: `IUsePrintMode` vira `UsePrintMode`, e
+    `IUsePrintModeOptions` vira `UsePrintModeOptions`. `PrintMode` continua.
+  - A chave muda de `print-view-print-mode` para `storytype-print-mode`, e a
+    preferência salva se perde. Para manter a chave antiga, use
+    `usePrintMode({ storageKey: 'print-view-print-mode' })`.
+  - A classe muda de `print-view-bw` para `storytype-print-bw`.
+- `import '../../../shared/print-mode/print-tokens.css'` sai. Entra
+  `import '@storytype/components/styles'`, que já traz os tokens.
+- Os mocks de `'../../../shared/print-mode/index.js'` em `SheetPage.test.ts` e
+  `module/index.test.ts` passam a mockar o módulo do Storytype. O teste da linha
+  216 de `SheetPage.test.ts` passa a esperar `storytype-print-bw`.
+
+### Variáveis CSS
+
+| print-view | Storytype |
+|---|---|
+| `--print-view-ink` | `--storytype-print-ink` |
+| `--print-view-ink-2` | `--storytype-print-ink-2` |
+| `--print-view-muted` | `--storytype-print-muted` |
+| classe `print-view-bw` | classe `storytype-print-bw` |
+
+- Os lugares são `SheetPage.vue` (linhas 398, 418, 453, 458 e 459), o comentário
+  de `mocks/directus-mocks.ts:119` e a tabela do `README.md` (por volta da linha
+  297).
+- **A cor da marca fica no print-view.** O padrão do Storytype é neutro
+  (`#1d2733`, `#5b6673`, em `:where(:root)`, sem peso). Para manter `#071d35` e
+  `#4a5c70`, defina `--storytype-print-ink` e `--storytype-print-muted` num
+  ancestral do elemento que recebe a classe de preto e branco, por exemplo em
+  `.print-sheet-page`. Se a classe ficar no mesmo elemento que a marca, quem
+  decide é a ordem dos CSS, então não coloque as duas no mesmo lugar.
+- **Fragmentos de fora:** se o endpoint de alguma coleção desenha com
+  `var(--print-view-ink)`, ele para de virar cinza. Há dois caminhos: trocar o
+  nome lá, ou deixar um alias por um tempo no print-view,
+  `.print-sheet-page{--print-view-ink:var(--storytype-print-ink);…}`.
+
+### `layout/fragment-css.ts` (e o teste): apagar
+
+- `import { adoptFragmentCss, splitFragment } from '@storytype/components/utils/print-fragment'`.
+  Também saem de lá o tipo `SplitFragment` e o novo `ReleaseFragmentCss`.
+- O atributo muda de `data-print-fragment-css` para `data-storytype-print-fragment`.
+  A constante é `PRINT_FRAGMENT_STYLE_ATTRIBUTE`. Ele aparece em
+  `PrintCard.test.ts:116` e em `SheetPage.test.ts:181`.
+
+### `layout/art-scale.ts` (e o teste): apagar
+
+- `import { artScale, mmToPx, PX_PER_MM } from '@storytype/components/utils/print-geometry'`
+  (em `PrintCard.vue:115`).
+- Os tipos mudam: `ArtSize` continua com o mesmo nome; `Box` vira `PixelBox`.
+
+### `module/sheet-css.ts`
+
+- O que era geometria agora está no Storytype: `sheetCss(paper, cell, grid, classNames?)`
+  (`@page`, página, grade, marcas e conteúdo da célula) e
+  `sheetCellContentCss(cell, cellClass?)`.
+- No print-view fica só o enfeite de tela: `html,body{background:#dfe4e8}`,
+  `@media print{html,body{background:#fff}}` e
+  `@media print{.print-toolbar{display:none!important}}`.
+- Há duas diferenças pequenas no CSS da célula vazia: a cor passa de `#8b98a5`
+  para `#5b6673` (contraste, por causa do portão de acessibilidade) e a fonte
+  `Inter` sai. Um fragmento embutido agora fica num invólucro `__fragment`, e a
+  raiz dele preenche a célula (`width/height:100%`).
+
+### `SheetPage.vue`: a folha vira `PrintSheetGrid`
+
+`import PrintSheetGrid from '@storytype/components/templates/print-sheet-grid'`
+
+- O `<component :is="'style'">` e todo o `<section class="print-page" v-for>…`
+  são trocados por:
+  ```vue
+  <PrintSheetGrid :paper="paper" :cell="cell" :cells="gridCells"
+    :crop-marks="cropMarks" :print-mode="printMode.printMode"
+    :labels="{ empty: t('sheetCellEmpty'), frameTitle: t('sheetTitle'),
+               doesNotFit: t('sheetError', { message: '' }) }"
+    @layout="onLayout" />
+  ```
+- `gridCells`: os `{ cellKey, source }` de hoje, com a URL do fragmento trocada
+  pelo HTML já buscado:
+  `{ key: cellKey, source: s.kind === 'fragment' ? { kind: 'fragment', html: fragments[s.url] ?? '' } : s }`.
+  `frame` e `none` têm a mesma forma.
+- `loadFragments` guarda o HTML cru. `splitFragment`, `adoptFragmentCss`,
+  `releaseCss` e `dropCss` saem dela, porque o componente adota o CSS e o libera
+  quando ninguém mais usa e quando é desmontado.
+- O número de páginas da barra vem de `@layout`: `layout.status === 'ready' ? layout.pageCount : 0`.
+  `computeSheetGrid` e `paginate` saem da página. O `try/catch` em volta deles
+  vira o `does-not-fit` do evento, e o componente mostra um `role="alert"` com
+  `labels.doesNotFit`.
+- As classes da folha mudam: `print-page`, `print-grid` e `print-cell` passam a
+  `storytype-print-page`, `storytype-print-grid` e `storytype-print-cell`
+  (`PRINT_SHEET_GRID_CLASS_NAMES`). Isso importa nos testes e em qualquer CSS de
+  fragmento que use essas classes.
+- A classe de preto e branco vai para a raiz do `PrintSheetGrid`. A barra (só de
+  tela, não sai no papel) não fica mais cinza, a não ser que o print-view deixe
+  também `printMode.printModeClass` na `.print-sheet-page`; nesse caso, a marca
+  tem que ir mais acima (veja "Variáveis CSS").
+
+### `shared/sheet-cell.ts`: fica
+
+`cellSource` depende do contrato (`IPrintSettings`, `renderUrlTemplate`) e
+continua no print-view. O `CellSource` dele é a URL a buscar
+(`{ kind: 'fragment', url }`); o `PrintCellSource` do Storytype é o que vai na
+célula (`{ kind: 'fragment', html }`). A conversão é a de `gridCells`, acima.
