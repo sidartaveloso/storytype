@@ -30,7 +30,12 @@
         @click="emit('close')"
       />
     </div>
-    <div class="storytype-reader-guide__body" aria-live="polite">
+    <div
+      ref="body"
+      class="storytype-reader-guide__body"
+      aria-live="polite"
+      :tabindex="scrolls ? 0 : undefined"
+    >
       <p v-if="eyebrow" class="storytype-reader-guide__eyebrow">{{ eyebrow }}</p>
       <h2 v-if="item || $slots.title" class="storytype-reader-guide__title">
         <slot name="title" :item="item">{{ item?.title }}</slot>
@@ -53,7 +58,7 @@
 
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 import Button from '../../atoms/button/Button.vue';
 import {
   DEFAULT_READER_GUIDE_LABELS,
@@ -73,6 +78,24 @@ const props = withDefaults(defineProps<ReaderGuideProps>(), {
   formatPosition: (current: number, total: number) => `${current} of ${total}`,
 });
 const emit = defineEmits<ReaderGuideEmits>();
+
+// A body that scrolls takes the focus, so the keyboard can scroll it; a short one stays out of the tab order.
+const body = ref<HTMLElement>();
+const scrolls = ref(false);
+function measure(): void {
+  const element = body.value;
+  scrolls.value = element !== undefined && element.scrollHeight > element.clientHeight + 1;
+}
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+  measure();
+  if (typeof ResizeObserver === 'undefined' || !body.value) return;
+  observer = new ResizeObserver(measure);
+  observer.observe(body.value);
+  for (const child of Array.from(body.value.children)) observer.observe(child);
+});
+onUpdated(measure);
+onBeforeUnmount(() => observer?.disconnect());
 
 const text = computed((): ReaderGuideLabels => ({ ...DEFAULT_READER_GUIDE_LABELS, ...props.labels }));
 const hasPosition = computed(
