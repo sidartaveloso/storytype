@@ -3,6 +3,7 @@ import {
   adoptFragmentCss,
   createFragmentCssSet,
   PRINT_FRAGMENT_STYLE_ATTRIBUTE,
+  planFragmentCssSync,
   splitFragment,
 } from './print-fragment';
 
@@ -126,5 +127,23 @@ describe('createFragmentCssSet — the stylesheets one owner (a sheet, a list) n
     set.sync(['.a{}']);
     expect(adopted()).toHaveLength(1);
     set.releaseAll();
+  });
+});
+
+describe('planFragmentCssSync — which stylesheets to adopt and which to release', () => {
+  it('adopts what is wanted and not held, releases what is held and not wanted', () => {
+    expect(planFragmentCssSync(['.a{}', '.b{}'], ['.b{}', '.c{}'])).toEqual({
+      adopt: ['.c{}'],
+      release: ['.a{}'],
+    });
+  });
+
+  it('skips empty and repeated styles', () => {
+    expect(planFragmentCssSync([], ['', '.a{}', '.a{}'])).toEqual({ adopt: ['.a{}'], release: [] });
+  });
+
+  it('releases everything when nothing is wanted, and does nothing when nothing changes', () => {
+    expect(planFragmentCssSync(['.a{}'], [])).toEqual({ adopt: [], release: ['.a{}'] });
+    expect(planFragmentCssSync(['.a{}'], ['.a{}'])).toEqual({ adopt: [], release: [] });
   });
 });

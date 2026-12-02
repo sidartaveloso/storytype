@@ -81,13 +81,15 @@ contrato `print_settings` (`cellSource`, que resolve a URL a partir dele).
   construídos, porque o `typecheck` do turbo não depende de `^build`. Isso já
   acontecia antes desta task.
 - Revisão independente (padrões e spec), em 2026-12-01. O que foi corrigido:
-  - `-ink-2` ignorava a marca posta num ancestral. Isso ficou documentado e
-    provado na story `Brand colours`, e a lista abaixo passa a mandar definir as
-    três cores.
+  - `-ink-2` ignorava a marca posta num ancestral, porque era calculado no
+    `:root` e herdado pronto. Agora é derivado de novo em todo elemento
+    `storytype-print-scope`, e o `PrintSheetGrid` é um deles. A story
+    `Brand colours` prova: ela falha sem o escopo.
   - As cores fixas do aviso, da sombra e da célula vazia viraram variáveis CSS
     com padrão.
-  - A diferença de folhas de estilo saiu do componente e foi para
-    `createFragmentCssSet`.
+  - A lógica dos estilos de fragmento saiu do `PrintSheetGrid` para
+    `utils/print-fragment`, a pedido de Sidarta: `planFragmentCssSync`, pura e
+    com teste, e `createFragmentCssSet`, que o componente chama.
   - `printModeClass` ganhou um tipo próprio.
   - O README diz que os tokens vêm de `./styles`.
   - A lista do print-view foi completada: o seed, o README da raiz, a mensagem de
@@ -99,7 +101,7 @@ contrato `print_settings` (`cellSource`, que resolve a URL a partir dele).
   - No SSR, os fragmentos ficam sem estilo até a hidratação; isso está comentado
     no componente.
 - Gates de 2026-12-01, sem cache (`pnpm check` e `turbo run lint typecheck
-  build test --force`): 21 de 21. No components, 324 specs e 183 stories no
+  build test --force`): 21 de 21. No components, 328 specs e 183 stories no
   Chromium, com o portão de acessibilidade.
 
 ## O que o print-view troca
@@ -151,16 +153,18 @@ sem publicação. O print-view não foi alterado.
     (`var(--print-view-ink,#071d35)`).
 - **A cor da marca fica no print-view.** O padrão do Storytype é neutro
   (`#1d2733`, `#5b6673`, em `:where(:root)`, sem peso). Para manter `#071d35` e
-  `#4a5c70`, defina **as três** num ancestral do elemento que recebe a classe de
-  preto e branco, por exemplo em `.print-sheet-page`:
-  `--storytype-print-ink:#071d35;--storytype-print-ink-2:color-mix(in srgb,#071d35 92%,#fff);--storytype-print-muted:#4a5c70`.
-  - O `-ink-2` não pode ficar de fora. Ele é derivado de `-ink` onde é
-    declarado, e o valor já calculado é herdado. Trocar só `-ink` num ancestral
-    deixa o `-ink-2` neutro, e é o `-ink-2` que pinta a barra (linhas 453, 458 e
-    459).
-  - A story `Brand colours` do `PrintSheetGrid` prova esse caso.
-  - Se a classe ficar no mesmo elemento que a marca, quem decide é a ordem dos
-    CSS, então não coloque as duas no mesmo lugar.
+  `#4a5c70`, ponha em `.print-sheet-page`:
+  `--storytype-print-ink:#071d35;--storytype-print-muted:#4a5c70` e a classe
+  `storytype-print-scope`.
+  - O `-ink-2` (um tom de `-ink`) é derivado de novo em todo elemento com
+    `storytype-print-scope`. Na `.print-sheet-page`, ele acompanha a marca e
+    pinta a barra (linhas 453, 458 e 459). Dentro da folha, o `PrintSheetGrid`
+    já é um escopo. Não precisa declarar o `-ink-2`.
+  - A story `Brand colours` do `PrintSheetGrid` prova o caso: só `-ink` e
+    `-muted` num ancestral, e o `-ink-2` segue a marca.
+  - A classe de preto e branco não deve ficar no mesmo elemento que a marca,
+    porque aí quem decide é a ordem dos CSS. No caminho proposto ela fica na raiz
+    do `PrintSheetGrid`, abaixo da marca.
 - **Fragmentos de fora:** se o endpoint de alguma coleção desenha com
   `var(--print-view-ink)`, ele para de virar cinza. Há dois caminhos: trocar o
   nome lá, ou deixar um alias por um tempo no print-view,
@@ -172,7 +176,8 @@ sem publicação. O print-view não foi alterado.
   Também saem de lá o tipo `SplitFragment` e o novo `ReleaseFragmentCss`.
 - O import de `PrintCard.vue`, linhas 116–119, muda.
 - No `PrintCard`, `createFragmentCssSet()` (com `sync` e `releaseAll`) pode
-  substituir a contagem manual, se ele guarda mais de uma folha de estilo.
+  substituir a contagem manual, se ele guarda mais de uma folha de estilo. A
+  diferença em si é `planFragmentCssSync(held, wanted)`, pura.
 - O atributo muda de `data-print-fragment-css` para `data-storytype-print-fragment`.
   A constante é `PRINT_FRAGMENT_STYLE_ATTRIBUTE`. Ele aparece em
   `PrintCard.test.ts:116` e em `SheetPage.test.ts:181`.

@@ -72,7 +72,8 @@ documento) com o próprio `<style>`. `splitFragment(html)` tira o estilo;
 `document.head`, por mais itens que a usem, e devolve a função que a libera — o
 último a liberar a remove. `createFragmentCssSet()` guarda as folhas de estilo
 de que um dono precisa agora: `sync(styles)` adota as novas e libera as que
-saíram da lista, `releaseAll()` libera todas.
+saíram da lista, `releaseAll()` libera todas. A diferença em si é
+`planFragmentCssSync(held, wanted)`, pura.
 
 ### `composables/use-print-mode`
 
@@ -82,9 +83,11 @@ e `print()`. `printModeClass` é `storytype-print-bw` no preto e branco: ela
 redefine `--storytype-print-ink`, `--storytype-print-ink-2` e
 `--storytype-print-muted` em cinzas, e o que imprime com elas fica cinza. As
 cores padrão são neutras e não têm peso (`:where(:root)`); a marca vai no
-`:root` ou num ancestral, e a classe no elemento impresso. Defina as três
-juntas: `-ink-2` é derivada de `-ink` onde é declarada, então trocar só `-ink`
-num ancestral deixa `-ink-2` neutra. As variáveis e a classe estão em
+`:root` ou num ancestral (`-ink`, `-muted`), e a classe no elemento impresso.
+`-ink-2`, um tom de `-ink`, é derivada de novo em todo elemento com a classe
+`storytype-print-scope` (o `PrintSheetGrid` já tem), e acompanha a marca posta
+acima; para outro tom, defina `-ink-2` nesse próprio elemento. As variáveis e a
+classe estão em
 `@storytype/components/styles` — importar só o composable não as traz.
 
 ```ts
