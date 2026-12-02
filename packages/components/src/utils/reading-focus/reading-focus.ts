@@ -1,4 +1,4 @@
-import type { ItemBox, ReaderAddress, ReadingLine, TimedItem } from './reading-focus.types';
+import type { ItemBox, ReaderAddress, ReadingLine, ReadingView, TimedItem } from './reading-focus.types';
 
 /**
  * The item being read: the last one whose top already crossed the reading
@@ -36,6 +36,57 @@ export function itemOnReadingLine(
 export function readingLineOf(height: number, offset = 0, ratio = 0.35): number {
   const free = Math.max(0, height - offset);
   return offset + free * Math.min(1, Math.max(0, ratio));
+}
+
+/**
+ * Where the reading line is at a point of the scroll. It rests `ratio` of the
+ * way down the visible band; near the ends of the scroll it sweeps the band,
+ * so every item crosses it once: in the first stretch it comes down from the
+ * top of the band to where it rests, in the last stretch from there to the
+ * bottom. On a page too short for both stretches, it goes from the top to the
+ * bottom in step with the scroll. Without scroll, it rests.
+ */
+export function readingLineWhileScrolling(
+  visibleTop: number,
+  visibleBottom: number,
+  scrollTop: number,
+  maxScroll: number,
+  ratio = 0.35,
+): number {
+  const rest = readingLineOf(visibleBottom - visibleTop, 0, ratio) + visibleTop;
+  if (maxScroll <= 0) return rest;
+  const scrolled = Math.min(maxScroll, Math.max(0, scrollTop));
+  const comingDown = rest - visibleTop;
+  const goingDown = visibleBottom - rest;
+  if (maxScroll < comingDown + goingDown) {
+    return visibleTop + (visibleBottom - visibleTop) * (scrolled / maxScroll);
+  }
+  if (scrolled < comingDown) return visibleTop + scrolled;
+  const lastStretch = maxScroll - goingDown;
+  if (scrolled > lastStretch) return rest + (scrolled - lastStretch);
+  return rest;
+}
+
+/**
+ * The item in focus while reading: the one on the reading line (which sweeps
+ * the screen near the ends of the scroll, so no item is skipped) and, at the
+ * end of the page, the item the reader went to while it is still on screen.
+ */
+export function itemInFocusWhileReading(view: ReadingView): string | undefined {
+  const line = readingLineWhileScrolling(
+    view.visibleTop,
+    view.visibleBottom,
+    view.scrollTop,
+    view.scrollHeight - view.clientHeight,
+    view.ratio,
+  );
+  return itemOnReadingLine(view.boxes, {
+    line,
+    atEnd: reachedEnd(view.scrollTop, view.clientHeight, view.scrollHeight),
+    ...(view.keep === undefined
+      ? {}
+      : { current: view.keep, visibleTop: view.visibleTop, visibleBottom: view.visibleBottom }),
+  });
 }
 
 /** Whether something that scrolls reached its end, with a small slack. */

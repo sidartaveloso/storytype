@@ -204,8 +204,11 @@ outra versão fica no `title`. `ToggleSwitch` (`atoms/toggle-switch`) desenha
 os interruptores.
 
 - **Foco.** Na rolagem, fica em foco o item cujo topo passou da linha de
-  leitura (`readingLine`, 0,35 da altura); no fim da página, o último, a não
-  ser que o item escolhido na navegação ainda esteja na tela. O clique num
+  leitura. A linha descansa em `readingLine` (0,35 da altura visível) e, perto
+  das pontas da rolagem, percorre a tela — do topo, no começo, até a base, no
+  fim —, para que todo item ganhe o foco, inclusive os curtos no fim de uma
+  página curta. No fim da página, o item escolhido na navegação mantém o foco
+  enquanto está na tela. O clique num
   item, a navegação e as setas do guia também o movem; `conductor: 'playback'`
   deixa o foco com o projeto (ou com o áudio). O evento `focus` diz o que o
   moveu.

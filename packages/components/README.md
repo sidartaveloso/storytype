@@ -212,9 +212,12 @@ Four independent states, each a `v-model`: `focused` (the item in focus),
 and the other version stays in its `title`. `ToggleSwitch` (`atoms/toggle-switch`)
 draws the switches.
 
-- **Focus.** By scrolling, the item whose top crossed the reading line
-  (`readingLine`, 0.35 of the height) is in focus; at the end of the page the
-  last one, unless the item chosen in the navigation is still on screen. A
+- **Focus.** By scrolling, the item whose top crossed the reading line is in
+  focus. The line rests at `readingLine` (0.35 of the visible height) and,
+  near the ends of the scroll, sweeps the screen — from the top at the start,
+  to the bottom at the end — so every item gets the focus, the short ones at
+  the end of a short page too. At the end of the page, an item chosen in the
+  navigation keeps the focus while it is on screen. A
   click on an item, the navigation and the arrows of the guide move it too;
   `conductor: 'playback'` leaves it to the project (or the audio). The `focus`
   event says what moved it.
