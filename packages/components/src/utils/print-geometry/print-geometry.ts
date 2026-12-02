@@ -1,7 +1,9 @@
 import type {
+  ArtSize,
   CellGeometry,
   PaperDimensions,
   PaperSize,
+  PixelBox,
   SheetClassNames,
   SheetGrid,
 } from './print-geometry.types';
@@ -160,4 +162,70 @@ export function sheetGridCss(
     `.${classNames.cell}{position:relative;width:${formatMm(grid.cellWidthMm)};height:${formatMm(grid.cellHeightMm)};padding:${formatMm(border)};box-sizing:border-box;background:#fff;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}`,
     cropMarksCss(cell, classNames.mark),
   ].join('\n');
+}
+
+/**
+ * What goes inside a cell fills it: the content box is inset by bleed + frame,
+ * so it covers art + bleed and the crop marks stay in the frame around it.
+ * `__content` holds an inlined fragment (in a `__fragment` wrapper, whose
+ * root element fills it too), an iframe
+ * (`__frame`) or the placeholder of an empty cell (`__empty`).
+ */
+export function sheetCellContentCss(
+  cell: CellGeometry,
+  cellClass = DEFAULT_CLASS_NAMES.cell
+): string {
+  const c = `.${cellClass}`;
+  return [
+    `${c}>${c}__content{position:absolute;inset:${formatMm(cell.bleedMm + cell.frameMm)};overflow:hidden}`,
+    `${c}__content>*{width:100%;height:100%}`,
+    `${c}__fragment>*{width:100%;height:100%}`,
+    `${c}__frame{width:100%;height:100%;border:0;display:block}`,
+    `${c}__empty{display:flex;align-items:center;justify-content:center;height:100%;padding:4mm;box-sizing:border-box;color:#5b6673;font:9pt system-ui,sans-serif;text-align:center}`,
+  ].join('\n');
+}
+
+/**
+ * The stylesheet of a whole composed sheet: the `@page` rule, the pages, the
+ * grid, the crop marks and how each cell's content fills it. Global on
+ * purpose — `@page` and an inlined fragment's markup are out of reach of a
+ * scoped style.
+ */
+export function sheetCss(
+  paper: PaperSize,
+  cell: CellGeometry,
+  grid: SheetGrid,
+  classNames: SheetClassNames = DEFAULT_CLASS_NAMES
+): string {
+  return [
+    pageRuleCss(paper),
+    sheetPageCss(paper, classNames.page),
+    sheetGridCss(paper, cell, grid, classNames),
+    sheetCellContentCss(cell, classNames.cell),
+  ].join('\n');
+}
+
+/**
+ * A CSS millimetre is a fixed fraction of the CSS inch (96px), not a physical
+ * measurement of the screen: this is the ratio that turns art drawn in mm into
+ * the pixels it occupies.
+ */
+export const PX_PER_MM = 96 / 25.4;
+
+export function mmToPx(mm: number): number {
+  return mm * PX_PER_MM;
+}
+
+/**
+ * How much to shrink art drawn in mm to fit a box in px (a card, a preview).
+ * Never above 1: the art is drawn for its physical size, and blowing it up
+ * would only blur it. `0` while the box has no area yet — or the art has no
+ * size — so nothing is painted at a scale that would have to be corrected.
+ */
+export function artScale(art: ArtSize, box: PixelBox): number {
+  if (box.width <= 0 || box.height <= 0) return 0;
+  const width = mmToPx(art.widthMm);
+  const height = mmToPx(art.heightMm);
+  if (width <= 0 || height <= 0) return 0;
+  return Math.min(box.width / width, box.height / height, 1);
 }

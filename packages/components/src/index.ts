@@ -53,11 +53,17 @@ export { default as SoundMap } from './components/organisms/sound-map/SoundMap.v
 export * from './components/templates/print-sheet/PrintSheet.types';
 // --- Templates ---
 export { default as PrintSheet } from './components/templates/print-sheet/PrintSheet.vue';
+export * from './components/templates/print-sheet-grid/PrintSheetGrid.types';
+export { default as PrintSheetGrid } from './components/templates/print-sheet-grid/PrintSheetGrid.vue';
 export * from './components/templates/tray-board-screen/TrayBoardScreen.types';
 export { default as TrayBoardScreen } from './components/templates/tray-board-screen/TrayBoardScreen.vue';
+
+// --- Composables ---
+export * from './composables/use-print-mode';
 
 // --- Utils ---
 export * from './utils/earcon';
 export * from './utils/page-flip';
+export * from './utils/print-fragment';
 export * from './utils/print-geometry';
 export * from './utils/user-interaction';

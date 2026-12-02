@@ -33,6 +33,15 @@ export interface CellGeometry {
   frameMm: number;
 }
 
+/** The size of a piece of art, in mm — what `artScale` needs; a `CellGeometry` also fits. */
+export type ArtSize = Pick<CellGeometry, 'widthMm' | 'heightMm'>;
+
+/** A box on screen, in CSS px — the room the art has to fit in. */
+export interface PixelBox {
+  width: number;
+  height: number;
+}
+
 /** How many cells fit on a page, and how big each one is (art + bleed + frame). */
 export interface SheetGrid {
   columns: number;
