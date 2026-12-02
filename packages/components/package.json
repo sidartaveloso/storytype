@@ -57,6 +57,10 @@
       "types": "./dist/components/pages/*/index.d.ts",
       "import": "./dist/components/pages/*/index.js"
     },
+    "./composables/*": {
+      "types": "./dist/composables/*/index.d.ts",
+      "import": "./dist/composables/*/index.js"
+    },
     "./utils/*": {
       "types": "./dist/utils/*/index.d.ts",
       "import": "./dist/utils/*/index.js"
