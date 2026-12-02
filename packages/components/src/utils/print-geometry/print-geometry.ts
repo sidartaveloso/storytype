@@ -181,7 +181,7 @@ export function sheetCellContentCss(
     `${c}__content>*{width:100%;height:100%}`,
     `${c}__fragment>*{width:100%;height:100%}`,
     `${c}__frame{width:100%;height:100%;border:0;display:block}`,
-    `${c}__empty{display:flex;align-items:center;justify-content:center;height:100%;padding:4mm;box-sizing:border-box;color:#5b6673;font:9pt system-ui,sans-serif;text-align:center}`,
+    `${c}__empty{display:flex;align-items:center;justify-content:center;height:100%;padding:4mm;box-sizing:border-box;color:var(--storytype-print-muted,#5b6673);font:9pt system-ui,sans-serif;text-align:center}`,
   ].join('\n');
 }
 

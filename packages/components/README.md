@@ -78,7 +78,9 @@ A printable fragment is one item's markup (an `<article>`, not a document) with
 its own `<style>`. `splitFragment(html)` takes the style out;
 `adoptFragmentCss(css)` puts one copy of each distinct stylesheet in
 `document.head`, however many items use it, and returns the function that
-releases it — the last one to release removes it.
+releases it — the last one to release removes it. `createFragmentCssSet()`
+holds the stylesheets one owner needs right now: `sync(styles)` adopts the new
+ones and releases those no longer listed, `releaseAll()` lets go of them all.
 
 ### `composables/use-print-mode`
 
@@ -88,7 +90,11 @@ and `print()`. `printModeClass` is `storytype-print-bw` in black and white:
 it redefines `--storytype-print-ink`, `--storytype-print-ink-2` and
 `--storytype-print-muted` to greys, so whatever prints with them turns grey.
 The colour defaults are neutral and have no weight (`:where(:root)`); set your
-brand on `:root` or an ancestor, and the class on the printed element.
+brand on `:root` or an ancestor, and the class on the printed element. Set the
+three together: `-ink-2` is derived from `-ink` where it is declared, so
+changing only `-ink` on an ancestor leaves `-ink-2` neutral. The variables and
+the class live in `@storytype/components/styles` — importing the composable
+alone does not bring them.
 
 ```ts
 import { usePrintMode } from '@storytype/components/composables/use-print-mode';
@@ -103,8 +109,11 @@ source — `{ kind: 'fragment', html }` (inlined, its CSS adopted once),
 `{ kind: 'frame', url }` (the item's page in an iframe) or `{ kind: 'none' }`.
 The `content` slot draws a cell any other way. `cropMarks` (default `true`),
 `maxColumns`, `printMode` (`'color'` | `'bw'`) and `labels`. It emits `layout`
-with the grid and the page count, or `does-not-fit`. Where the items come from
-is the caller's business.
+with the grid and the page count, or `does-not-fit` with the reason. Where the
+items come from is the caller's business. The screen-only colours are CSS
+custom properties with a default: `--storytype-print-sheet-grid-notice-border`,
+`-notice-bg`, `-notice-color` and `-page-shadow`; the empty cell uses
+`--storytype-print-muted`.
 
 ```ts
 import PrintSheetGrid from '@storytype/components/templates/print-sheet-grid';

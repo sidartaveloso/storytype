@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { adoptFragmentCss, PRINT_FRAGMENT_STYLE_ATTRIBUTE, splitFragment } from './print-fragment';
+import {
+  adoptFragmentCss,
+  createFragmentCssSet,
+  PRINT_FRAGMENT_STYLE_ATTRIBUTE,
+  splitFragment,
+} from './print-fragment';
 
 const adopted = () => document.head.querySelectorAll(`[${PRINT_FRAGMENT_STYLE_ATTRIBUTE}]`);
 
@@ -88,5 +93,38 @@ describe('adoptFragmentCss — one stylesheet in the document, however many item
     first();
     second();
     expect(adopted()).toHaveLength(0);
+  });
+});
+
+describe('createFragmentCssSet — the stylesheets one owner (a sheet, a list) needs right now', () => {
+  it('adopts what is new, keeps what stays, and releases what is gone', () => {
+    const set = createFragmentCssSet();
+    set.sync(['.a{}', '.b{}']);
+    expect([...adopted()].map(e => e.textContent)).toEqual(['.a{}', '.b{}']);
+    set.sync(['.b{}', '.c{}', '']);
+    expect([...adopted()].map(e => e.textContent)).toEqual(['.b{}', '.c{}']);
+    set.releaseAll();
+    expect(adopted()).toHaveLength(0);
+  });
+
+  it('shares a stylesheet with other owners: releasing one set leaves it to the other', () => {
+    const sheet = createFragmentCssSet();
+    const list = createFragmentCssSet();
+    sheet.sync(['.a{}']);
+    list.sync(['.a{}', '.a{}']);
+    expect(adopted()).toHaveLength(1);
+    sheet.releaseAll();
+    expect(adopted()).toHaveLength(1);
+    list.releaseAll();
+    expect(adopted()).toHaveLength(0);
+  });
+
+  it('can be synced again after releaseAll', () => {
+    const set = createFragmentCssSet();
+    set.sync(['.a{}']);
+    set.releaseAll();
+    set.sync(['.a{}']);
+    expect(adopted()).toHaveLength(1);
+    set.releaseAll();
   });
 });
