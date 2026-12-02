@@ -194,11 +194,9 @@ import { provideSimpleReading } from '../../../composables/use-simple-reading/us
 import {
   formatReaderAddress,
   itemAtTime,
-  itemOnReadingLine,
+  itemInFocusWhileReading,
   neighbourOf,
   parseReaderAddress,
-  reachedEnd,
-  readingLineOf,
 } from '../../../utils/reading-focus/reading-focus';
 import type { ItemBox } from '../../../utils/reading-focus/reading-focus.types';
 import Button from '../../atoms/button/Button.vue';
@@ -434,27 +432,18 @@ function followTheReading(): void {
     const box = anchor.getBoundingClientRect();
     return { id: anchor.dataset.readerItem ?? '', top: box.top, bottom: box.bottom };
   });
-  let line: number;
-  let atEnd: boolean;
-  let visibleTop: number;
-  let visibleBottom: number;
-  if (areasScroll() && content.value) {
-    const area = content.value.getBoundingClientRect();
-    line = readingLineOf(area.height, 0, props.readingLine) + area.top;
-    atEnd = reachedEnd(content.value.scrollTop, content.value.clientHeight, content.value.scrollHeight);
-    visibleTop = area.top;
-    visibleBottom = area.bottom;
-  } else {
-    line = readingLineOf(window.innerHeight, topHeight.value, props.readingLine);
-    const page = document.scrollingElement ?? document.documentElement;
-    atEnd = reachedEnd(page.scrollTop, window.innerHeight, page.scrollHeight);
-    visibleTop = topHeight.value;
-    visibleBottom = window.innerHeight;
-  }
-  const id = itemOnReadingLine(boxes, {
-    line,
-    atEnd,
-    ...(lastCause === 'reading' ? {} : { current: current.value, visibleTop, visibleBottom }),
+  const area = areasScroll() && content.value ? content.value : undefined;
+  const page = document.scrollingElement ?? document.documentElement;
+  const band = area?.getBoundingClientRect();
+  const id = itemInFocusWhileReading({
+    boxes,
+    visibleTop: band ? band.top : topHeight.value,
+    visibleBottom: band ? band.bottom : window.innerHeight,
+    scrollTop: (area ?? page).scrollTop,
+    clientHeight: area ? area.clientHeight : window.innerHeight,
+    scrollHeight: (area ?? page).scrollHeight,
+    ratio: props.readingLine,
+    ...(lastCause === 'reading' ? {} : { keep: current.value }),
   });
   if (id) setFocus(id, 'reading');
 }
