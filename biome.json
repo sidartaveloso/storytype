@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.svg", "!packages/sounds-earshot/src/data"]
+    "includes": [
+      "**",
+      "!**/*.svg",
+      "!packages/sounds-earshot/src/data",
+      "!**/.sandcastle/worktrees",
+      "!**/.sandcastle/logs"
+    ]
   },
   "formatter": {
     "enabled": true,
