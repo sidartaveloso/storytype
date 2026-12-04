@@ -41,10 +41,10 @@ A peça em vídeo tem cartaz (poster) para a captura estática e toca na story.
 | Pacote | O que cobre | Licença | Situação | Serve? |
 | --- | --- | --- | --- | --- |
 | `@automattic/social-previews` 3.4.5 | LinkedIn, Instagram (post), Facebook, X, Threads, Bluesky, Mastodon, Tumblr, Nextdoor, Google; mídia com tipo (vídeo incluso) | GPL-2.0-or-later | ativo (11/2026) | Só como referência visual: é React e é GPL, e o Storytype é MIT |
-| `@skyra/discord-components-core` 4.0.2 | mensagem do Discord (embeds, anexos, reações) | MIT | 06/2025 | Sim: são Web Components e funcionam no Vue sem adaptador |
+| `@skyra/discord-components-core` 4.0.2 | mensagem do Discord (embeds, anexos, reações) | MIT | última versão em 06/2025; desde então só atualização de dependência | Não: parece abandonada (observação de Sidarta, 2026-12-04); só referência |
 | `vue-insta-stories` 0.9.8 | tocador de Stories em Vue | MIT | parado desde 09/2023, pede `@vue/composition-api` | Não: é um tocador, não uma prévia; só referência |
 | `vue-discord-message` / `@discord-message-components/vue` | Discord | MIT | parados desde 2022 | Não |
 
 Não existe biblioteca Vue que cubra LinkedIn, Instagram (com Stories) e WhatsApp.
 
-Sugestão do agente, a confirmar por Sidarta: componentes próprios em Vue para LinkedIn, Instagram e WhatsApp, usando a Automattic só como referência de medidas e hierarquia, sem copiar código. Para o Discord, usar os Web Components da Skyra, embrulhados num componente nosso, para que a entrada seja a mesma das outras prévias.
+Sugestão do agente: componentes próprios em Vue para os quatro meios, todos com a mesma entrada. A Automattic e a Skyra servem só de referência de medidas e hierarquia, sem copiar código e sem virar dependência.
