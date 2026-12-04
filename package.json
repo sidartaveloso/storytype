@@ -40,7 +40,9 @@
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run",
     "reservar:npm": "node scripts/reservar-nomes-no-npm.mts",
-    "commit": "cz"
+    "commit": "cz",
+    "sandcastle": "tsx .sandcastle/main.ts",
+    "sandcastle:image": "sandcastle docker build-image --image-name sandcastle:storytype"
   },
   "config": {
     "commitizen": {
@@ -48,6 +50,7 @@
     }
   },
   "devDependencies": {
+    "@ai-hero/sandcastle": "^0.18.0",
     "@biomejs/biome": "^2.5.2",
     "@changesets/cli": "^2.31.0",
     "@semantic-release/changelog": "^6.0.3",
@@ -60,6 +63,7 @@
     "npm": "11.18.0",
     "semantic-release": "^25.0.5",
     "taskin": "^3.0.3",
+    "tsx": "^4.23.15",
     "turbo": "^2.10.9",
     "typescript": "^6.0.3",
     "vite": "^8.1.2"
