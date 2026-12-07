@@ -14,7 +14,7 @@ Pedido de Sidarta Veloso (2026-12-04), depois que nomes privados entraram num co
 - [x] lefthook.yml: gitleaks e `padroes nomes-vedados --stage` no pre-commit, `--mensagem` no commit-msg
 - [x] scripts/gitleaks-pre-commit.sh (o mesmo do devix-stack: binário ou Docker, falha se não varreu) e .gitleaks.toml
 - [x] Workflow Verificar (push em main, develop e staging; pull request): nomes vedados com o segredo NOMES_VEDADOS e gitleaks no histórico inteiro
-- [ ] Segredo NOMES_VEDADOS no repositório (ato de Sidarta)
+- [x] Segredo NOMES_VEDADOS no repositório (cadastrado por Sidarta em 2026-12-07; o Verificar conferiu sem achado)
 
 ## Notes
 
