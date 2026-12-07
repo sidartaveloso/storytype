@@ -1,0 +1,18 @@
+# Ganchos do git. O `pnpm install` os instala (postinstall do lefthook).
+# Para pular uma vez, em caso de necessidade: LEFTHOOK=0 git commit ...
+pre-commit:
+  commands:
+    gitleaks:
+      # Confere só o que está no stage, com o gitleaks da máquina ou, sem ele,
+      # a imagem Docker na versão do CI. Sem nenhum dos dois, o commit é
+      # recusado: hook que não varreu não passa. Detalhes no script.
+      run: scripts/gitleaks-pre-commit.sh
+    nomes-vedados:
+      # Os nomes privados, de uma lista fora do repositório (padrão Vedação de
+      # nomes do @devix-tecnologia/padroes). Só as linhas acrescentadas; a
+      # saída diz arquivo, linha e identificador, nunca o nome.
+      run: pnpm exec padroes nomes-vedados --stage
+commit-msg:
+  commands:
+    nomes-vedados:
+      run: pnpm exec padroes nomes-vedados --mensagem {1}
