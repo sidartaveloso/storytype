@@ -1,6 +1,6 @@
 # Task 030 — Vedação de nomes no commit e no CI
 
-Status: pending
+Status: in-progress
 Type: chore
 Assignee: sidartaveloso
 
