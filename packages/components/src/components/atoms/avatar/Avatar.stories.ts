@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect } from 'storybook/test';
 import { responsiveOf } from '../../../../.storybook/responsive';
-import { generateMockData } from './Avatar.mock';
+import { avatarPortraitMock, generateMockData } from './Avatar.mock';
 import Avatar from './Avatar.vue';
 
 /**
@@ -129,4 +129,24 @@ export const Interacao: Story = {
  * Responsive — the component at a phone, a tablet and a desktop width, one
  * under the other (§9.6 of the standard).
  */
+/** The 3x4 portrait of a cast card: square corners, in grey, the credit on hover. */
+export const Portrait: Story = {
+  name: 'Portrait (3x4)',
+  args: { ...avatarPortraitMock, titulo: undefined, subtitulo: undefined },
+  play: async ({ canvasElement }) => {
+    const portrait = canvasElement.querySelector('.storytype-avatar__portrait') as HTMLElement;
+    await expect(portrait.getBoundingClientRect().width).toBe(90);
+    await expect(portrait.getBoundingClientRect().height).toBe(120);
+    await expect(canvasElement.querySelector('img')).toHaveAttribute(
+      'title',
+      avatarPortraitMock.credit
+    );
+  },
+};
+
+export const PortraitWithInitials: Story = {
+  name: 'Portrait with initials',
+  args: { ...avatarPortraitMock, imagem: undefined, subtitulo: undefined },
+};
+
 export const Responsive: Story = { ...responsiveOf(Avatar) };

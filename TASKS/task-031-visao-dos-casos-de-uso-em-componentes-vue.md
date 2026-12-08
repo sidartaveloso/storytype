@@ -10,10 +10,18 @@ Pedido de Sidarta Veloso (2026-12-07). A página da visão dos casos de uso (lin
 
 ## Tasks
 
-- [ ] Task 1
-- [ ] Task 2
-- [ ] Task 3
+- [x] Contrato dos dados e funções puras em `src/utils/use-case-view` (estações, histórias, mapa, estrada, filtros, textos em inglês e preset pt-BR, tema `--storytype-uc-*` com modo escuro)
+- [x] Átomos: Tag, StationMarker, StoryChip; Avatar ganhou o formato retrato (3x4), sem mudar o padrão
+- [x] Moléculas: StationMap, StationLegend, FilterBar, LineGuide, PriorityList, StationRail, StoryRow, StoryCard, CastCard, EvidenceTrail, EvidenceViewer
+- [x] Organismos: MapPanel, ScenarioSection, UseCaseCard, CastPanel
+- [x] Template UseCaseView, montado a partir de um `UseCaseViewData` (JSON)
+- [x] Stories, specs e mocks fictícios (Harbour Diner, elenco do Popeye, retratos em domínio público de E. C. Segar)
+- [x] storytype analyze (130/135; o ponto que falta é a pasta docs/ do pacote, anterior a esta task)
+- [x] Gates: lint, typecheck, 502 testes unitários, 300 stories no Chromium com axe, build
+- [x] Visual comparado no navegador com a página atual, com os mesmos dados: mapa, prioridade, elenco, cenários, trilha de evidências, visualizador, cartão sobre a ficha e grade estreita
 
 ## Notes
 
-Add any relevant notes or links here.
+- Uso: `import UseCaseView from '@storytype/components/templates/use-case-view'`, com `:data` (UseCaseViewData), `:labels="USE_CASE_LABELS_PT_BR"` e `marked-badge`, dentro de um app Quasar. Slots `priority-before` e `appearance({ member })`.
+- `CastMember.appearance` fica livre para a identidade do sistema, com variação por prisma; `UseCasePending.prism` marca o pendente por prisma.
+- Próximas etapas, fora desta task: pacote gerador com a página na devix-stack e troca das cópias nos projetos.

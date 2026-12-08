@@ -1,9 +1,26 @@
 <template>
   <div class="storytype-avatar">
     <div class="flex items-center no-wrap">
-      <q-avatar :size="sizePx">
+      <div
+        v-if="shape === 'portrait'"
+        class="storytype-avatar__portrait"
+        :class="{ 'storytype-avatar__portrait--grayscale': grayscale }"
+        :style="portraitSize"
+      >
         <slot name="default">
-          <img v-if="imagem" :src="imagem" :alt="alt ?? titulo ?? 'avatar'" />
+          <img
+            v-if="imagem"
+            :src="imagem"
+            :alt="alt ?? titulo ?? 'avatar'"
+            :title="credit"
+            loading="lazy"
+          />
+          <span v-else class="storytype-avatar__initials" aria-hidden="true">{{ initials }}</span>
+        </slot>
+      </div>
+      <q-avatar v-else :size="sizePx" :class="{ 'storytype-avatar--grayscale': grayscale }">
+        <slot name="default">
+          <img v-if="imagem" :src="imagem" :alt="alt ?? titulo ?? 'avatar'" :title="credit" />
           <span v-else class="storytype-avatar__initials" aria-hidden="true">
             {{ initials }}
           </span>
@@ -28,6 +45,9 @@ const props = withDefaults(defineProps<AvatarProps>(), {
   alt: undefined,
   size: 'md',
   tema: 'dark',
+  shape: 'circle',
+  grayscale: false,
+  credit: undefined,
 });
 
 const sizeMap: Record<AvatarProps['size'], string> = {
@@ -38,6 +58,14 @@ const sizeMap: Record<AvatarProps['size'], string> = {
 };
 
 const sizePx = computed(() => sizeMap[props.size] ?? sizeMap.md);
+
+/** The 3x4 portrait: the width of the circle of each size, a third taller. */
+const portraitWidth: Record<AvatarProps['size'], number> = { sm: 45, md: 60, lg: 90, xl: 120 };
+
+const portraitSize = computed(() => {
+  const width = portraitWidth[props.size] ?? portraitWidth.md;
+  return { width: `${width}px`, height: `${(width * 4) / 3}px` };
+});
 
 const textClass = computed(() => (props.tema === 'light' ? 'text-white' : 'text-dark'));
 
@@ -61,5 +89,34 @@ const initials = computed(() => {
   .storytype-avatar__subtitle {
     font-weight: 300;
   }
+}
+
+.storytype-avatar__portrait {
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--storytype-avatar-portrait-border, #dcd8cf);
+  background: var(--storytype-avatar-portrait-bg, #ffffff);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .storytype-avatar__initials {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--storytype-avatar-portrait-color, #5d5967);
+  }
+}
+
+.storytype-avatar__portrait--grayscale img,
+.storytype-avatar--grayscale img {
+  filter: grayscale(1);
 }
 </style>

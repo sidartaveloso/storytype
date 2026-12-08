@@ -1,0 +1,443 @@
+import type {
+  CastMember,
+  StoryEvidence,
+  UseCaseStation,
+  UseCaseStory,
+  UseCaseViewData,
+} from './use-case-view.types';
+
+/**
+ * A sample view: the Harbour Diner, a made-up system where the crew of the
+ * harbour orders lunch and pays later. The cast is Popeye's, from the strips
+ * of E. C. Segar (public domain), with the credit of each portrait.
+ */
+
+/** Where the sample portraits are served from in the Storybook. */
+export const SAMPLE_PORTRAITS_PATH = 'use-case-view/portraits';
+
+export const SAMPLE_STATIONS: readonly UseCaseStation[] = [
+  {
+    id: 'specified',
+    label: 'Specified',
+    description: 'The story is written down: who acts, what changes, what becomes impossible.',
+  },
+  {
+    id: 'contract',
+    label: 'In the code contract',
+    description: 'The actor and the method exist as an interface, with a negative proof.',
+  },
+  {
+    id: 'memory',
+    label: 'Proven in memory',
+    description:
+      'The contract suite passes with the data in memory, in a case named after the story.',
+  },
+  {
+    id: 'server',
+    label: 'On the server',
+    description: 'The same suite passes against the real database.',
+  },
+  {
+    id: 'in-use',
+    label: 'In use',
+    description: 'People use it through at least one surface.',
+  },
+  {
+    id: 'manual',
+    label: 'In the manual',
+    description: 'The manual explains it, with the cast of the system.',
+  },
+  {
+    id: 'announced',
+    label: 'Announced',
+    description: 'Each channel of announcement has its approved piece.',
+  },
+];
+
+const credit = (file: string, title: string, commons: string) => ({
+  src: `${SAMPLE_PORTRAITS_PATH}/${file}.jpg`,
+  author: 'E. C. Segar',
+  title,
+  license: 'Public domain',
+  source: `https://commons.wikimedia.org/wiki/File:${commons}`,
+});
+
+type Draft = Omit<UseCaseStory, 'surfaces' | 'badges' | 'tasks' | 'reason' | 'nextStep'> &
+  Partial<Pick<UseCaseStory, 'surfaces' | 'badges' | 'tasks' | 'reason' | 'nextStep'>>;
+
+const story = (draft: Draft): UseCaseStory => {
+  const here = SAMPLE_STATIONS[draft.station]?.label ?? '';
+  const next = SAMPLE_STATIONS[draft.station + 1]?.label;
+  return {
+    surfaces: [{ label: 'CLI', status: 'ready' }],
+    badges: [],
+    tasks: [],
+    reason: draft.station >= 4 ? 'Ready through the CLI.' : 'Waiting for the step before.',
+    nextStep: next ? `Take it from “${here}” to “${next}”.` : 'At the end of the line.',
+    ...draft,
+  };
+};
+
+const popeye = { id: 'popeye', name: 'Popeye', origin: 'cast and code' };
+const olive = { id: 'olive', name: 'Olive Oyl', origin: 'cast and code' };
+const wimpy = { id: 'wimpy', name: 'Wimpy', origin: 'cast' };
+const bluto = { id: 'bluto', name: 'Bluto', origin: 'code' };
+const sweepea = { id: 'sweepea', name: "Swee'Pea", origin: 'cast' };
+
+export const SAMPLE_STORIES: readonly UseCaseStory[] = [
+  story({
+    id: 'HU-HD-01',
+    title: 'Order the lunch',
+    actor: 'Sailor',
+    scenario: 'lunch',
+    useCase: 'orders',
+    station: 4,
+    priority: 1,
+    surfaces: [
+      { label: 'CLI', status: 'ready' },
+      { label: 'MCP', status: 'ready' },
+    ],
+    tasks: [{ id: 'task-011', status: 'done', open: false }],
+    characters: [popeye, olive],
+  }),
+  story({
+    id: 'HU-HD-02',
+    title: 'Change the order before it is served',
+    actor: 'Sailor',
+    scenario: 'lunch',
+    useCase: 'orders',
+    station: 4,
+    ahead: true,
+    priority: 1,
+    characters: [popeye],
+  }),
+  story({
+    id: 'HU-HD-03',
+    title: 'Cancel a served order',
+    actor: 'Cook',
+    scenario: 'lunch',
+    useCase: 'orders',
+    station: 2,
+    priority: 1,
+    tasks: [{ id: 'task-014', status: 'in-progress', open: true }],
+    characters: [olive, bluto],
+  }),
+  story({
+    id: 'HU-HD-04',
+    title: 'Put the lunch on the tab',
+    actor: 'Customer',
+    scenario: 'lunch',
+    useCase: 'tab',
+    station: 3,
+    priority: 1,
+    badges: ['simulated'],
+    reason: 'The bank is simulated: the real one is not wired yet.',
+    surfaces: [
+      { label: 'CLI', status: 'ready' },
+      { label: 'Panel', status: 'partial' },
+    ],
+    characters: [wimpy],
+  }),
+  story({
+    id: 'HU-HD-05',
+    title: 'Pay the tab on Tuesday',
+    actor: 'Customer',
+    scenario: 'lunch',
+    useCase: 'tab',
+    station: 3,
+    priority: 1,
+    badges: ['simulated'],
+    tasks: [{ id: 'task-015', status: 'pending', open: true }],
+    characters: [wimpy, popeye],
+  }),
+  story({
+    id: 'HU-HD-06',
+    title: 'See who owes the most',
+    actor: 'Cook',
+    scenario: 'lunch',
+    useCase: 'tab',
+    station: 1,
+    priority: 1,
+    surfaces: [],
+    characters: [olive],
+  }),
+  story({
+    id: 'HU-HD-07',
+    title: 'Close the day',
+    actor: 'Cook',
+    scenario: 'lunch',
+    useCase: 'day',
+    station: 5,
+    priority: 2,
+    characters: [olive],
+  }),
+  story({
+    id: 'HU-HD-08',
+    title: 'Announce the dish of the day',
+    actor: 'Cook',
+    scenario: 'lunch',
+    useCase: 'day',
+    station: 6,
+    priority: 2,
+    characters: [olive, sweepea],
+  }),
+  story({
+    id: 'HU-HD-09',
+    title: 'Count the cans of spinach',
+    actor: 'Cook',
+    scenario: 'pantry',
+    useCase: 'stock',
+    station: 0,
+    priority: null,
+    surfaces: [],
+    characters: [popeye],
+  }),
+  story({
+    id: 'HU-HD-10',
+    title: 'Order spinach when it runs low',
+    actor: 'System',
+    scenario: 'pantry',
+    useCase: 'stock',
+    station: 0,
+    priority: null,
+    surfaces: [],
+    badges: ['simulated'],
+  }),
+  story({
+    id: 'HU-HD-11',
+    title: 'Ban a customer who fights',
+    actor: 'Cook',
+    scenario: 'pantry',
+    useCase: 'house-rules',
+    station: 0,
+    offLine: true,
+    priority: null,
+    surfaces: [],
+    reason: 'Left out of the line on purpose.',
+    nextStep: 'None: out of the line.',
+    characters: [bluto],
+  }),
+];
+
+/** A capture drawn for the sample: the station, the story and the caption. */
+export const sampleCapture = (args: {
+  readonly story: string;
+  readonly title: string;
+  readonly station: string;
+  readonly lines: readonly string[];
+}): string => {
+  const escapeXml = (text: string) =>
+    text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lines = args.lines
+    .map(
+      (line, index) =>
+        `<text x="32" y="${150 + index * 34}" font-size="22" fill="#c9d1d9" font-family="ui-monospace,monospace">${escapeXml(line)}</text>`
+    )
+    .join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#0d1117"/><text x="32" y="56" font-size="28" font-weight="700" fill="#4cc28a" font-family="system-ui,sans-serif">${escapeXml(args.station)}</text><text x="32" y="96" font-size="20" fill="#8b949e" font-family="system-ui,sans-serif">${escapeXml(`${args.story} · ${args.title}`)}</text>${lines}</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
+const CAPTURE_LINES: readonly (readonly string[])[] = [
+  ['Who acts: the sailor', 'What changes: the order enters', 'the kitchen queue.'],
+  ['orders.actor.types.ts:12', '  order(lunch: Lunch): Promise<Order>;'],
+  ['$ pnpm test', '✓ HU-HD-01 orders a lunch (12 ms)'],
+  ['$ pnpm test   # on the server', '✓ HU-HD-01 orders a lunch (310 ms)'],
+  ['$ diner order --dish spinach', 'order 42 in the queue'],
+  ['manual/orders.md', 'How to order the lunch'],
+  ['Announced on the harbour board'],
+];
+
+const evidenceOf = (target: UseCaseStory): StoryEvidence[] =>
+  SAMPLE_STATIONS.slice(0, target.station + 1).map((station, index) => ({
+    station: index + 1,
+    label: station.label,
+    src: sampleCapture({
+      story: target.id,
+      title: target.title,
+      station: station.label,
+      lines: CAPTURE_LINES[index] ?? [],
+    }),
+    caption: `${station.label}: what ${target.id} guarantees, seen from here.`,
+    source: `samples/${target.id}/${index + 1}`,
+  }));
+
+export const SAMPLE_CAST: readonly CastMember[] = [
+  {
+    id: 'popeye',
+    name: 'Popeye',
+    role: 'Sailor who orders the lunch and pays at once.',
+    why: '“I yam what I yam”: always orders spinach.',
+    portrait: credit('popeye', 'Thimble Theatre, 1929-01-17 (Popeye’s debut)', 'Popeye_debut.jpg'),
+    stories: [
+      { story: 'HU-HD-01', origins: ['cast', 'code'] },
+      { story: 'HU-HD-02', origins: ['cast', 'code'] },
+      { story: 'HU-HD-05', origins: ['cast'] },
+      { story: 'HU-HD-09', origins: ['cast'] },
+    ],
+    tests: 4,
+  },
+  {
+    id: 'olive',
+    name: 'Olive Oyl',
+    role: 'Cook who runs the counter and closes the day.',
+    why: 'Keeps the diner in order.',
+    portrait: credit('olive', 'Thimble Theatre, 1936-04-01', 'Eugene_The_Jeep_debut.jpg'),
+    stories: [
+      { story: 'HU-HD-01', origins: ['cast', 'code'] },
+      { story: 'HU-HD-03', origins: ['code'] },
+      { story: 'HU-HD-06', origins: ['cast'] },
+      { story: 'HU-HD-07', origins: ['cast'] },
+      { story: 'HU-HD-08', origins: ['cast'] },
+    ],
+    tests: 3,
+  },
+  {
+    id: 'wimpy',
+    name: 'Wimpy',
+    role: 'Customer who puts everything on the tab.',
+    why: '“I’ll gladly pay you Tuesday for a hamburger today.”',
+    portrait: credit('wimpy', 'Thimble Theatre, 1931-05-02 (Wimpy’s debut)', 'Wimpy1931.jpg'),
+    stories: [
+      { story: 'HU-HD-04', origins: ['cast'] },
+      { story: 'HU-HD-05', origins: ['cast'] },
+    ],
+    tests: 1,
+  },
+  {
+    id: 'bluto',
+    name: 'Bluto',
+    role: 'The customer who picks fights.',
+    why: 'The negative case: what the diner must refuse.',
+    portrait: credit('bluto', 'Thimble Theatre, 1932-09-12 (Bluto’s debut)', 'Bluto1932.jpg'),
+    stories: [
+      { story: 'HU-HD-03', origins: ['code'] },
+      { story: 'HU-HD-11', origins: ['code'] },
+    ],
+    tests: 2,
+  },
+  {
+    id: 'sweepea',
+    name: "Swee'Pea",
+    role: 'The youngest one, who reads the board.',
+    why: 'If he understands the announcement, anyone does.',
+    portrait: credit(
+      'sweepea',
+      'Thimble Theatre, 1933-07-28 (Swee’Pea arrives)',
+      'Sweepea1933.jpg'
+    ),
+    stories: [{ story: 'HU-HD-08', origins: ['cast'] }],
+    tests: 0,
+  },
+  {
+    id: 'eugene',
+    name: 'Eugene the Jeep',
+    role: 'Knows the answer before anyone asks.',
+    why: 'Stands for the suggestions of the system.',
+    stories: [],
+    tests: 0,
+  },
+];
+
+const withEvidence = ['HU-HD-01', 'HU-HD-02', 'HU-HD-04', 'HU-HD-07', 'HU-HD-08'];
+
+/** The whole sample view. */
+export const useCaseViewMock: UseCaseViewData = {
+  title: 'Use cases of the Harbour Diner',
+  lead: 'A production line: each story walks seven stations, from the text to the announcement. The numbered chip is the story, stopped where it is today.',
+  generatedAt: '2026-12-08',
+  stations: SAMPLE_STATIONS,
+  badges: [
+    {
+      id: 'simulated',
+      label: 'Simulated outside service',
+      description: 'The story passes with an outside service simulated, not the real one.',
+    },
+  ],
+  scenarios: [
+    {
+      id: 'lunch',
+      title: 'Lunch at the counter',
+      summary: 'Order, put on the tab, pay and close the day.',
+      origin: 'The first week of the diner.',
+    },
+    {
+      id: 'pantry',
+      title: 'The pantry',
+      summary: 'Keep the spinach coming.',
+      origin: 'A complaint from Popeye.',
+    },
+  ],
+  useCases: [
+    { id: 'orders', scenario: 'lunch', title: 'The orders' },
+    { id: 'tab', scenario: 'lunch', title: 'The tab' },
+    { id: 'day', scenario: 'lunch', title: 'The day at the counter' },
+    { id: 'stock', scenario: 'pantry', title: 'The stock' },
+    { id: 'house-rules', scenario: 'pantry', title: 'The house rules' },
+  ],
+  stories: SAMPLE_STORIES,
+  priorities: [
+    {
+      order: 1,
+      scenario: 'lunch',
+      useCases: ['orders', 'tab'],
+      reason: 'It is what the first week needs.',
+    },
+    {
+      order: 2,
+      scenario: 'lunch',
+      useCases: ['day'],
+      reason: 'It already works; only the manual is missing.',
+    },
+  ],
+  provenance: [
+    'The stations are a ladder: a story only moves on when the station before is done.',
+    'The stations from the contract to the server are read from the code and the test results.',
+  ],
+  glossary: [
+    { term: 'Tab', meaning: 'What a customer owes, paid later.' },
+    { term: 'Counter', meaning: 'Where the lunch is ordered and served.' },
+  ],
+  noPriority: 'Not in the priority order yet.',
+  cast: {
+    members: SAMPLE_CAST,
+    pending: [
+      {
+        kind: 'cast',
+        label: 'Characters in no test',
+        items: [{ label: "Swee'Pea" }, { label: 'Eugene the Jeep' }],
+      },
+      {
+        kind: 'cast',
+        label: 'Stories with no character',
+        items: [{ label: 'HU-HD-10', story: 'HU-HD-10' }],
+      },
+    ],
+  },
+  evidences: {
+    generatedAt: '2026-12-08T12:00:00.000Z',
+    commit: 'a1b2c3d',
+    moment: 'what the story guarantees, seen at each station',
+    stories: Object.fromEntries(
+      SAMPLE_STORIES.filter(item => withEvidence.includes(item.id)).map(item => [
+        item.id,
+        evidenceOf(item),
+      ])
+    ),
+  },
+  pending: [
+    {
+      kind: 'identity',
+      label: 'Identity under the prism of the crew',
+      prism: 'crew',
+      items: [{ label: 'Sounds' }, { label: 'Rhythm of the movement' }],
+    },
+  ],
+};
+
+/** A story of the sample, by its id. */
+export const sampleStory = (id: string): UseCaseStory => {
+  const found = SAMPLE_STORIES.find(item => item.id === id);
+  if (!found) throw new Error(`No sample story ${id}`);
+  return found;
+};
