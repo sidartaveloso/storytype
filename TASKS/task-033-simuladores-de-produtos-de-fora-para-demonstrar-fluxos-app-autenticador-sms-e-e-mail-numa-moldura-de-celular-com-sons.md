@@ -19,6 +19,7 @@ Escopo:
 
 ## Tasks
 
+- [ ] Antes do build: `storytype normalize` e `storytype analyze` nos componentes novos, e o lint do repositório (que roda o validate do padrão) passando
 - [ ] Tipos de entrada em primeiro lugar (segredo, período, relógio, mensagem, marca), sem depender de um sistema específico
 - [ ] Moldura de celular com conteúdo trocável
 - [ ] App autenticador com TOTP, contagem regressiva, troca do código e relógio injetado
@@ -33,3 +34,4 @@ Escopo:
 - Mesma família da task-028 (prévias de publicação por meio de divulgação: LinkedIn, WhatsApp, Instagram e Discord) e da task-029 (análise das prévias). Lá a peça é uma publicação vista num meio; aqui é um produto de fora participando de um fluxo. Vale decidir, ao começar, se as três andam juntas: a moldura de celular e a marca por propriedade servem às duas, e as simulações que hoje vivem fora do Storytype (a página de publicação do LinkedIn e as demais) vêm para cá pela task-028.
 - Regra já usada na task-028: o que é reaproveitado entre projetos vem para o Storytype; marca e o que é da plataforma ficam no projeto.
 - Primeiro uso previsto: a demonstração de um fluxo de acesso com dois fatores, em que o personagem lê o código no celular e digita na tela do sistema.
+- Padrão do Storytype: os componentes entram em inglês (por exemplo `PhoneFrame`, `AuthenticatorApp`, `ReceivedSms`, `ReceivedEmail`; os nomes finais se decidem ao começar) e completos: `.vue`, `.types.ts`, mock, spec, stories com play function e `index.ts`. O `storytype normalize` acerta a estrutura e o `storytype analyze` dá a nota; os dois rodam antes do build.
