@@ -1,0 +1,5 @@
+{
+  "//": "Faz do main.ts um módulo ESM: o @ai-hero/sandcastle só exporta ESM, e a raiz do repositório é CommonJS. Não é pacote do workspace.",
+  "private": true,
+  "type": "module"
+}

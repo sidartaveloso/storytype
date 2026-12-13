@@ -1,0 +1,23 @@
+# Regras padrão do gitleaks, mais as exceções deste repositório. Cada exceção
+# diz por que existe; um achado novo continua reprovando.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Artefatos gerados e dependências"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)storybook-static/''',
+  '''pnpm-lock\.yaml$''',
+]
+
+[[allowlists]]
+description = """
+Catálogo gerado do earshot: cada som leva o SHA-256 do arquivo de áudio, e os
+sons de teclado ("key" no nome) fazem a regra genérica ver uma chave. Vale só
+para este arquivo, e só para hashes hexadecimais de 64 caracteres.
+"""
+condition = "AND"
+paths = ['''^packages/sounds-earshot/src/data/earshot\.ts$''']
+regexes = ['''^[0-9a-f]{64}$''']

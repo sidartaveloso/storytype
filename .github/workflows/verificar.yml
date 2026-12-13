@@ -1,0 +1,54 @@
+name: Verificar
+
+on:
+  push:
+    branches: [main, develop, staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nomes:
+    name: Nomes vedados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # A versão do pnpm vem de `packageManager` no package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # A lista vem do segredo NOMES_VEDADOS; sem ele, o passo pula e diz o motivo.
+      - run: pnpm exec padroes nomes-vedados --ci
+        env:
+          NOMES_VEDADOS: ${{ secrets.NOMES_VEDADOS }}
+
+  segredos:
+    name: Segredos (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # o histórico inteiro, não só o último commit
+          persist-credentials: false
+
+      # Imagem oficial, na mesma versão do pre-commit (scripts/gitleaks-pre-commit.sh).
+      - name: Varre o histórico
+        run: >
+          docker run --rm -v "$PWD:/repo"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*'
+          ghcr.io/gitleaks/gitleaks:v8.28.0
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner -v

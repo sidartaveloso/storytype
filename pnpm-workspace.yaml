@@ -7,6 +7,8 @@ allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true
   unrs-resolver: true
+  # instala os ganchos do git (lefthook.yml) no pnpm install
+  lefthook: true
 overrides:
   brace-expansion@<1.1.13: '^1.1.13'
   brace-expansion@>=2.0.0 <2.0.3: '>=2.0.3'
