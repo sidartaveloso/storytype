@@ -47,6 +47,8 @@ export * from './components/molecules/group-cards/GroupCards.types';
 export { default as GroupCards } from './components/molecules/group-cards/GroupCards.vue';
 export * from './components/molecules/new-password/NewPassword.types';
 export { default as NewPassword } from './components/molecules/new-password/NewPassword.vue';
+export * from './components/molecules/phone-frame/PhoneFrame.types';
+export { default as PhoneFrame } from './components/molecules/phone-frame/PhoneFrame.vue';
 export * from './components/molecules/playback-controls/PlaybackControls.types';
 export { default as PlaybackControls } from './components/molecules/playback-controls/PlaybackControls.vue';
 export * from './components/molecules/radio-list/RadioList.types';
@@ -55,8 +57,14 @@ export * from './components/molecules/reader-guide/ReaderGuide.types';
 export { default as ReaderGuide } from './components/molecules/reader-guide/ReaderGuide.vue';
 export * from './components/molecules/reader-navigation/ReaderNavigation.types';
 export { default as ReaderNavigation } from './components/molecules/reader-navigation/ReaderNavigation.vue';
-export * from './components/organisms/content-reader/ContentReader.types';
+export * from './components/molecules/received-email/ReceivedEmail.types';
+export { default as ReceivedEmail } from './components/molecules/received-email/ReceivedEmail.vue';
+export * from './components/molecules/received-sms/ReceivedSms.types';
+export { default as ReceivedSms } from './components/molecules/received-sms/ReceivedSms.vue';
 // --- Organisms ---
+export * from './components/organisms/authenticator-app/AuthenticatorApp.types';
+export { default as AuthenticatorApp } from './components/organisms/authenticator-app/AuthenticatorApp.vue';
+export * from './components/organisms/content-reader/ContentReader.types';
 export { default as ContentReader } from './components/organisms/content-reader/ContentReader.vue';
 export * from './components/organisms/counter-panel/CounterPanel.types';
 export { default as CounterPanel } from './components/organisms/counter-panel/CounterPanel.vue';
@@ -73,6 +81,7 @@ export { default as TrayBoardScreen } from './components/templates/tray-board-sc
 // --- Composables ---
 export * from './composables/use-print-mode';
 export * from './composables/use-simple-reading';
+export * from './composables/use-simulated-clock';
 
 // --- Utils ---
 export * from './utils/earcon';
@@ -80,4 +89,6 @@ export * from './utils/page-flip';
 export * from './utils/print-fragment';
 export * from './utils/print-geometry';
 export * from './utils/reading-focus';
+export * from './utils/simulated-product';
+export * from './utils/totp';
 export * from './utils/user-interaction';
