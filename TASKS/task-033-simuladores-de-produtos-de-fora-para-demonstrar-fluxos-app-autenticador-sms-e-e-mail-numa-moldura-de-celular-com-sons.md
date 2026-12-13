@@ -19,15 +19,27 @@ Escopo:
 
 ## Tasks
 
-- [ ] Antes do build: `storytype normalize` e `storytype analyze` nos componentes novos, e o lint do repositório (que roda o validate do padrão) passando
-- [ ] Tipos de entrada em primeiro lugar (segredo, período, relógio, mensagem, marca), sem depender de um sistema específico
-- [ ] Moldura de celular com conteúdo trocável
-- [ ] App autenticador com TOTP, contagem regressiva, troca do código e relógio injetado
-- [ ] SMS e e-mail recebidos
-- [ ] Marca por propriedade: neutro por padrão, com nome, ícone, cores e textos de quem usa
-- [ ] Sons pelo `@storytype/sounds`, com volume e mudo
-- [ ] Stories de cada componente e a do fluxo de dois fatores com código antigo e código errado
-- [ ] Testes: o código confere com o padrão nos vetores publicados e troca no limite do período (último instante, um segundo depois)
+- [x] Antes do build: `storytype normalize` e `storytype analyze` nos componentes novos, e o lint do repositório (que roda o validate do padrão) passando
+- [x] Tipos de entrada em primeiro lugar (segredo, período, relógio, mensagem, marca), sem depender de um sistema específico
+- [x] Moldura de celular com conteúdo trocável
+- [x] App autenticador com TOTP, contagem regressiva, troca do código e relógio injetado
+- [x] SMS e e-mail recebidos
+- [x] Marca por propriedade: neutro por padrão, com nome, ícone, cores e textos de quem usa
+- [x] Sons pelo `@storytype/sounds`, com volume e mudo
+- [x] Stories de cada componente e a do fluxo de dois fatores com código antigo e código errado
+- [x] Testes: o código confere com o padrão nos vetores publicados e troca no limite do período (último instante, um segundo depois)
+
+## Feito (13/12/2026)
+
+- `utils/totp`: Base32, SHA-1 e HMAC próprios e síncronos (o código se desenha a cada tique), HOTP, TOTP, `readTotp` (código, segundos que faltam, progresso), `verifyTotp` (passa, expirado ou errado, com janela) e `otpauthUri`. Testes nos vetores publicados: SHA-1 (FIPS 180), HOTP (RFC 4226, apêndice D) e TOTP (RFC 6238, apêndice B), e a troca no limite do período (último instante, o instante seguinte, um segundo depois).
+- `utils/simulated-product`: os tipos comuns (marca, som, relógio) e os ajudantes (códigos no texto, código em grupos, hora do celular, cores da marca).
+- `composables/use-simulated-clock`: o relógio injetado, lido a cada tique; um momento fixo para captura e teste.
+- `molecules/phone-frame` (`PhoneFrame`): a moldura, com a tela trocável, a barra de status, o tema claro ou escuro e a notificação que desce do topo.
+- `organisms/authenticator-app` (`AuthenticatorApp`): contas, código em grupos, anel da contagem, aviso perto do fim, toque copia.
+- `molecules/received-sms` (`ReceivedSms`) e `molecules/received-email` (`ReceivedEmail`): a conversa e o e-mail, com o código em negrito; o botão do e-mail é ouvido e o link não é seguido.
+- Sons pela interface `SimulatedSoundControl` (só `play`), que a camada do `@storytype/sounds` cumpre; o volume e o mudo ficam na camada, e `muted` cala o componente. Nas stories: `synth/page-turn` na troca do código, `synth/tick` perto do fim e `synth/chime` na chegada. São sons sintetizados do próprio pacote, sem crédito a terceiros.
+- Stories com link direto, entre elas `?path=/story/03-organisms-authenticatorapp--two-factor-flow`: o relógio avança, o código antigo é recusado como expirado, um código que nunca existiu não é reconhecido e o atual passa.
+- Conferido: `normalize` sem nada a mudar; `analyze` 130/135, a mesma nota da develop (os 5 pontos são da documentação do projeto); 451 testes de unidade; as 23 stories novas no Chromium com o axe; typecheck e build.
 
 ## Notes
 
