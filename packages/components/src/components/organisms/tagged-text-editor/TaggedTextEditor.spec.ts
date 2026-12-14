@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import {
   generateMockData,
@@ -14,7 +14,7 @@ import {
   taggedTextEditorReadonlyMock,
 } from './TaggedTextEditor.mock';
 import type { TaggedTextEditorExposed, TaggedTextEditorProps } from './TaggedTextEditor.types';
-import { TAGGED_TEXT_EDITOR_LABELS as T } from './TaggedTextEditor.types';
+import { GUTTER_HIDE_MS, TAGGED_TEXT_EDITOR_LABELS as T } from './TaggedTextEditor.types';
 import TaggedTextEditor from './TaggedTextEditor.vue';
 
 const P = 'storytype-tagged-text-editor';
@@ -323,6 +323,82 @@ describe('TaggedTextEditor', () => {
     expect(w.find('.storytype-text-gutter').exists()).toBe(false);
     expect(w.classes()).not.toContain(`${P}--with-gutter`);
     w.unmount();
+  });
+
+  describe('the gutter that comes with a scroll', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const scroll = () => document.dispatchEvent(new Event('scroll'));
+
+    it('on-scroll: shows at the start, goes after the delay, and comes back with a scroll', async () => {
+      vi.useFakeTimers();
+      const w = mountEditor({ ...taggedTextEditorMock, gutterReveal: 'on-scroll' });
+      // The first reveal waits for the first drawing, then for the render it asks.
+      await nextTick();
+      await nextTick();
+      expect(w.classes()).toContain(`${P}--on-scroll`);
+      expect(w.attributes('data-gutter-reveal')).toBe('on-scroll');
+      expect(w.classes()).toContain(`${P}--revealed`);
+
+      vi.advanceTimersByTime(GUTTER_HIDE_MS);
+      await nextTick();
+      expect(w.classes()).not.toContain(`${P}--revealed`);
+
+      scroll();
+      await nextTick();
+      expect(w.classes()).toContain(`${P}--revealed`);
+      w.unmount();
+    });
+
+    it('every scroll starts the wait again', async () => {
+      vi.useFakeTimers();
+      const w = mountEditor({
+        ...taggedTextEditorMock,
+        gutterReveal: 'on-scroll',
+        gutterHideDelay: 500,
+      });
+      await nextTick();
+      vi.advanceTimersByTime(400);
+      scroll();
+      vi.advanceTimersByTime(400);
+      await nextTick();
+      expect(w.classes()).toContain(`${P}--revealed`);
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      expect(w.classes()).not.toContain(`${P}--revealed`);
+      w.unmount();
+    });
+
+    it('always: the gutter stays beside the text and a scroll changes nothing', async () => {
+      const w = mountEditor({ ...taggedTextEditorMock, gutterReveal: 'always' });
+      scroll();
+      await nextTick();
+      expect(w.classes()).not.toContain(`${P}--on-scroll`);
+      expect(w.classes()).not.toContain(`${P}--revealed`);
+      expect(w.attributes('data-gutter-reveal')).toBe('always');
+      w.unmount();
+    });
+
+    it('auto: beside the text while the width is unknown or wide; without a gutter, nothing comes', async () => {
+      const w = mountEditor();
+      expect(w.classes()).not.toContain(`${P}--on-scroll`);
+      w.unmount();
+      const none = mountEditor({ ...taggedTextEditorNoGutterMock, gutterReveal: 'on-scroll' });
+      scroll();
+      await nextTick();
+      expect(none.classes()).not.toContain(`${P}--on-scroll`);
+      none.unmount();
+    });
+
+    it('stops listening when it leaves the page', async () => {
+      const remove = vi.spyOn(document, 'removeEventListener');
+      const w = mountEditor({ ...taggedTextEditorMock, gutterReveal: 'on-scroll' });
+      w.unmount();
+      expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), { capture: true });
+      remove.mockRestore();
+    });
   });
 
   it('the host takes the cursor to a place of the text', async () => {

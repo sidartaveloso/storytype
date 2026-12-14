@@ -411,6 +411,38 @@ export const NoGutter: Story = {
   },
 };
 
+/**
+ * Gutter on scroll — the text takes the whole width. A scroll brings the
+ * gutter in from the left and pushes the text with it, as one piece (no line
+ * breaks again; its end goes past the right edge), with the names of the
+ * blocks at the right edge. After `gutterHideDelay` without scrolling, the
+ * gutter slides away to the left. A block names itself while the cursor is in
+ * it. `auto` (the default) does this on a narrow editor.
+ */
+export const GutterOnScroll: Story = {
+  name: 'Gutter on scroll',
+  args: { gutterReveal: 'on-scroll', gutterHideDelay: 600 },
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>(`.${P}`);
+    if (!root) throw new Error('No editor');
+    const area = areaOf(canvasElement);
+    const height = area.offsetHeight;
+    await expect(root).toHaveClass(`${P}--on-scroll`);
+    // It shows at the first drawing, and goes.
+    await waitFor(() => expect(root).not.toHaveClass(`${P}--revealed`), { timeout: 2000 });
+    // A scroll brings it back; the text moves with it and keeps its lines.
+    document.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(root).toHaveClass(`${P}--revealed`));
+    await expect(area.offsetHeight).toBe(height);
+    await waitFor(() => expect(root).not.toHaveClass(`${P}--revealed`), { timeout: 2000 });
+    // With the gutter away, the block the cursor is in still names itself.
+    await select(canvasElement, rangeOf('decision-1').start + 3);
+    await waitFor(() =>
+      expect(root.querySelector('[data-range="decision-1"]')).toHaveClass(`${P}__block--current`)
+    );
+  },
+};
+
 /** Read only: the text is walked and read, and nothing is tagged, accepted or changed. */
 export const Readonly: Story = {
   name: 'Read only',
