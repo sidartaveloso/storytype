@@ -1,6 +1,6 @@
 # Task 043 — O campo bin e o repositório dos pacotes na forma que o npm publica
 
-Status: in-review
+Status: done
 Type: fix
 Assignee: sidartaveloso
 
@@ -15,9 +15,10 @@ Esta correção é também a que leva os pacotes à 1.3.1: o release 1.3.0 parou
 - [x] `bin` sem `./` no `@storytype/cli` e no `storytype`
 - [x] `repository.url` com `git+https://` em todos os pacotes
 - [x] Ensaio da publicação dos seis pacotes sem aviso; testes e lint do CLI
-- [ ] Lançar e conferir os seis pacotes na 1.3.1
+- [x] Lançar e conferir os seis pacotes na 1.3.1
 
 ## Notes
 
 - A 1.3.0 existe no npm só para o `@storytype/cli`.
 - O aviso do `bin` já aparecia no release 1.2.0, que passou: ele não é a causa do erro do sigstore, que não se repetiu em nenhum outro pacote e cuja causa não foi encontrada.
+- Lançada em 2026-12-14 na 1.3.1: os seis pacotes publicados pelo CI, entre eles a primeira versão do `@storytype/intent-editor`, e a release criada no GitHub.

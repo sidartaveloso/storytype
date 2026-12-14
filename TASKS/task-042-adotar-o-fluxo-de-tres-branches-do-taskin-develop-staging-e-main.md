@@ -1,6 +1,6 @@
 # Task 042 — Adotar o fluxo de três branches do taskin: develop, staging e main
 
-Status: in-review
+Status: done
 Type: chore
 Assignee: sidartaveloso
 

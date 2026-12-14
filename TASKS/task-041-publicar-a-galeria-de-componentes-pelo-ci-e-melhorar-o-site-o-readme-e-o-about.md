@@ -1,6 +1,6 @@
 # Task 041 — Publicar a galeria de componentes pelo CI e melhorar o site, o README e o About
 
-Status: in-review
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
