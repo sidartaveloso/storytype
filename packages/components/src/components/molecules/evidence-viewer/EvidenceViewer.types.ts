@@ -9,14 +9,13 @@ import type {
 } from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
 
 /**
- * EvidenceViewer — a capture of a story, enlarged over the whole screen,
- * with its station, caption and source, and arrows to the captures of the
- * stations before and after. Esc closes, ← and → move.
- *
- * The captures are drawn by `ImageVariantsViewer`, as one collection: its
- * layouts (focus, focus with the strip at the side, gallery and immersive),
- * its variants framed on what matters in each capture (`focalPoint`), its
- * zoom, its filters, the full screen and the copy are all there.
+ * EvidenceViewer — the captures of a story over the whole screen. It is the
+ * dialog (Esc and × close, the focus goes to × and comes back) around ONE
+ * `ImageVariantsViewer`, which gets the captures as its collection, one image
+ * per station. Walking the captures, their names, the variants framed on what
+ * matters in each one (`focalPoint`), the layouts, the zoom, the filters, the
+ * full screen and the copy are all the image viewer's. The header of the image
+ * viewer says the caption of the capture in view, the story and the source.
  */
 export interface EvidenceViewerType {
   models: EvidenceViewerModels;
