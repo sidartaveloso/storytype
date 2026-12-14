@@ -135,6 +135,9 @@ export interface ImageVariant {
  * point with breathing room, the focal point tight, and the focal point tight
  * under high contrast.
  */
+/** The variants of a viewer that turned them off (`variants: false`): the whole picture only. */
+export const NO_VARIANTS: readonly ImageVariant[] = [{ id: 'original', framing: 'whole' }];
+
 export const DEFAULT_VARIANTS: readonly ImageVariant[] = [
   { id: 'original', framing: 'whole' },
   { id: 'context', framing: 'focus', padding: CONTEXT_PADDING },
@@ -246,10 +249,13 @@ export interface ImageVariantsViewerProps {
   /**
    * The variants of the image, in display order. Each one is a preset of
    * framing and filter over the same `src`. With a single one, the strip of
-   * variants is not rendered. An empty list counts as absent.
+   * variants is not rendered and the gallery layout is not offered. An empty
+   * list counts as absent. `false` turns the variants off: only the whole
+   * picture (`NO_VARIANTS`), for a viewer that shows a collection and needs no
+   * presets of each picture.
    * @default DEFAULT_VARIANTS
    */
-  variants?: readonly ImageVariant[];
+  variants?: readonly ImageVariant[] | false;
 
   /**
    * Initial variant, by its id — the pair of `v-model:variant`. An id that is

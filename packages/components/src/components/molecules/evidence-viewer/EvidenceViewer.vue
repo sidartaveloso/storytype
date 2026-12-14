@@ -11,8 +11,8 @@
     >
       <!--
         The captures of the story are ONE collection of the image viewer: it
-        walks them (strip, arrows, keys), names them, frames the variants of
-        each one and zooms. Nothing of that is drawn again here.
+        walks them (strip, arrows, keys), names them and zooms. Nothing of that
+        is drawn again here. No variants by default: a capture is read whole.
       -->
       <ImageVariantsViewer
         v-model:index="index"
@@ -51,7 +51,7 @@ const props = withDefaults(defineProps<Omit<EvidenceViewerProps, 'open' | 'index
   labels: undefined,
   imageViewerLabels: undefined,
   layout: 'focus-side',
-  variants: undefined,
+  variants: false,
   teleportTo: 'body',
 });
 

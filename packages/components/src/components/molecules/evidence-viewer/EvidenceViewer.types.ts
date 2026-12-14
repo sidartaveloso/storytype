@@ -48,12 +48,16 @@ export interface EvidenceViewerProps {
   /** The texts of the image viewer inside it. Default English (`IMAGE_VIEWER_LABELS`). */
   imageViewerLabels?: ImageVariantsViewerPartialLabels;
   /**
-   * The layout the image viewer opens in. Default `focus-side`: the strips of
-   * captures and of variants at the side, and the capture free of them.
+   * The layout the image viewer opens in. Default `focus-side`: the strip of
+   * captures at the side, and the capture free of it.
    */
   layout?: ViewerLayout;
-  /** The variants of each capture. Default: the ones of the image viewer. */
-  variants?: readonly ImageVariant[];
+  /**
+   * The variants of each capture, passed to the image viewer. Default `false`:
+   * none, the capture is read whole. Give a list (`DEFAULT_VARIANTS`, the
+   * ones of the image viewer, or your own) to frame each capture in presets.
+   */
+  variants?: readonly ImageVariant[] | false;
   /** Where to teleport the viewer. Default `body`; `null` renders it in place. */
   teleportTo?: string | null;
 }

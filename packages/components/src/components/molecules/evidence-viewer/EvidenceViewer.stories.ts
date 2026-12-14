@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 import { USE_CASE_LABELS_PT_BR } from '../../../utils/use-case-view/use-case-view';
-import { IMAGE_VIEWER_LABELS_PT_BR } from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
+import {
+  DEFAULT_VARIANTS,
+  IMAGE_VIEWER_LABELS_PT_BR,
+} from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
 import { evidenceViewerMock, generateMockData } from './EvidenceViewer.mock';
 import EvidenceViewer from './EvidenceViewer.vue';
 
@@ -23,11 +26,11 @@ const meta: Meta<typeof EvidenceViewer> = {
         component:
           'A dark overlay around one `ImageVariantsViewer`, which gets the captures of the ' +
           'story as its collection, one image per station: the strip walks them, the header ' +
-          'says the caption, the story and the source of the one in view, and the variants, ' +
+          'says the caption, the story and the source of the one in view, ' +
           'the layouts, the zoom, the filters, the full screen and the copy are the image ' +
           "viewer's. × and Esc close, a click on the backdrop closes, and the focus goes to × " +
-          'on open. `v-model:open` and `v-model:index`; `layout` (it opens with the strips at ' +
-          'the side), `variants` and `imageViewerLabels` go to the image viewer.',
+          'on open. `v-model:open` and `v-model:index`; `layout` (it opens with the strip at ' +
+          'the side), `variants` (none by default) and `imageViewerLabels` go to the image viewer.',
       },
       story: { inline: false, iframeHeight: 560 },
     },
@@ -48,7 +51,7 @@ const imageTab = (canvasElement: HTMLElement, position: number): HTMLElement => 
   return tab;
 };
 
-/** The second capture of the story, with the strip of captures and the strip of its variants. */
+/** The second capture of the story, with the strip of captures. */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -96,25 +99,28 @@ export const Interactive: Story = {
   },
 };
 
+/** No variants: the capture is read whole; no strip of variants, no gallery to pick. */
+export const WithoutVariants: Story = {
+  name: 'Without variants',
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(`.${ROOT}__strip--variants`)).toBeNull();
+    await expect(canvasElement.querySelector('[data-layout="gallery"]')).toBeNull();
+  },
+};
+
 /**
- * Variants — each capture has the variants of the image viewer, framed on what
- * matters in it (its `focalPoint`): the detail goes into the text of the capture.
+ * With variants — whoever wants them passes them (here, `DEFAULT_VARIANTS`, the
+ * ones of the image viewer), framed on what matters in the capture (its `focalPoint`).
  */
-export const Variants: Story = {
+export const WithVariants: Story = {
+  name: 'With variants',
+  args: { variants: DEFAULT_VARIANTS },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const level = () => canvasElement.querySelector(`.${ROOT}__zoom-level`)?.textContent;
     await expect(level()).toBe('100%');
     await userEvent.click(canvas.getByRole('tab', { name: 'Variant Detail' }));
     await waitFor(() => expect(level()).not.toBe('100%'));
-  },
-};
-
-/** Opened as a gallery: every variant of the capture at once, to compare. */
-export const Gallery: Story = {
-  args: { layout: 'gallery' },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll(`.${ROOT}__cell`).length).toBe(4);
   },
 };
 

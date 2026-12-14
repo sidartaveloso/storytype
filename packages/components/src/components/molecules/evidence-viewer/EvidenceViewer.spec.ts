@@ -98,6 +98,7 @@ describe('EvidenceViewer', () => {
     wrapper.unmount();
     wrapper = mountViewer();
     expect(viewerOf(wrapper).props('layout')).toBe('focus-side');
+    expect(viewerOf(wrapper).props('variants')).toBe(false);
   });
 
   it('puts the focus on the close button', async () => {
