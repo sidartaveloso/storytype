@@ -89,6 +89,13 @@ jobs:
       - name: Run components unit tests
         run: pnpm --filter @storytype/components exec vitest run
 
+      # Depois do components, de quem depende: o build dele le os tipos de la.
+      - name: Build intent editor package
+        run: pnpm --filter @storytype/intent-editor build
+
+      - name: Run intent editor tests
+        run: pnpm --filter @storytype/intent-editor test
+
       - name: Semantic Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,82 @@
+{
+  "name": "@storytype/intent-editor",
+  "version": "1.2.0",
+  "description": "The text editor of @storytype/components driven by a writing session of @prisma-intent/writing | O editor de texto do @storytype/components guiado por uma sessão de escrita do @prisma-intent/writing",
+  "keywords": [
+    "vue",
+    "vue3",
+    "typescript",
+    "editor",
+    "tags",
+    "storytype",
+    "prisma-intent",
+    "editor-de-texto"
+  ],
+  "author": "Sidarta Veloso <sidartaveloso@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sidartaveloso/storytype.git",
+    "directory": "packages/intent-editor"
+  },
+  "bugs": {
+    "url": "https://github.com/sidartaveloso/storytype/issues"
+  },
+  "homepage": "https://github.com/sidartaveloso/storytype#readme",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles": {
+      "import": "./dist/styles.css",
+      "default": "./dist/styles.css"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.pt-BR.md"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc --declaration --emitDeclarationOnly",
+    "dev": "vite build --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome lint src",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@prisma-intent/core": "^0.3.0",
+    "@prisma-intent/writing": "^0.3.0",
+    "@storytype/components": "workspace:^",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@prisma-intent/core": "^0.3.0",
+    "@prisma-intent/writing": "^0.3.0",
+    "@storybook/vue3": "^10.5.10",
+    "@storytype/components": "workspace:^",
+    "@types/node": "^20.19.43",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vue/test-utils": "^2.4.11",
+    "jsdom": "^30.0.1",
+    "storybook": "^10.5.10",
+    "typescript": "^6.0.3",
+    "vite": "^8.2.0",
+    "vitest": "^4.1.11",
+    "vue": "^3.5.39",
+    "vue-tsc": "^3.3.9"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}
