@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { USE_CASE_LABELS_PT_BR } from '../../../utils/use-case-view/use-case-view';
 import { evidenceViewerMock } from './EvidenceViewer.mock';
 import EvidenceViewer from './EvidenceViewer.vue';
@@ -8,7 +8,23 @@ const mountViewer = (props = {}) =>
   mount(EvidenceViewer, { props: { ...evidenceViewerMock, ...props }, attachTo: document.body });
 
 let wrapper: ReturnType<typeof mountViewer> | undefined;
-afterEach(() => wrapper?.unmount());
+
+// The image viewer inside measures itself; the test DOM has nothing to observe.
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    }
+  );
+});
+
+afterEach(() => {
+  wrapper?.unmount();
+  vi.unstubAllGlobals();
+});
 
 describe('EvidenceViewer', () => {
   it('shows the capture with its station, caption and source', () => {
@@ -22,6 +38,39 @@ describe('EvidenceViewer', () => {
       'Source: samples/HU-AD-01/2 · made on 2026-12-08, on commit a1b2c3d'
     );
     expect(wrapper.find('img').attributes('alt')).toContain('2. In the code contract, HU-AD-01:');
+  });
+
+  it('gives the captures to the image viewer as one collection, each with what matters in it', () => {
+    wrapper = mountViewer();
+    const viewer = wrapper.findComponent({ name: 'ImageVariantsViewer' });
+    expect(viewer.props('index')).toBe(1);
+    expect(viewer.props('images')).toHaveLength(5);
+    expect(viewer.props('images')[1]).toMatchObject({
+      id: 'HU-AD-01-2',
+      src: evidenceViewerMock.evidences[1]?.src,
+      label: '2. In the code contract',
+      caption: '2. In the code contract',
+      focalPoint: { x: 0.3, y: 0.3, radius: 0.3 },
+    });
+  });
+
+  it('follows the image viewer when the capture is chosen in it', async () => {
+    wrapper = mountViewer({ index: 0 });
+    wrapper.findComponent({ name: 'ImageVariantsViewer' }).vm.$emit('update:index', 3);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted('update:index')).toEqual([[3]]);
+  });
+
+  it('takes the layout, the variants and the texts of the image viewer', () => {
+    wrapper = mountViewer({
+      layout: 'gallery',
+      variants: [{ id: 'original', framing: 'whole' }],
+      imageViewerLabels: { fullscreen: 'Tela cheia' },
+    });
+    const viewer = wrapper.findComponent({ name: 'ImageVariantsViewer' });
+    expect(viewer.props('layout')).toBe('gallery');
+    expect(viewer.props('variants')).toEqual([{ id: 'original', framing: 'whole' }]);
+    expect(viewer.props('labels')).toMatchObject({ fullscreen: 'Tela cheia' });
   });
 
   it('puts the focus on the close button', async () => {

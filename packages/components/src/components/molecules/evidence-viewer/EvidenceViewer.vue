@@ -10,12 +10,15 @@
       @click.self="close"
     >
       <figure>
-        <div class="storytype-evidence-viewer__frame">
-          <img
-            :src="current.src"
-            :alt="`${current.station}. ${current.label}, ${storyId}: ${current.caption}`"
-          />
-        </div>
+        <ImageVariantsViewer
+          v-model:index="index"
+          class="storytype-evidence-viewer__frame"
+          :images="images"
+          :labels="viewerLabels"
+          :layout="layout"
+          :variants="variants"
+          height="100%"
+        />
         <figcaption>
           <strong>{{ heading }}</strong><br />{{ current.caption }}<br />
           <span class="storytype-evidence-viewer__source"
@@ -61,10 +64,18 @@
 import '../../../utils/use-case-view/use-case-theme.css';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useCaseLabels } from '../../../utils/use-case-view/use-case-view';
+import type {
+  ImageVariantsViewerPartialLabels,
+  ViewerImage,
+} from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
+import ImageVariantsViewer from '../../organisms/image-variants-viewer/ImageVariantsViewer.vue';
 import type { EvidenceViewerProps } from './EvidenceViewer.types';
 
 const props = withDefaults(defineProps<Omit<EvidenceViewerProps, 'open' | 'index'>>(), {
   labels: undefined,
+  imageViewerLabels: undefined,
+  layout: 'focus-side',
+  variants: undefined,
   teleportTo: 'body',
 });
 
@@ -78,6 +89,30 @@ const heading = computed(() =>
   current.value ? `${current.value.station}. ${current.value.label} · ${props.storyId}` : ''
 );
 
+/**
+ * The captures of the story as the collection of the image viewer: one image
+ * per station, with what matters in it, so the viewer gives its layouts, its
+ * variants and its zoom to all of them.
+ */
+const images = computed((): ViewerImage[] =>
+  props.evidences.map(evidence => ({
+    id: `${props.storyId}-${evidence.station}`,
+    src: evidence.src,
+    label: `${evidence.station}. ${evidence.label}`,
+    caption: `${evidence.station}. ${evidence.label}`,
+    ...(evidence.focalPoint ? { focalPoint: { ...evidence.focalPoint } } : {}),
+  }))
+);
+
+const viewerLabels = computed(
+  (): ImageVariantsViewerPartialLabels => ({
+    ...props.imageViewerLabels,
+    imageAlt: current.value
+      ? `${current.value.station}. ${current.value.label}, ${props.storyId}: ${current.value.caption}`
+      : '',
+  })
+);
+
 const close = () => {
   open.value = false;
 };
@@ -87,10 +122,27 @@ const move = (by: number) => {
   if (target >= 0 && target < props.evidences.length) index.value = target;
 };
 
+/**
+ * ← and → belong to this viewer while it is open: the image viewer inside it
+ * also moves by them in its immersive layout, and the capture would move twice.
+ */
 const onKey = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') close();
-  else if (event.key === 'ArrowRight') move(1);
-  else if (event.key === 'ArrowLeft') move(-1);
+  if (event.key === 'Escape') {
+    // In full screen, Esc leaves the full screen; the next one closes.
+    if (!document.fullscreenElement) close();
+    return;
+  }
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  const target = event.target;
+  // The strips of the image viewer and a field walk by the arrows on their own.
+  if (
+    target instanceof HTMLElement &&
+    (target.closest('[role="tablist"]') || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  ) {
+    return;
+  }
+  event.stopImmediatePropagation();
+  move(event.key === 'ArrowRight' ? 1 : -1);
 };
 
 /** Where the focus was before opening, to give it back on close. */
@@ -102,10 +154,10 @@ watch(
     const wasOpen = previous?.[0] ?? false;
     if (isOpen && !wasOpen) {
       before = document.activeElement;
-      document.addEventListener('keydown', onKey);
+      document.addEventListener('keydown', onKey, true);
     }
     if (!isOpen && wasOpen) {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       if (before instanceof HTMLElement) before.focus();
       before = null;
     }
@@ -117,7 +169,7 @@ watch(
   { immediate: true }
 );
 
-onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true));
 </script>
 
 <style scoped>
@@ -138,26 +190,17 @@ figure {
   margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  max-width: min(1280px, 100%);
-  max-height: calc(100vh - 32px);
+  width: min(1280px, 100%);
+  height: calc(100vh - 32px);
   color: #fff;
 }
 
+/* The image viewer takes what the caption leaves of the screen. */
 .storytype-evidence-viewer__frame {
-  position: relative;
-  display: flex;
-  justify-content: center;
+  flex: 1 1 auto;
   min-height: 0;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-  max-height: calc(100vh - 170px);
-  width: auto;
-  height: auto;
   border-radius: 8px;
+  overflow: hidden;
 }
 
 figcaption {
@@ -165,6 +208,7 @@ figcaption {
   margin-top: 10px;
   font-size: 15px;
   line-height: 1.45;
+  flex: none;
   max-height: 110px;
   overflow: auto;
 }

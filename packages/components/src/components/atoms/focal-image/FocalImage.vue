@@ -642,7 +642,8 @@ watch([canvasSize, () => props.fit, convertedFocalPoint], () => {
 // ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 function connectObserver(target: HTMLElement) {
-  if (resizeObserver) return;
+  // Where there is no layout to observe (a server, a test DOM), the image shows whole.
+  if (resizeObserver || typeof ResizeObserver === 'undefined') return;
   resizeObserver = new ResizeObserver(entries => {
     const rect = entries[0]?.contentRect;
     if (!rect?.width || !rect.height) return;

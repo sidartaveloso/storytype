@@ -266,6 +266,8 @@ const evidenceOf = (target: UseCaseStory): StoryEvidence[] =>
     }),
     caption: `${station.label}: what ${target.id} guarantees, seen from here.`,
     source: `samples/${target.id}/${index + 1}`,
+    // The text of a sample capture is at the top left of the picture.
+    focalPoint: { x: 0.3, y: 0.3, radius: 0.3 },
   }));
 
 export const SAMPLE_CAST: readonly CastMember[] = [

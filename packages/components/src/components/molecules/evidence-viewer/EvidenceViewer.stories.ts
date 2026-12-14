@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 import { evidenceViewerMock, generateMockData } from './EvidenceViewer.mock';
 import EvidenceViewer from './EvidenceViewer.vue';
@@ -21,7 +21,11 @@ const meta: Meta<typeof EvidenceViewer> = {
         component:
           'A dark overlay with the capture, its station, caption and source. ‹ › move between the ' +
           'captures (hidden at the ends), × closes; Esc closes, ← and → move, a click on the ' +
-          'backdrop closes. The focus goes to × on open. `v-model:open` and `v-model:index`.',
+          'backdrop closes. The focus goes to × on open. `v-model:open` and `v-model:index`. The ' +
+          'captures of the story go to `ImageVariantsViewer` as one collection, so its layouts, ' +
+          'its variants framed on the `focalPoint` of each capture, its zoom, its filters, the ' +
+          'full screen and the copy are all there. It opens with the strips at the side ' +
+          '(`layout`), and takes `variants` and `imageViewerLabels`.',
       },
       story: { inline: false, iframeHeight: 560 },
     },
@@ -67,5 +71,49 @@ export const Interactive: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(canvas.queryByRole('dialog')).toBeNull();
     await expect(opener).toHaveFocus();
+  },
+};
+
+/**
+ * Variants — each capture has the variants of the image viewer, framed on what
+ * matters in it (its `focalPoint`): the detail goes into the text of the capture.
+ */
+export const Variants: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const level = () =>
+      canvasElement.querySelector('.storytype-image-variants-viewer__zoom-level')?.textContent;
+    await expect(level()).toBe('100%');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Variant Detail' }));
+    await waitFor(() => expect(level()).not.toBe('100%'));
+  },
+};
+
+/** The strip of the image viewer walks the stations too, and the caption follows. */
+export const ChosenInTheStrip: Story = {
+  name: 'Chosen in the strip',
+  render: args => ({
+    components: { EvidenceViewer },
+    setup: () => ({ args, index: ref(0) }),
+    template: '<EvidenceViewer v-bind="args" v-model:index="index" />',
+  }),
+  args: { ...evidenceViewerMock, index: undefined },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('dialog')).toHaveTextContent('1. Specified · HU-AD-01');
+    await userEvent.click(canvas.getByRole('tab', { name: 'Image 4' }));
+    await expect(canvasElement.querySelector('figcaption')).toHaveTextContent(
+      '4. On the server · HU-AD-01'
+    );
+  },
+};
+
+/** Opened as a gallery: every variant of the capture at once, to compare. */
+export const Gallery: Story = {
+  args: { layout: 'gallery' },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelectorAll('.storytype-image-variants-viewer__cell').length
+    ).toBe(4);
   },
 };

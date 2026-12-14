@@ -25,7 +25,18 @@
             :aria-label="text.openCapture(station.position, station.evidence.label, station.evidence.caption)"
             @click="emit('open', station.evidence.station)"
           >
-            <img :src="station.evidence.src" alt="" loading="lazy" />
+            <span class="storytype-evidence-trail__picture">
+              <FocalImage
+                class="storytype-evidence-trail__image"
+                :image="station.evidence.src"
+                :focal-point="station.evidence.focalPoint"
+                fit="cover"
+                width="100%"
+                height="100%"
+                lazy
+                disable-loading-effect
+              />
+            </span>
             <span class="storytype-evidence-trail__number">{{ station.position }}</span
             ><span class="storytype-evidence-trail__caption">{{ station.evidence.caption }}</span>
           </button>
@@ -43,6 +54,7 @@
 import '../../../utils/use-case-view/use-case-theme.css';
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { useCaseLabels } from '../../../utils/use-case-view/use-case-view';
+import FocalImage from '../../atoms/focal-image/FocalImage.vue';
 import type { EvidenceTrailEmits, EvidenceTrailProps } from './EvidenceTrail.types';
 
 const props = withDefaults(defineProps<EvidenceTrailProps>(), {
@@ -189,7 +201,7 @@ watch(
   color: inherit;
 }
 
-.storytype-evidence-trail__capture img,
+.storytype-evidence-trail__picture,
 .storytype-evidence-trail__empty {
   box-sizing: border-box;
   display: block;
@@ -198,7 +210,17 @@ watch(
   border-radius: 6px;
   border: 2px solid var(--storytype-uc-evidence);
   background: #000;
-  object-fit: cover;
+}
+
+/* The box of the picture has the size; the image fills it and is cropped around what matters. */
+.storytype-evidence-trail__picture {
+  position: relative;
+  overflow: hidden;
+}
+
+.storytype-evidence-trail__picture > .storytype-evidence-trail__image {
+  position: absolute;
+  inset: 0;
 }
 
 .storytype-evidence-trail__empty {
@@ -255,7 +277,7 @@ watch(
   top: auto;
 }
 
-.storytype-evidence-trail__capture:focus-visible img {
+.storytype-evidence-trail__capture:focus-visible .storytype-evidence-trail__picture {
   outline: 3px solid var(--storytype-evidence-trail-focus, #6941c6);
   outline-offset: 2px;
 }

@@ -184,6 +184,19 @@ export interface UseCaseCast {
   readonly pending: readonly UseCasePending[];
 }
 
+/**
+ * What matters in a capture, in fractions of the image: the small picture of
+ * the trail is cropped around it, and the viewer frames its variants on it.
+ */
+export interface EvidenceFocalPoint {
+  /** 0 = left, 1 = right. */
+  readonly x: number;
+  /** 0 = top, 1 = bottom. */
+  readonly y: number;
+  /** How much around the point must stay in view, on the scale of the shorter side. Default 0.1. */
+  readonly radius?: number;
+}
+
 /** A capture of what a story guarantees, as seen at one station. */
 export interface StoryEvidence {
   /** The station, from one, as it is numbered on the page. */
@@ -194,6 +207,8 @@ export interface StoryEvidence {
   readonly caption: string;
   /** Where the capture was read from. */
   readonly source: string;
+  /** What matters in the capture. Without it, the centre. */
+  readonly focalPoint?: EvidenceFocalPoint;
 }
 
 /** The evidence of every story. */
