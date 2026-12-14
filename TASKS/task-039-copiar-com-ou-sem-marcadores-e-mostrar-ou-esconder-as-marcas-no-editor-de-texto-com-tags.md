@@ -1,6 +1,6 @@
 # Task 039 — Copiar com ou sem marcadores e mostrar ou esconder as marcas no editor de texto com tags
 
-Status: in-review
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
@@ -15,7 +15,7 @@ Pedido de Sidarta Veloso (2026-12-14). O editor de texto com tags passa a copiar
 - [x] `useTaggedText.addPasted`: as tags coladas entram com id novo, sem sobrepor as que já estão
 - [x] Specs do editor e do composable; story "Copy and markers" com os dois controles e play function; abertura da página Docs
 - [x] Gates: lint, typecheck, build, testes unitários e stories no Chromium com axe
-- [ ] Integrar no develop e publicar
+- [x] Integrar no develop e publicar
 
 ## Notes
 
@@ -26,3 +26,4 @@ Pedido de Sidarta Veloso (2026-12-14). O editor de texto com tags passa a copiar
 - Colar: com `data` em `copyFormats`, o que veio com dados entra como o texto dele (nunca o texto com colchetes que vai junto) e as tags saem em `paste-tags`, já na posição deste texto, com os ids que tinham lá; aceitar é do projeto (`useTaggedText.addPasted` dá ids novos e deixa de fora o que sobrepõe).
 - `showMarkers: false` tira o desenho das tags e dos blocos e o cartão de sugestão; as tags continuam lá e a caixa de tag ainda abre. A calha não muda.
 - Os dois controles são do projeto (propriedades); na story, dois `ToggleSwitch` acima do texto.
+- Concluída em 2026-12-14: integrada na `develop`, promovida para a `staging` (tag `task-039`) e publicada no `@storytype/components` 1.3.1, com a story na galeria no ar.
