@@ -154,11 +154,9 @@ watch(
   (types, before) => {
     if (types.length === 0 || types.join('\n') === before?.join('\n')) return;
     emit('uncovered', types);
-    if (import.meta.env.DEV) {
-      console.warn(
-        `[IntentTextEditor] tagStyles does not draw every type of the model. Missing: ${types.join(', ')}.`
-      );
-    }
+    console.warn(
+      `[IntentTextEditor] tagStyles does not draw every type of the model. Missing: ${types.join(', ')}.`
+    );
   },
   { immediate: true }
 );

@@ -62,6 +62,7 @@ This monorepo contains the following packages:
 - **[storytype](./packages/storytype)** — Alias package for easier installation
 - **[@storytype/core](./packages/core)** — Core pattern documentation and guidelines
 - **[@storytype/components](./packages/components)** — Vue 3 components following the standard
+- **[@storytype/intent-editor](./packages/intent-editor)** — The text editor of the components driven by a writing session of `@prisma-intent/writing`
 - **[@storytype/sounds](./packages/sounds)** — Sounds as source code: the sound layer of an interface, framework-free
 - **[@storytype/sounds-earshot](./packages/sounds-earshot)** — The earshot catalogue as files, every version, with the credits of who made each sound
 - **[docs](./docs)** — VitePress documentation site (multilingual)

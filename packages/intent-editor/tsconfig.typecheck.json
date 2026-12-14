@@ -4,16 +4,9 @@
     "noEmit": true,
     "rootDir": "..",
     "paths": {
-      "@storytype/components": [
-        "../components/src/index.ts"
-      ]
+      "@storytype/components": ["../components/src/index.ts"]
     }
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
 }
