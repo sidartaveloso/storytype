@@ -11,6 +11,13 @@ Hoje a visão recebe `UseCaseViewData` com atores, casos de uso, histórias, cen
 
 O molde do verbete e o portão que confere o dicionário são de quem gera os dados, fora deste repositório. Aqui entra só o que se vê: o contrato ganha os verbetes como dado e os componentes os mostram. O exemplo é fictício, com o elenco que a visão já usa.
 
+### Os dois nomes aparecem explicados
+
+Nem todo mundo conhece a palavra "verbete". Onde a visão usa os dois nomes, ela os explica em palavras simples:
+
+- **dicionário de termos**: o lugar único que diz o que cada palavra do sistema quer dizer. Não é dicionário de dados, que são as colunas do banco.
+- **verbete**: cada entrada do dicionário. Um termo com o seu significado e os outros campos.
+
 ### Duas formas, a decidir
 
 1. **Definição ao passar o mouse**: os termos do dicionário que aparecem nas histórias e nos cenários ficam marcados, e a dica mostra o significado, a categoria e com o que o termo não se confunde. Cada caso de uso mostra quantos termos seus estão sem verbete.
@@ -26,6 +33,7 @@ As duas podem conviver. A primeira responde a quem lê; a segunda, a quem acompa
 - [ ] Contador de termos sem verbete por caso de uso
 - [ ] Estação de termos na trilha, se essa forma for a escolhida
 - [ ] Textos em inglês e em português (`USE_CASE_LABELS` e `USE_CASE_LABELS_PT_BR`)
+- [ ] A visão explica "dicionário de termos" e "verbete" onde os nomes aparecem, nos dois idiomas
 - [ ] Exemplo, specs e stories com play function
 
 ## Notes
