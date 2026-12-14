@@ -1,6 +1,6 @@
 # Task 038 — Editor por intenção em pacote separado, sobre o editor base e o @prisma-intent/writing
 
-Status: pending
+Status: in-progress
 Type: feat
 Assignee: sidartaveloso
 
