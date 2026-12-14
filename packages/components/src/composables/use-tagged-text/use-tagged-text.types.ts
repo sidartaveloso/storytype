@@ -44,6 +44,12 @@ export interface UseTaggedTextReturn {
   accept: (id: string) => void;
   /** Takes a range away: a tag that is unmarked, a suggestion that is dismissed. */
   remove: (id: string) => void;
+  /**
+   * Takes the tags that came with a paste (`paste-tags` of the editor), each
+   * with a new id. One that would overlap a tag already there, where
+   * `mayOverlap` does not allow it, stays out. Gives the ones taken.
+   */
+  addPasted: (ranges: readonly TaggedRange[]) => readonly TaggedRange[];
   undo: () => void;
   redo: () => void;
   /** Starts over from another text, with a clean history. */

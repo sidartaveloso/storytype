@@ -1,6 +1,7 @@
 import type { KeyboardShortcut, ShortcutKeyNames } from '../../../utils/keyboard-shortcut';
 import { SHORTCUT_KEY_NAMES, SHORTCUT_KEY_NAMES_PT_BR } from '../../../utils/keyboard-shortcut';
 import type { TaggedRange, TextEdit, TextSection, TextSpan } from '../../../utils/tagged-text';
+import type { TaggedCopyFormat } from '../../../utils/tagged-text-copy/tagged-text-copy.types';
 import type { TagPickerLabels, TagPickerOption } from '../../molecules/tag-picker/TagPicker.types';
 import { TAG_PICKER_LABELS_PT_BR } from '../../molecules/tag-picker/TagPicker.types';
 import type {
@@ -73,6 +74,11 @@ export interface EditorShortcuts {
   readonly previousSuggestion: readonly KeyboardShortcut[];
   readonly undo: readonly KeyboardShortcut[];
   readonly redo: readonly KeyboardShortcut[];
+  /**
+   * Select all, by steps: the tag the cursor is in, then the tag that holds
+   * it, and only then the whole text (`widerSelection`).
+   */
+  readonly selectAll: readonly KeyboardShortcut[];
 }
 
 /**
@@ -86,6 +92,7 @@ export const DEFAULT_EDITOR_SHORTCUTS: EditorShortcuts = {
   previousSuggestion: ['Alt+Shift+F7'],
   undo: ['Control+z', 'Meta+z'],
   redo: ['Control+y', 'Control+Shift+z', 'Shift+Meta+z'],
+  selectAll: ['Control+a', 'Meta+a'],
 };
 
 /** The texts of the editor. All of them default to English (`TAGGED_TEXT_EDITOR_LABELS`). */
@@ -106,6 +113,8 @@ export interface TaggedTextEditorLabels {
   inTag: (what: string) => string;
   /** Said when the cursor enters a suggestion. */
   inSuggestion: (what: string) => string;
+  /** Said when select all takes a whole tag, before the whole text. */
+  selectedTag: (what: string) => string;
   /** How the parts of a shortcut are shown. */
   keyNames: ShortcutKeyNames;
   /** The texts of the tag box. */
@@ -124,6 +133,7 @@ export const TAGGED_TEXT_EDITOR_LABELS: TaggedTextEditorLabels = {
   dismiss: 'dismisses',
   inTag: what => `${what}.`,
   inSuggestion: what => `Suggestion: ${what}. Tab marks; Esc dismisses.`,
+  selectedTag: what => `Selected: ${what}. Again selects more.`,
   keyNames: SHORTCUT_KEY_NAMES,
   picker: {},
   gutter: {},
@@ -139,6 +149,7 @@ export const TAGGED_TEXT_EDITOR_LABELS_PT_BR: TaggedTextEditorLabels = {
   dismiss: 'recusa',
   inTag: what => `${what}.`,
   inSuggestion: what => `Sugestão: ${what}. Tab marca; Esc recusa.`,
+  selectedTag: what => `Selecionado: ${what}. De novo seleciona mais.`,
   keyNames: SHORTCUT_KEY_NAMES_PT_BR,
   picker: TAG_PICKER_LABELS_PT_BR,
   gutter: TEXT_GUTTER_LABELS_PT_BR,
@@ -178,6 +189,25 @@ export interface TaggedTextEditorProps extends TaggedTextEditorModels {
   gutterReveal?: GutterReveal;
   /** How long (ms) the gutter stays after the last scroll, in `on-scroll`. Default `GUTTER_HIDE_MS`. */
   gutterHideDelay?: number;
+  /**
+   * Copying (or cutting) takes the markers of the tags along, in the formats
+   * of `copyFormats`. `false`: only the plain text. Default `true`.
+   */
+  copyMarkers?: boolean;
+  /**
+   * The formats that go with the markers: `bracketed` (`[Person: Mara Voss]`,
+   * as the plain text), `html` (the drawing of each type) and `data` (for
+   * another tagged text editor). With `data`, pasting what such an editor
+   * copied brings its tags back (`paste-tags`). Default: all of them
+   * (`TAGGED_COPY_FORMATS`).
+   */
+  copyFormats?: readonly TaggedCopyFormat[];
+  /**
+   * Draws the tags on the screen. `false`: the text reads clean, without
+   * fills, lines or blocks; the tags are still there, and the box still opens.
+   * Apart from `copyMarkers`. Default `true`.
+   */
+  showMarkers?: boolean;
   /** The sections of the text: each one shows as a chip in the gutter, where it starts. */
   sections?: readonly TextSection[];
   /** Replaces the default shortcuts; what does not come stays as it is. */
@@ -227,6 +257,13 @@ export interface TaggedTextEditorEmits {
   (e: 'redo'): void;
   /** `section`: the person used the chip of a section; the cursor is already there. */
   (e: 'section', section: TextSection): void;
+  /**
+   * `paste-tags`: the person pasted what a tagged text editor copied with
+   * `data`. The text came by `update:text` and `edit`, as always; these are its
+   * tags, already at their place in this text, with the ids they had there.
+   * Taking them is up to the project.
+   */
+  (e: 'paste-tags', ranges: readonly TaggedRange[]): void;
   /** `announce`: what the screen reader has just heard. */
   (e: 'announce', text: string): void;
 }

@@ -7,6 +7,7 @@ import {
   paragraphMarks,
   segmentText,
   spanAt,
+  widerSelection,
   wordAt,
 } from './tagged-text';
 import type { TextSpan } from './tagged-text.types';
@@ -219,5 +220,37 @@ describe('paragraphMarks', () => {
 
   it('an empty text has no marks', () => {
     expect(paragraphMarks('')).toEqual([]);
+  });
+});
+
+describe('widerSelection', () => {
+  // "It was agreed that Tobias Reed signs." — a block over the sentence, a name inside it
+  const block = { start: 0, end: 37 };
+  const name = { start: 19, end: 30 };
+  const spans = [block, name];
+  const length = 45;
+
+  it('from a cursor in a name, selects the name; then the block; then the whole text', () => {
+    const first = widerSelection(spans, { start: 22, end: 22 }, length);
+    expect(first).toEqual(name);
+    const second = widerSelection(spans, first, length);
+    expect(second).toEqual(block);
+    expect(widerSelection(spans, second, length)).toEqual({ start: 0, end: length });
+  });
+
+  it('a cursor right at the end of a tag is in it; right at its start, it is not', () => {
+    expect(widerSelection([name], { start: 30, end: 30 }, length)).toEqual(name);
+    expect(widerSelection([name], { start: 19, end: 19 }, length)).toEqual({
+      start: 0,
+      end: length,
+    });
+  });
+
+  it('a selection inside a tag grows to the tag; outside every tag, to the whole text', () => {
+    expect(widerSelection(spans, { start: 20, end: 25 }, length)).toEqual(name);
+    expect(widerSelection([name], { start: 32, end: 40 }, length)).toEqual({
+      start: 0,
+      end: length,
+    });
   });
 });

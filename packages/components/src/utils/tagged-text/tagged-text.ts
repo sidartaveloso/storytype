@@ -144,6 +144,31 @@ export function editBetween(before: string, after: string, caretAfter?: number):
   };
 }
 
+/**
+ * Select all, by steps: the smallest span that holds the selection and is
+ * larger than it (the tag the cursor is in, then the block that holds that
+ * tag); with none, the whole text. A bare cursor is in a span as with
+ * `spanAt`: inside it or right at its end.
+ */
+export function widerSelection(
+  spans: readonly TextSpan[],
+  selection: TextSpan,
+  textLength: number
+): TextSpan {
+  const collapsed = selection.start === selection.end;
+  const holding = spans.filter(span =>
+    collapsed
+      ? selection.start > span.start && selection.start <= span.end
+      : span.start <= selection.start &&
+        selection.end <= span.end &&
+        span.end - span.start > selection.end - selection.start
+  );
+  const smallest = [...holding].sort((a, b) => a.end - a.start - (b.end - b.start))[0];
+  return smallest === undefined
+    ? { start: 0, end: textLength }
+    : { start: smallest.start, end: smallest.end };
+}
+
 /** The span the cursor is in: inside it or right at its end. The last one given wins. */
 export function spanAt<S extends TextSpan>(spans: readonly S[], cursor: number): S | null {
   return [...spans].reverse().find(span => cursor > span.start && cursor <= span.end) ?? null;
