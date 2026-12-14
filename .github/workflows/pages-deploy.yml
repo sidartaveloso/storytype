@@ -1,0 +1,147 @@
+name: Deploy site and components to GitHub Pages
+
+# Fora da `main` nada e publicado: o build monta a arvore do Pages e a guarda
+# como artefato de previa. O nome da execucao diz isso.
+run-name: ${{ github.ref == 'refs/heads/main' && 'Deploy site and components to GitHub Pages' || format('Pages preview ({0})', github.ref_name) }}
+
+# O site (VitePress) fica na raiz do Pages e a galeria de componentes (o
+# Storybook do @storytype/components, com as stories dos pacotes que moram na
+# mesma prateleira) em /components/.
+#
+# O endereco e `components`, e nao `storybook`: quem chega quer ver os
+# componentes, e nao precisa saber qual ferramenta gera a pagina.
+#
+# Um workflow so, de proposito: o `upload-pages-artifact` publica um artefato
+# que substitui o site inteiro. Dois workflows, um para o site e outro para a
+# galeria, se sobrescreveriam a cada deploy. Quem publica monta a arvore toda.
+#
+# Deploy so a partir da `main`, pela mesma razao. Nos outros branches o
+# workflow builda e guarda o resultado como artefato, para a quebra aparecer
+# antes de chegar a `main`, sem tocar no que esta no ar.
+
+# O filtro e por exclusao: o padrao e rodar, e o que esta abaixo e so o que
+# comprovadamente nao entra no site nem na galeria. Uma lista do que entra
+# seria uma copia a mao do grafo de dependencias, e divergiria.
+#
+# `paths-ignore` so pula quando TODOS os arquivos do push casam.
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths-ignore:
+      - 'TASKS/**'
+      - 'padroes/**'
+      - '*.md'
+  pull_request:
+    # Repetida a mao: o parser de workflow do GitHub nao resolve anchors YAML.
+    paths-ignore:
+      - 'TASKS/**'
+      - 'padroes/**'
+      - '*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A fila `pages`, sem cancelamento, e so do deploy da `main`: um deploy pela
+# metade deixaria o site entre duas versoes. As previas tem fila propria por
+# ref, e a mais nova cancela a anterior.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || format('pages-preview-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # o `lastUpdated` do VitePress le o historico
+
+      # As versoes saem do .tool-versions, como no release.yml.
+      - name: Read tool versions
+        id: tool-versions
+        run: |
+          echo "node-version=$(grep 'nodejs' .tool-versions | awk '{print $2}')" >> $GITHUB_OUTPUT
+          echo "pnpm-version=$(grep 'pnpm' .tool-versions | awk '{print $2}')" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ steps.tool-versions.outputs.pnpm-version }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.tool-versions.outputs.node-version }}
+          cache: 'pnpm'
+
+      # Workspace inteiro: a galeria le os pacotes de som pelo build deles.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Os pacotes na ordem do turbo. Inclui o `docs`, cujo `build` e o
+      # `vitepress build`: o dist do site sai daqui.
+      - name: Build packages and site
+        run: pnpm build
+
+      - name: Build the component gallery
+        run: pnpm build:storybook
+
+      - name: Assemble the Pages tree
+        run: |
+          set -euo pipefail
+
+          SITE=docs/.vitepress/dist
+          GALLERY=packages/components/storybook-static
+
+          test -f "$SITE/index.html" || { echo "site nao buildou: $SITE/index.html ausente"; exit 1; }
+          test -f "$GALLERY/index.html" || { echo "galeria nao buildou: $GALLERY/index.html ausente"; exit 1; }
+
+          mkdir -p deploy/components
+          cp -r "$SITE/." deploy/
+          cp -r "$GALLERY/." deploy/components/
+
+          echo "Arvore montada:"
+          ls deploy
+          test -f deploy/index.html
+          test -f deploy/components/index.html
+          test -f deploy/components/iframe.html
+
+      # Fora da `main`, o resultado fica como artefato: a quebra aparece antes,
+      # e o site publicado nao e tocado.
+      - name: Upload preview artifact
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-preview-${{ github.sha }}
+          path: deploy
+          # A variavel do repositorio `PAGES_PREVIEW_RETENTION_DAYS` muda o
+          # prazo sem editar este arquivo; sem ela, 1 dia.
+          retention-days: ${{ vars.PAGES_PREVIEW_RETENTION_DAYS || 1 }}
+
+      - name: Setup Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v4
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: deploy
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
