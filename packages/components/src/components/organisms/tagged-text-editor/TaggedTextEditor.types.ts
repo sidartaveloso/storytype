@@ -147,6 +147,15 @@ export const TAGGED_TEXT_EDITOR_LABELS_PT_BR: TaggedTextEditorLabels = {
 /** What the gutter shows. `none` takes it away. */
 export type EditorGutter = 'none' | TextGutterNumbering;
 
+/** When the gutter shows: see `gutterReveal`. */
+export type GutterReveal = 'auto' | 'always' | 'on-scroll';
+
+/** Under this width (px) the editor, in `gutterReveal: 'auto'`, hides the gutter until a scroll. */
+export const COMPACT_EDITOR_WIDTH = 600;
+
+/** How long (ms) the gutter stays after the last scroll: the same time the chrome of the image viewer waits. */
+export const GUTTER_HIDE_MS = 2000;
+
 export interface TaggedTextEditorProps extends TaggedTextEditorModels {
   /** The tagged stretches and the suggestions, with start and end in characters. */
   ranges?: readonly TaggedRange[];
@@ -156,6 +165,19 @@ export interface TaggedTextEditorProps extends TaggedTextEditorModels {
   tagOptions?: readonly TagPickerOption[];
   /** The gutter at the left of the text. Default `paragraphs`. */
   gutter?: EditorGutter;
+  /**
+   * When the gutter and the names of the blocks show. `always`: all the time,
+   * beside the text. `on-scroll`: the text takes the whole width; a scroll
+   * slides the gutter over its left margin, with the names of the blocks, and
+   * after `gutterHideDelay` without scrolling they slide away to the left. The
+   * text never breaks again for it. A block also names itself while the cursor
+   * is in it, and the gutter stays while one of its chips has the focus.
+   * `auto`: `on-scroll` when the editor is narrower than
+   * `COMPACT_EDITOR_WIDTH`, `always` otherwise. Default `auto`.
+   */
+  gutterReveal?: GutterReveal;
+  /** How long (ms) the gutter stays after the last scroll, in `on-scroll`. Default `GUTTER_HIDE_MS`. */
+  gutterHideDelay?: number;
   /** The sections of the text: each one shows as a chip in the gutter, where it starts. */
   sections?: readonly TextSection[];
   /** Replaces the default shortcuts; what does not come stays as it is. */

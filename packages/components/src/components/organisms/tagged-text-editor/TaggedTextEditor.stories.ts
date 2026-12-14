@@ -114,7 +114,12 @@ const meta: Meta<typeof TaggedTextEditor> = {
           'does not take goes back to what it was. How each type of tag is drawn comes from ' +
           'outside, in `tagStyles` (colour, line, and stretch or block with a chip), and never ' +
           'rests on colour alone: a marked tag has a full line and a fill, a suggestion is ' +
-          'dotted and unfilled. In these stories the state is kept by `useTaggedText`.',
+          'dotted and unfilled. The gutter at the left (`gutter`: paragraphs, lines or none) ' +
+          'numbers the text and starts each section; `gutterReveal` says when it shows: ' +
+          '`always` beside the text, or `on-scroll`, where the text takes the whole width and a ' +
+          'scroll brings the gutter in, pushing the text with it without breaking its lines, ' +
+          'until `gutterHideDelay` passes. `auto`, the default, is `on-scroll` on a narrow ' +
+          'editor. In these stories the state is kept by `useTaggedText`.',
       },
     },
   },
@@ -408,6 +413,38 @@ export const NoGutter: Story = {
   args: { ...taggedTextEditorNoGutterMock },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.storytype-text-gutter')).toBeNull();
+  },
+};
+
+/**
+ * Gutter on scroll — the text takes the whole width. A scroll brings the
+ * gutter in from the left and pushes the text with it, as one piece (no line
+ * breaks again; its end goes past the right edge), with the names of the
+ * blocks at the right edge. After `gutterHideDelay` without scrolling, the
+ * gutter slides away to the left. A block names itself while the cursor is in
+ * it. `auto` (the default) does this on a narrow editor.
+ */
+export const GutterOnScroll: Story = {
+  name: 'Gutter on scroll',
+  args: { gutterReveal: 'on-scroll', gutterHideDelay: 600 },
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>(`.${P}`);
+    if (!root) throw new Error('No editor');
+    const area = areaOf(canvasElement);
+    const height = area.offsetHeight;
+    await expect(root).toHaveClass(`${P}--on-scroll`);
+    // It shows at the first drawing, and goes.
+    await waitFor(() => expect(root).not.toHaveClass(`${P}--revealed`), { timeout: 2000 });
+    // A scroll brings it back; the text moves with it and keeps its lines.
+    document.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(root).toHaveClass(`${P}--revealed`));
+    await expect(area.offsetHeight).toBe(height);
+    await waitFor(() => expect(root).not.toHaveClass(`${P}--revealed`), { timeout: 2000 });
+    // With the gutter away, the block the cursor is in still names itself.
+    await select(canvasElement, rangeOf('decision-1').start + 3);
+    await waitFor(() =>
+      expect(root.querySelector('[data-range="decision-1"]')).toHaveClass(`${P}__block--current`)
+    );
   },
 };
 

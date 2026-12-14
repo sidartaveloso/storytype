@@ -2,8 +2,13 @@
   <div
     ref="rootRef"
     class="storytype-tagged-text-editor"
-    :class="{ 'storytype-tagged-text-editor--with-gutter': gutter !== 'none' }"
+    :class="{
+      'storytype-tagged-text-editor--with-gutter': gutter !== 'none',
+      'storytype-tagged-text-editor--on-scroll': onScroll,
+      'storytype-tagged-text-editor--revealed': onScroll && revealed,
+    }"
     :data-gutter="gutter"
+    :data-gutter-reveal="onScroll ? 'on-scroll' : 'always'"
   >
     <div class="storytype-tagged-text-editor__body">
       <div ref="layersRef" class="storytype-tagged-text-editor__layers">
@@ -11,7 +16,10 @@
           v-for="block in blocks"
           :key="block.range.id"
           class="storytype-tagged-text-editor__block"
-          :class="`storytype-tagged-text-editor__block--${block.status}`"
+          :class="[
+            `storytype-tagged-text-editor__block--${block.status}`,
+            { 'storytype-tagged-text-editor__block--current': block.range.id === currentBlockId },
+          ]"
           :style="block.style"
           :data-range="block.range.id"
           aria-hidden="true"
@@ -178,8 +186,10 @@ import type {
   TagStyle,
 } from './TaggedTextEditor.types';
 import {
+  COMPACT_EDITOR_WIDTH,
   DEFAULT_EDITOR_SHORTCUTS,
   DEFAULT_TAG_STYLE,
+  GUTTER_HIDE_MS,
   TAGGED_TEXT_EDITOR_LABELS,
 } from './TaggedTextEditor.types';
 
@@ -188,6 +198,8 @@ const props = withDefaults(defineProps<TaggedTextEditorProps>(), {
   tagStyles: () => ({}),
   tagOptions: () => [],
   gutter: 'paragraphs',
+  gutterReveal: 'auto',
+  gutterHideDelay: GUTTER_HIDE_MS,
   sections: () => [],
   shortcuts: undefined,
   hints: true,
@@ -400,6 +412,42 @@ const tops = ref<Readonly<Record<number, number>>>({});
 const lineCount = ref(0);
 const lineHeight = ref(0);
 const blocks = ref<readonly DrawnBlock[]>([]);
+const editorWidth = ref(0);
+
+// ─── The gutter that comes with a scroll ─────────────────────────────────────
+
+/**
+ * In `on-scroll` the text keeps the whole width: the gutter slides OVER its
+ * left margin, so the lines never break again while the page moves (pushing
+ * the text would make it jump under the finger at every scroll).
+ */
+const onScroll = computed(
+  () =>
+    props.gutter !== 'none' &&
+    (props.gutterReveal === 'on-scroll' ||
+      (props.gutterReveal === 'auto' &&
+        editorWidth.value > 0 &&
+        editorWidth.value < COMPACT_EDITOR_WIDTH))
+);
+
+const revealed = ref(false);
+let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Shows the gutter and starts again the time it waits to go. */
+function reveal() {
+  if (!onScroll.value) return;
+  revealed.value = true;
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    revealed.value = false;
+  }, props.gutterHideDelay);
+}
+
+/** The block the cursor is in, which names itself even with the gutter away. */
+const currentBlockId = computed(() => {
+  const at = selection.value.start;
+  return blocks.value.find(block => block.range.start <= at && at <= block.range.end)?.range.id;
+});
 const places = ref<Readonly<Record<string, Place>>>({});
 
 /**
@@ -430,6 +478,7 @@ function measureLines() {
   const mirror = mirrorRef.value;
   const layers = layersRef.value?.getBoundingClientRect();
   if (!mirror || !layers) return;
+  editorWidth.value = rootRef.value?.getBoundingClientRect().width ?? 0;
   const line = Number.parseFloat(getComputedStyle(mirror).lineHeight);
   lineHeight.value = Number.isFinite(line) && line > 0 ? line : 0;
 
@@ -478,6 +527,13 @@ function measureLines() {
 function placeCards() {
   const root = rootRef.value?.getBoundingClientRect();
   if (!root) return;
+  // The cards follow the push of the text through the CSS: they are placed as if it were at rest.
+  const layers = layersRef.value;
+  const transform = layers ? getComputedStyle(layers).transform : 'none';
+  const pushed =
+    transform && transform !== 'none' && typeof DOMMatrixReadOnly !== 'undefined'
+      ? new DOMMatrixReadOnly(transform).m41
+      : 0;
   const cards: readonly (readonly [string, HTMLElement | null, string])[] = [
     ['suggestion', suggestionCardRef.value, SUGGESTION],
     ['selection', selectionCardRef.value, CURSOR],
@@ -488,7 +544,10 @@ function placeCards() {
     const point = anchorBox(anchor);
     if (!element || !point) continue;
     const half = Math.max(0, lineHeight.value - point.height) / 2;
-    const left = Math.max(0, Math.min(point.left - root.left, root.width - element.offsetWidth));
+    const left = Math.max(
+      0,
+      Math.min(point.left - pushed - root.left, root.width - element.offsetWidth)
+    );
     placed[name] = { left: `${left}px`, top: `${point.bottom + half + CARD_GAP - root.top}px` };
   }
   places.value = placed;
@@ -729,6 +788,10 @@ onMounted(() => {
   // The font of the sheet may arrive after the mount, and changes where the text breaks.
   void document.fonts?.ready.then(measure);
   document.addEventListener('selectionchange', onSelectionChange);
+  // Any scroll that moves the text: the page, the sheet, a panel around it.
+  document.addEventListener('scroll', reveal, { capture: true, passive: true });
+  // At the first drawing it shows, and goes: the reader learns that it exists.
+  void nextTick(reveal);
   if (typeof ResizeObserver !== 'undefined' && mirrorRef.value) {
     observer = new ResizeObserver(measure);
     observer.observe(mirrorRef.value);
@@ -737,6 +800,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', onSelectionChange);
+  document.removeEventListener('scroll', reveal, { capture: true });
+  clearTimeout(hideTimer);
   observer?.disconnect();
 });
 
@@ -1000,6 +1065,96 @@ defineExpose<TaggedTextEditorExposed>({ focus, goTo, openPicker, closePicker, an
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/*
+  on-scroll: the text takes the whole width and the gutter waits at the left,
+  out of sight. A scroll (or the focus on one of its chips) brings it in and
+  pushes the text to the right with it, as one piece: the text keeps its width,
+  so no line breaks again, and its end goes past the right edge for a moment.
+  The body clips what goes past, with room at the left for the bar of a block.
+*/
+.storytype-tagged-text-editor--on-scroll {
+  --_shift: calc(
+    var(--storytype-text-gutter-width, 44px) +
+    var(--storytype-tagged-text-editor-gutter-gap, 18px)
+  );
+}
+
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__body {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  margin-left: -12px;
+  padding-left: 12px;
+  overflow-x: clip;
+}
+
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__layers {
+  grid-area: 1 / 1;
+  transition: transform 0.25s ease;
+}
+
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  /* Past the left edge of the body, which clips it out of sight. */
+  transform: translateX(calc(-100% - 24px));
+  transition: transform 0.25s ease;
+}
+
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__layers,
+.storytype-tagged-text-editor--on-scroll:has(.storytype-tagged-text-editor__gutter:focus-within)
+  .storytype-tagged-text-editor__layers {
+  transform: translateX(var(--_shift));
+}
+
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__gutter,
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__gutter:focus-within {
+  transform: none;
+}
+
+/* The cards follow the text they point at. */
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__card,
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__picker {
+  transition: translate 0.25s ease;
+}
+
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__card,
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__picker {
+  translate: var(--_shift) 0;
+}
+
+/* The names of the blocks come with the gutter, and stay at the right edge while the text moves. */
+.storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__block-chip {
+  opacity: 0;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__block-chip {
+  /* a little further in than at rest, so the body does not clip its round end */
+  translate: calc(-1 * var(--_shift) - 6px) 0;
+}
+
+.storytype-tagged-text-editor--revealed .storytype-tagged-text-editor__block-chip,
+.storytype-tagged-text-editor--on-scroll
+  .storytype-tagged-text-editor__block--current
+  .storytype-tagged-text-editor__block-chip {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__layers,
+  .storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__gutter,
+  .storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__card,
+  .storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__picker,
+  .storytype-tagged-text-editor--on-scroll .storytype-tagged-text-editor__block-chip {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
