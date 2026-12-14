@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sidartaveloso/storytype.git",
+    "url": "git+https://github.com/sidartaveloso/storytype.git",
     "directory": "packages/cli"
   },
   "bugs": {
@@ -29,7 +29,7 @@
     "access": "public"
   },
   "bin": {
-    "storytype": "./dist/cli.js"
+    "storytype": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
