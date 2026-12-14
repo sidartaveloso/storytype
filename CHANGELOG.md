@@ -1,3 +1,13 @@
+# [1.3.0](https://github.com/sidartaveloso/storytype/compare/release-v1.2.0...release-v1.3.0) (2026-12-14)
+
+
+### Features
+
+* **components:** o editor de texto com tags copia com ou sem marcadores e mostra ou esconde as marcas (task-039) ([a9aa515](https://github.com/sidartaveloso/storytype/commit/a9aa515fbeca7057b063831f596b504bbc597c14))
+* **components:** selecionar tudo por etapas no editor de texto com tags, a tag, o bloco e depois o texto (task-040) ([7cfef82](https://github.com/sidartaveloso/storytype/commit/7cfef8262a97d368b304e512581b9dfc3e909019))
+* **docs:** a galeria de componentes sai pelo CI junto com o site, com README e site novos (task-041) ([613883b](https://github.com/sidartaveloso/storytype/commit/613883b7ef2786255516a22fcc87be597a9030ff))
+* **intent-editor:** editor por intenção em pacote separado, @storytype/intent-editor, sobre o editor base e o @prisma-intent/writing (task-038) ([5cffd82](https://github.com/sidartaveloso/storytype/commit/5cffd82e1cfdc1c773e9d6d445579ceebf99dba9))
+
 # [1.2.0](https://github.com/sidartaveloso/storytype/compare/release-v1.1.0...release-v1.2.0) (2026-12-14)
 
 
