@@ -21,6 +21,7 @@ Pedido de Sidarta Veloso (2026-12-14). O editor de texto com tags passa a copiar
 
 - Decidido com Sidarta (2026-12-14): quem usa o componente escolhe os formatos disponíveis; os controles separados são de cópia e de tela.
 - Formatos (`TaggedCopyFormat`): `bracketed` (`[Person: Mara Voss]`, vai como texto simples e cola em qualquer lugar), `html` (cada tag com o preenchimento e o traço da tela, o nome do tipo no `title`; cola formatado em editor de documentos e e-mail) e `data` (`application/x-storytype-tagged-text+json`: o texto e as faixas, para outro editor destes colar de volta com as tags). Padrão: os três. Sem marcadores, só o texto puro, pela própria cópia do navegador.
+- Só as tags marcadas vão nos colchetes e no HTML: a sugestão ainda não foi decidida, e copiada como tag ela parecia marcada (achado de Sidarta na revisão, 2026-12-14). Os dados levam as duas, cada uma com o seu estado.
 - Tags que se aninham (um nome dentro de um bloco de decisão) saem aninhadas nos colchetes e no HTML; uma tag que a seleção corta pela metade vai com a parte copiada.
 - Colar: com `data` em `copyFormats`, o que veio com dados entra como o texto dele (nunca o texto com colchetes que vai junto) e as tags saem em `paste-tags`, já na posição deste texto, com os ids que tinham lá; aceitar é do projeto (`useTaggedText.addPasted` dá ids novos e deixa de fora o que sobrepõe).
 - `showMarkers: false` tira o desenho das tags e dos blocos e o cartão de sugestão; as tags continuam lá e a caixa de tag ainda abre. A calha não muda.

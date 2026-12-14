@@ -65,16 +65,24 @@ function walk(
   return out + piece(text.slice(at));
 }
 
+/**
+ * A suggestion is not decided yet: what is read outside the editor (brackets,
+ * HTML) carries only the marked tags. The `data` format carries both, each
+ * with its status, for another editor to show the suggestion as one.
+ */
+const decidedIn = (request: TaggedCopyRequest): readonly TaggedRange[] =>
+  rangesInSpan(request.ranges, request.span).filter(range => range.status !== 'suggested');
+
 const labelOr = (request: TaggedCopyRequest) => (range: TaggedRange) =>
   request.labelOf?.(range) ?? range.type;
 
-/** The copied text with each tag around its stretch: `[Person: Mara Voss]`. */
+/** The copied text with each marked tag around its stretch: `[Person: Mara Voss]`. */
 export function bracketedText(request: TaggedCopyRequest): string {
   const text = request.text.slice(request.span.start, request.span.end);
   const label = labelOr(request);
   return walk(
     text,
-    rangesInSpan(request.ranges, request.span),
+    decidedIn(request),
     piece => piece,
     range => `[${label(range)}: `,
     () => ']'
@@ -85,9 +93,8 @@ const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * The copied text as HTML, each tag drawn as on the screen: a marked tag with
- * a fill and a full line, a suggestion with a dotted line and no fill. The
- * name of the type goes in the `title`.
+ * The copied text as HTML, each marked tag drawn as on the screen: a fill and
+ * a full line, the name of the type in the `title`.
  */
 export function htmlText(request: TaggedCopyRequest): string {
   const text = request.text.slice(request.span.start, request.span.end);
@@ -95,14 +102,11 @@ export function htmlText(request: TaggedCopyRequest): string {
   const styleOf = (range: TaggedRange): CopiedTagStyle => request.styleOf?.(range) ?? NEUTRAL;
   const body = walk(
     text,
-    rangesInSpan(request.ranges, request.span),
+    decidedIn(request),
     piece => escapeHtml(piece).replace(/\n/g, '<br>'),
     range => {
       const style = styleOf(range);
-      const suggested = range.status === 'suggested';
-      const css = suggested
-        ? `border-bottom:2px dotted ${style.color}`
-        : `background:${style.background ?? `color-mix(in srgb, ${style.color} 14%, transparent)`};border-bottom:2px solid ${style.color}`;
+      const css = `background:${style.background ?? `color-mix(in srgb, ${style.color} 14%, transparent)`};border-bottom:2px solid ${style.color}`;
       return `<mark title="${escapeHtml(label(range))}" data-type="${escapeHtml(range.type)}" style="${escapeHtml(`${css};color:inherit`)}">`;
     },
     () => '</mark>'

@@ -2,12 +2,13 @@ import type { TaggedRange, TextSpan } from '../tagged-text/tagged-text.types';
 
 /**
  * How the tags go along when a stretch is copied with its markers.
- * - `bracketed`: plain text with each tag around its stretch, `[Person: Mara Voss]`;
- *   it pastes anywhere and anyone reads it.
- * - `html`: the drawing of each type (fill, line), for an editor of documents
- *   or an e-mail that takes formatting.
- * - `data`: the text and its ranges, for another tagged text editor to paste
- *   them back as tags.
+ * - `bracketed`: plain text with each marked tag around its stretch,
+ *   `[Person: Mara Voss]`; it pastes anywhere and anyone reads it.
+ * - `html`: the drawing of each marked type (fill, line), for an editor of
+ *   documents or an e-mail that takes formatting.
+ * - `data`: the text and its ranges, suggestions included, for another tagged
+ *   text editor to paste them back as they were.
+ * A suggestion is not decided yet, so brackets and HTML leave it out.
  * Without markers, only the plain text goes.
  */
 export type TaggedCopyFormat = 'bracketed' | 'html' | 'data';

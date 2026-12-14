@@ -33,9 +33,9 @@ describe('rangesInSpan', () => {
 });
 
 describe('bracketedText', () => {
-  it('puts each tag around its stretch, with the name of its type', () => {
+  it('puts each marked tag around its stretch, with the name of its type; a suggestion stays out', () => {
     expect(bracketedText({ text, ranges, span: whole, labelOf })).toBe(
-      '[Person: Mara Voss] took [Role: the chair].\n[Decision: The lamp is lit at dusk.]'
+      '[Person: Mara Voss] took the chair.\n[Decision: The lamp is lit at dusk.]'
     );
   });
 
@@ -54,7 +54,7 @@ describe('bracketedText', () => {
 });
 
 describe('htmlText', () => {
-  it('draws a marked tag with fill and full line, a suggestion dotted, the name as title', () => {
+  it('draws a marked tag with fill and full line and the name as title; a suggestion stays out', () => {
     const html = htmlText({
       text,
       ranges: [person, role],
@@ -65,7 +65,8 @@ describe('htmlText', () => {
     expect(html).toContain('<mark title="Person" data-type="person"');
     expect(html).toContain('border-bottom:2px solid #123456');
     expect(html).toContain('background:color-mix(in srgb, #123456 14%, transparent)');
-    expect(html).toContain('border-bottom:2px dotted #abcdef');
+    expect(html).not.toContain('#abcdef');
+    expect(html).toContain('</mark> took the chair.');
     expect(html).toContain('>Mara Voss</mark> took ');
   });
 
@@ -76,7 +77,7 @@ describe('htmlText', () => {
 });
 
 describe('dataClip and parseDataClip', () => {
-  it('carry the copied text and its ranges, and read them back', () => {
+  it('carry the copied text and its ranges, suggestions included, and read them back', () => {
     const json = dataClip({ text, ranges, span: { start: 0, end: 25 } });
     expect(parseDataClip(json)).toEqual({
       text: 'Mara Voss took the chair.',
@@ -114,7 +115,7 @@ describe('clipboardContent', () => {
   it('with markers, every format by default, the bracketed text as the plain one', () => {
     const content = clipboardContent({ ...request, withMarkers: true });
     expect(Object.keys(content)).toEqual(['text/plain', 'text/html', TAGGED_TEXT_MIME]);
-    expect(content['text/plain']).toBe('[Person: Mara Voss] took [Role: the chair].');
+    expect(content['text/plain']).toBe('[Person: Mara Voss] took the chair.');
   });
 
   it('only the formats that are on; without brackets the plain text stays plain', () => {

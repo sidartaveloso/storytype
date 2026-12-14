@@ -432,6 +432,21 @@ describe('TaggedTextEditor', () => {
       w.unmount();
     });
 
+    it('a suggestion is not decided: no brackets for it, but the data keeps it as one', async () => {
+      const w = mountEditor();
+      const line = stretchOf(
+        TAGGED_TEXT_SAMPLE,
+        'The oil is bought within 30 days by Tobias Reed.'
+      );
+      await select(w, line.start, line.end);
+      const { event, written } = clipboardEvent('copy');
+      areaOf(w).dispatchEvent(event);
+      expect(written['text/plain']).toBe('The oil is bought within 30 days by Tobias Reed.');
+      const data = JSON.parse(written[TAGGED_TEXT_MIME] ?? '{}');
+      expect(data.ranges.map((range: { status?: string }) => range.status)).toContain('suggested');
+      w.unmount();
+    });
+
     it('without markers, the browser copies the plain text by itself', async () => {
       const w = mountEditor({ ...taggedTextEditorMock, copyMarkers: false });
       await select(w, stretch.start, stretch.end);
