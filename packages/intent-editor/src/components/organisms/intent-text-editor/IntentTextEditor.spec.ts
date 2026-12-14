@@ -96,6 +96,7 @@ describe('IntentTextEditor', () => {
     const w = mountEditor();
     const chips = w.findAll('.storytype-text-gutter__chip');
     expect(chips.map(chip => chip.text())).toEqual(['✓ 1', '✗ 2', '? 3']);
+    expect(w.get('.storytype-text-gutter').attributes('aria-label')).toBe('Parts of the document');
     expect(chips[1]?.attributes('aria-label')).toContain(
       'Decisions (decisions): not fulfilled. Missing: Person. Missing: Deadline.'
     );

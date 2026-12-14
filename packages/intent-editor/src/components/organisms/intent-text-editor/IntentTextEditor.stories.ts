@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3';
 import { DocumentSheet } from '@storytype/components';
 import { expect, fireEvent, fn, userEvent, waitFor } from 'storybook/test';
 import { shallowRef } from 'vue';
+import { responsive } from '../../../../../components/.storybook/responsive';
 import { INTENT_TEXT_EDITOR_LABELS as T } from '../../../utils/intent-labels';
 import {
   generateMockData,
@@ -57,21 +58,96 @@ const meta: Meta<typeof IntentTextEditor> = {
   parameters: {
     docs: {
       description: {
-        component:
-          'From the package `@storytype/intent-editor`. It takes a writing session of ' +
-          '`@prisma-intent/writing` (`session`, with the model in `session.modelo`) and the ' +
-          'drawing of each type of tag (`tagStyles`). The text, the tags and the suggestions ' +
-          'come from the session; the tag box offers the types of the registry of the model, ' +
-          'with each value an enumerated attribute accepts; the gutter shows each part of the ' +
-          'document with the result of its conference (✓ fulfilled, ✗ not fulfilled, ? to be ' +
-          'confirmed), and the parts the text does not have yet are listed under it. What the ' +
-          'person does becomes one operation of the session: taken, the editor emits ' +
-          '`update:session` with the next session; refused, it says what was tried and why, ' +
-          'and emits `refusal`. `uncovered` says which types of the model `tagStyles` forgot. ' +
-          'In these stories the made-up model is the minutes of a meeting, and the host keeps ' +
-          'the session in a `shallowRef`.',
+        component: [
+          'From the package `@storytype/intent-editor`, apart from `@storytype/components` so ' +
+            'that the library does not depend on PRISMA Intent. It takes a writing session of ' +
+            '`@prisma-intent/writing` and shows it in the `TaggedTextEditor`. The project gives ' +
+            'two things: the session (the model of the document comes in `session.modelo`) and ' +
+            'how each type of tag is drawn (`tagStyles`).',
+          '### Installation',
+          '```bash\npnpm add @storytype/intent-editor @storytype/components @prisma-intent/writing @prisma-intent/core\n```',
+          'The four of them and `vue` are peers: the session is created by the project, with ' +
+            'its own copy of the library.',
+          '### Usage',
+          [
+            '```vue',
+            '<script setup lang="ts">',
+            "import '@storytype/components/styles';",
+            "import '@storytype/intent-editor/styles';",
+            "import { criarSessao } from '@prisma-intent/writing';",
+            "import type { TagStyleMap } from '@storytype/components';",
+            "import { IntentTextEditor } from '@storytype/intent-editor';",
+            "import { shallowRef } from 'vue';",
+            "import { model } from './model';",
+            '',
+            '// The session is a value with its own methods: keep it in a shallowRef.',
+            'const session = shallowRef(criarSessao(model));',
+            '',
+            '// One entry per type of `model.tipos`.',
+            'const tagStyles: TagStyleMap = {',
+            "  person: { color: '#1d4ed8' },",
+            "  date: { color: '#0f766e', stroke: 'dashed' },",
+            '};',
+            '</script>',
+            '',
+            '<template>',
+            '  <IntentTextEditor v-model:session="session" :tag-styles="tagStyles" lang="en" />',
+            '</template>',
+            '```',
+          ].join('\n'),
+          'Two style sheets: that of the editor underneath and that of this package. For ' +
+            'Brazilian Portuguese, pass `INTENT_TEXT_EDITOR_LABELS_PT_BR` as `labels`; the names ' +
+            'of the types and of the parts come from the registries of the model.',
+          '### What it shows',
+          [
+            '| From the session | In the editor |',
+            '| --- | --- |',
+            '| `estado.texto` | the text |',
+            '| `estado.tags` | marked ranges |',
+            '| `estado.sugestoes` | suggestions: `Tab` marks, `Esc` dismisses |',
+            '| `estado.partes` and `conferir()` | a chip in the gutter for each part: `✓` fulfilled, `✗` not fulfilled, `?` to be confirmed; its description says what is missing or exceeding |',
+            '| parts of the model the text does not have | a list under the text |',
+            '| `modelo.tipos` | the options of the tag box: each type and each value an enumerated attribute accepts |',
+          ].join('\n'),
+          '### What the person does',
+          [
+            '| In the editor | Operation of the session |',
+            '| --- | --- |',
+            '| types | `escrever` |',
+            '| chooses a tag for a selection | `marcar` |',
+            '| chooses another tag on a marked one | `desmarcar` and `marcar` (two undo steps) |',
+            '| chooses "Remove the tag" | `desmarcar` |',
+            '| `Tab` / `Esc` on a suggestion | `aceitar` / `recusar` |',
+            '| undo / redo | `desfazer` / `refazer` |',
+          ].join('\n'),
+          'An operation the session takes is emitted as `update:session`, with the next ' +
+            'session. One it refuses is shown under the text, with what was tried and why, and ' +
+            'emitted as `refusal`; the session stays as it was. `uncovered` says which types of ' +
+            'the model `tagStyles` forgot.',
+          '### The id of a tag',
+          'The tag box chooses the type; the id comes from `tagFor`. Without it ' +
+            '(`defaultTagFor`), the id is that of the object of the same type the document ' +
+            'already cites with the same text or, with none, the text in lower case, without ' +
+            'accents and with `_` in the place of what is not a letter or a digit. The session ' +
+            'does not check the id against the `formaDoId` of the type: a project that needs it ' +
+            'gives `tagFor`.',
+          '### In these stories',
+          'The made-up model is the minutes of a meeting: four types of tag (person, with the ' +
+            'role as an enumerated attribute, date, deadline and place) and four parts, of ' +
+            'which the text has three, one of each result. The host keeps the session in a ' +
+            '`shallowRef`.',
+        ].join('\n\n'),
       },
     },
+  },
+  argTypes: {
+    // Values with methods or functions: the panel of controls cannot edit them.
+    session: { control: false },
+    tagFor: { control: false },
+    labels: { control: false },
+    shortcuts: { control: false },
+    gutter: { control: 'inline-radio', options: ['paragraphs', 'lines', 'none'] },
+    gutterReveal: { control: 'inline-radio', options: ['auto', 'always', 'on-scroll'] },
   },
   args: {
     ...generateMockData().props,
@@ -380,5 +456,36 @@ export const OnTheSheet: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.storytype-document-sheet')).not.toBeNull();
     await waitFor(() => expect(chipsOf(canvasElement)).toEqual(['✓ 1', '✗ 2', '? 3']));
+  },
+};
+
+/**
+ * Responsive — the editor at a phone, a tablet and a desktop width, one under
+ * the other (§9.6 of the standard). On the phone the gutter gives its place to
+ * the text and comes back with a scroll; the notices keep the whole width.
+ */
+const sideBySide = responsive(args => renderEditor(args as Args));
+
+export const Responsive: Story = {
+  ...sideBySide,
+  parameters: {
+    ...sideBySide.parameters,
+    a11y: {
+      config: {
+        rules: [
+          /**
+           * An artefact of this story, not a debt: it draws the same document
+           * three times on one page, so the list of parts and the strip of
+           * notices show three times with the same name. On a real page there
+           * is one of each. Only this rule is off, and only here.
+           */
+          { id: 'landmark-unique', enabled: false },
+        ],
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('textarea')).toHaveLength(3);
+    await expect(canvasElement.querySelectorAll('[data-notice="absent-parts"]')).toHaveLength(3);
   },
 };
