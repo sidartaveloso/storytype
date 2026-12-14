@@ -10,11 +10,15 @@ const pages = [
   { url: '/storytype/', title: 'Storytype' },
   { url: '/storytype/guide/introduction', title: /What is Storytype/ },
   { url: '/storytype/guide/quick-start', title: /Quick Start/ },
+  { url: '/storytype/guide/components', title: /Components/ },
+  { url: '/storytype/guide/packages', title: /Packages/ },
 
   // Páginas principais em português
   { url: '/storytype/pt-br/', title: 'Storytype' },
   { url: '/storytype/pt-br/guide/introduction', title: /O Que é Storytype/ },
   { url: '/storytype/pt-br/guide/quick-start', title: /Início Rápido/ },
+  { url: '/storytype/pt-br/guide/components', title: /Componentes/ },
+  { url: '/storytype/pt-br/guide/packages', title: /Pacotes/ },
 ] as const;
 
 test.describe('VitePress Pages Accessibility', () => {
@@ -180,9 +184,13 @@ test.describe('Estrutura de documentação', () => {
       '/storytype/',
       '/storytype/guide/introduction',
       '/storytype/guide/quick-start',
+      '/storytype/guide/components',
+      '/storytype/guide/packages',
       '/storytype/pt-br/',
       '/storytype/pt-br/guide/introduction',
       '/storytype/pt-br/guide/quick-start',
+      '/storytype/pt-br/guide/components',
+      '/storytype/pt-br/guide/packages',
     ];
 
     const brokenLinks: Array<{ page: string; link: string; reason: string }> = [];

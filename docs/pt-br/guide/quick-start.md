@@ -356,10 +356,10 @@ Construa componentes maiores a partir de menores:
 
 ```bash
 # Criar uma molécula que usa átomos
-storytype add molecule UserCard
+storytype generate molecule UserCard
 
 # Criar um organismo que usa moléculas
-storytype add organism UserProfile
+storytype generate organism UserProfile
 ```
 
 ### 4. Criar Pages
@@ -367,7 +367,7 @@ storytype add organism UserProfile
 Gere uma página completa com container e apresentação:
 
 ```bash
-storytype add page Perfil
+storytype generate page Perfil
 ```
 
 Isso cria:

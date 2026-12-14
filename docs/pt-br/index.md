@@ -3,131 +3,110 @@ layout: home
 
 hero:
   name: Storytype
-  text: Padrão Moderno de Desenvolvimento de Componentes Vue 3
-  tagline: Construa aplicações Vue escaláveis, de fácil manutenção e testáveis com Atomic Design e padrão Container/Presentation
+  text: "Componentes Vue 3 que você vê antes de instalar"
+  tagline: "Uma prateleira de 60 componentes tipados, testados e acessíveis, o padrão que eles seguem e um CLI que confere esse padrão."
   image:
     src: /logo.svg
     alt: Storytype
   actions:
     - theme: brand
-      text: Começar
+      text: "Ver os componentes"
+      link: https://sidartaveloso.github.io/storytype/components/
+      target: _self
+    - theme: alt
+      text: "Começar"
       link: /pt-br/guide/introduction
     - theme: alt
-      text: Ver no GitHub
+      text: "GitHub"
       link: https://github.com/sidartaveloso/storytype
 
 features:
-  - icon: ⚛️
-    title: Atomic Design
-    details: Organize seus componentes em átomos, moléculas, organismos, templates e pages para máxima reutilização e manutenibilidade.
+  - icon: 🧩
+    title: "Uma prateleira, não um kit"
+    details: "De um ponto de status a uma tela inteira: um editor de texto com tags, um livro cujas páginas viram, um celular simulado, folhas prontas para imprimir. Olhe antes de construir de novo."
 
-  - icon: 📦
-    title: Separação Container/Presentation
-    details: Separação clara entre lógica de negócio (Pages com stores/router) e lógica de apresentação (Screens com props/emits).
-
-  - icon: 📚
-    title: Integração com Storybook
-    details: Todo componente possui stories completas com demonstração de estados, testes responsivos e play functions.
+  - icon: 🧪
+    title: "Cada story é um teste"
+    details: "Cada estado de cada componente tem uma story, e cada story roda num navegador de verdade, com conferência de acessibilidade. O que aparece na galeria é o que passou."
 
   - icon: 🔷
-    title: TypeScript em Primeiro Lugar
-    details: Suporte completo a TypeScript com interfaces explícitas de Props, Emits e Slots para segurança de tipos.
+    title: "Tipos primeiro"
+    details: "O contrato de um componente é o seu arquivo de tipos, escrito antes do componente: props entram, eventos saem, nada é buscado por fora."
 
-  - icon: 🎨
-    title: Compatível com Quasar
-    details: Integra perfeitamente com componentes e utilitários do Quasar Framework.
+  - icon: 📐
+    title: "Um padrão só"
+    details: "O Atomic Design diz onde o componente fica; cinco arquivos dizem do que ele é feito. Qualquer pessoa acha qualquer coisa."
 
   - icon: 🚀
-    title: Ferramentas CLI
-    details: Gere componentes com um único comando, mantendo consistência de padrão em toda a base de código.
+    title: "Um CLI que confere"
+    details: "Gere um componente no padrão, corrija os nomes de um projeto e dê nota a ele contra o padrão com um comando."
+
+  - icon: 🔊
+    title: "Som e intenção também"
+    details: "Sons como código-fonte, com seus silêncios, e um editor que mostra o que ainda falta num documento: pacotes separados, mesma prateleira."
 ---
 
-## Exemplo Rápido
+## Veja
 
-```typescript
-// PerfilScreen.types.ts
-export interface PerfilScreenType {
-  usuario: { nome: string; email: string };
-  carregando?: boolean;
-}
+A galeria é o Storybook da biblioteca, publicado junto com este site. Cada componente tem uma página com suas props, seus eventos e suas stories.
 
-export interface PerfilScreenProps {
-  usuario: { nome: string; email: string };
-  carregando?: boolean;
-}
+[![Abrir a galeria](/gallery/shelf.png)](https://sidartaveloso.github.io/storytype/components/)
 
-export interface PerfilScreenEmits {
-  salvar: [dados: Partial<PerfilScreenType['usuario']>];
-}
-```
+[![UseCaseView](/gallery/use-case-view.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/04-templates-usecaseview--docs)
 
-```vue
-<!-- PerfilScreen.vue - Screen: Apresentação pura, dirigida por props -->
-<template>
-  <div class="perfil-screen">
-    <Input v-model="props.usuario.nome" label="Nome" />
-    <Botao @click="emits('salvar', { nome: props.usuario.nome })"> Salvar </Botao>
-  </div>
-</template>
+**UseCaseView** mostra onde está cada história de um produto, numa linha de estações.
 
-<script setup lang="ts">
-import type { PerfilScreenProps, PerfilScreenEmits } from './PerfilScreen.types';
+[![ImageVariantsViewer](/gallery/image-variants-viewer.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-imagevariantsviewer--docs)
 
-const props = defineProps<PerfilScreenProps>();
-const emits = defineEmits<PerfilScreenEmits>();
-</script>
-```
+**ImageVariantsViewer** mostra uma imagem, suas variantes e seus filtros.
 
-```vue
-<!-- PerfilPage.vue - Page: Container com lógica de negócio -->
-<template>
-  <PerfilScreen
-    :usuario="usuarioStore.usuario"
-    :carregando="usuarioStore.carregando"
-    @salvar="handleSalvar"
-  />
-</template>
+[![IntentTextEditor](/gallery/intent-text-editor.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-intenttexteditor--docs)
 
-<script setup lang="ts">
-import { useUsuarioStore } from '@/store/usuario';
-import PerfilScreen from './PerfilScreen.vue';
-import type { Usuario } from '@/types';
+**IntentTextEditor** mostra as partes de um documento e o que ainda falta em cada uma.
 
-const usuarioStore = useUsuarioStore();
+[![SoundMap](/gallery/sound-map.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-soundmap--docs)
 
-const handleSalvar = async (dados: Partial<Usuario>) => {
-  await usuarioStore.atualizar(dados);
-};
-</script>
-```
+**SoundMap** lista todos os sons de uma interface, com a intenção de cada um.
 
-## Por Que Storytype?
-
-- **Escalabilidade**: Arquitetura de componentes que cresce com sua aplicação
-- **Testabilidade**: Componentes isolados são fáceis de testar no Storybook e testes unitários
-- **Manutenibilidade**: Padrões claros reduzem a carga cognitiva e tempo de onboarding
-- **Reutilização**: Componentes atômicos podem ser compostos em infinitas combinações
-- **Segurança de Tipos**: TypeScript garante confiabilidade em tempo de compilação
-- **Produtividade da Equipe**: Padrões consistentes aceleram o desenvolvimento
-
-## Começando
-
-Instale a CLI e crie seu primeiro componente:
+## Use um componente
 
 ```bash
-npm install -g @storytype/cli
-
-# Gerar um novo átomo
-storytype add atom Avatar
-
-# Gerar uma molécula
-storytype add molecule UserCard
-
-# Gerar uma página completa com screen
-storytype add page Perfil
+pnpm add @storytype/components
 ```
 
-## Saiba Mais
+```vue
+<script setup lang="ts">
+import '@storytype/components/styles';
+import { ConnectionStatus, ErrorMessage } from '@storytype/components';
+</script>
 
-- [Introdução](/pt-br/guide/introduction) - Entenda a filosofia do padrão
-- [Início Rápido](/pt-br/guide/quick-start) - Configure seu primeiro projeto Storytype
+<template>
+  <ConnectionStatus status="connected" />
+  <ErrorMessage title="O envio falhou" message="O arquivo passa de 20 MB." lang="pt-BR" />
+</template>
+```
+
+Mais em [Componentes](/pt-br/guide/components).
+
+## Use o CLI
+
+```bash
+npm install -g storytype
+
+storytype generate atomo Avatar   # um componente no padrão
+storytype normalize               # pastas em kebab-case, arquivos em PascalCase
+storytype analyze                 # dá nota ao projeto contra o padrão
+```
+
+Mais no [guia do CLI](/pt-br/cli/).
+
+## Pacotes
+
+A biblioteca, o editor por intenção, os sons, o CLI e o padrão são pacotes separados no npm, todos na mesma versão. Veja [Pacotes](/pt-br/guide/packages).
+
+## Saiba mais
+
+- [Introdução](/pt-br/guide/introduction): o que o padrão pede e por quê
+- [Início rápido](/pt-br/guide/quick-start): o CLI num projeto seu
+- [Componentes](/pt-br/guide/components): como instalar e usar a biblioteca
+- [Pacotes](/pt-br/guide/packages): o que é cada pacote

@@ -3,127 +3,110 @@ layout: home
 
 hero:
   name: Storytype
-  text: Modern Vue 3 Component Development Pattern
-  tagline: Build scalable, maintainable, and testable Vue applications with Atomic Design and Container/Presentation patterns
+  text: "Vue 3 components you can see before you install"
+  tagline: "A shelf of 60 typed, tested and accessible components, the standard they follow, and a CLI that checks it."
   image:
     src: /logo.svg
     alt: Storytype
   actions:
     - theme: brand
-      text: Get Started
+      text: "See the components"
+      link: https://sidartaveloso.github.io/storytype/components/
+      target: _self
+    - theme: alt
+      text: "Get started"
       link: /guide/introduction
     - theme: alt
-      text: View on GitHub
+      text: "GitHub"
       link: https://github.com/sidartaveloso/storytype
 
 features:
-  - icon: ⚛️
-    title: Atomic Design
-    details: Organize your components into atoms, molecules, organisms, templates, and pages for maximum reusability and maintainability.
+  - icon: 🧩
+    title: "A shelf, not a kit"
+    details: "From a status dot to a whole screen: a text editor with tags, a book whose pages turn, a simulated phone, sheets ready to print. Look before you build it again."
 
-  - icon: 📦
-    title: Container/Presentation Separation
-    details: Clear separation between business logic (Pages with stores/router) and presentation logic (Screens with props/emits).
-
-  - icon: 📚
-    title: Storybook Integration
-    details: Every component has comprehensive stories with state demonstrations, responsive tests, and play functions.
+  - icon: 🧪
+    title: "Every story is a test"
+    details: "Each state of each component has a story, and each story runs in a real browser with an accessibility check. What you see in the gallery is what passed."
 
   - icon: 🔷
-    title: TypeScript-First
-    details: Full TypeScript support with explicit Props, Emits, and Slots interfaces for type safety.
+    title: "Types first"
+    details: "The contract of a component is its types file, written before the component: props in, events out, nothing reached from outside."
 
-  - icon: 🎨
-    title: Quasar Compatible
-    details: Seamlessly integrates with Quasar Framework components and utilities.
+  - icon: 📐
+    title: "One standard"
+    details: "Atomic Design says where a component goes; five files say what it is made of. Anyone finds anything."
 
   - icon: 🚀
-    title: CLI Tooling
-    details: Generate components with a single command, maintaining pattern consistency across your codebase.
+    title: "A CLI that checks"
+    details: "Generate a component in the standard, fix the names of a project, and score it against the standard with one command."
+
+  - icon: 🔊
+    title: "Sound and intent too"
+    details: "Sounds as source code, with their silences, and an editor that shows what a document still lacks: separate packages, same shelf."
 ---
 
-## Quick Example
+## See it
 
-```typescript
-// UserProfileScreen.types.ts
-export interface UserProfileScreenType {
-  user: { name: string; email: string };
-  loading?: boolean;
-}
+The gallery is the Storybook of the library, published with this site. Every component has a page with its props, its events and its stories.
 
-export interface UserProfileScreenProps {
-  user: { name: string; email: string };
-  loading?: boolean;
-}
+[![Open the gallery](/gallery/shelf.png)](https://sidartaveloso.github.io/storytype/components/)
 
-export interface UserProfileScreenEmits {
-  save: [data: Partial<UserProfileScreenType['user']>];
-}
-```
+[![UseCaseView](/gallery/use-case-view.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/04-templates-usecaseview--docs)
 
-```vue
-<!-- UserProfileScreen.vue - Screen: Pure presentation, props-driven -->
-<template>
-  <div class="user-profile-screen">
-    <AtomInput v-model="props.user.name" label="Name" />
-    <AtomButton @click="emits('save', { name: props.user.name })"> Save </AtomButton>
-  </div>
-</template>
+**UseCaseView** shows where each story of a product is, on a line of stations.
 
-<script setup lang="ts">
-import type { UserProfileScreenProps, UserProfileScreenEmits } from './UserProfileScreen.types';
+[![ImageVariantsViewer](/gallery/image-variants-viewer.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-imagevariantsviewer--docs)
 
-const props = defineProps<UserProfileScreenProps>();
-const emits = defineEmits<UserProfileScreenEmits>();
-</script>
-```
+**ImageVariantsViewer** shows an image, its variants and its filters.
 
-```vue
-<!-- UserProfilePage.vue - Page: Business logic container -->
-<template>
-  <UserProfileScreen :user="userStore.user" :loading="userStore.loading" @save="handleSave" />
-</template>
+[![IntentTextEditor](/gallery/intent-text-editor.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-intenttexteditor--docs)
 
-<script setup lang="ts">
-import { useUserStore } from '@/stores/user';
-import UserProfileScreen from './UserProfileScreen.vue';
-import type { User } from '@/types';
+**IntentTextEditor** shows the parts of a document and what each one still lacks.
 
-const userStore = useUserStore();
+[![SoundMap](/gallery/sound-map.png)](https://sidartaveloso.github.io/storytype/components/?path=/docs/03-organisms-soundmap--docs)
 
-const handleSave = async (data: Partial<User>) => {
-  await userStore.update(data);
-};
-</script>
-```
+**SoundMap** lists every sound of an interface, with its intent.
 
-## Why Storytype?
-
-- **Scalability**: Component architecture that grows with your application
-- **Testability**: Isolated components are easy to test in Storybook and unit tests
-- **Maintainability**: Clear patterns reduce cognitive load and onboarding time
-- **Reusability**: Atomic components can be composed into countless combinations
-- **Type Safety**: TypeScript ensures reliability at compile time
-- **Team Productivity**: Consistent patterns accelerate development
-
-## Getting Started
-
-Install the CLI and create your first component:
+## Use a component
 
 ```bash
-npm install -g @storytype/cli
-
-# Generate a new atom
-storytype add atom Avatar
-
-# Generate a molecule
-storytype add molecule UserCard
-
-# Generate a complete page with screen
-storytype add page UserProfile
+pnpm add @storytype/components
 ```
 
-## Learn More
+```vue
+<script setup lang="ts">
+import '@storytype/components/styles';
+import { ConnectionStatus, ErrorMessage } from '@storytype/components';
+</script>
 
-- [Introduction](/guide/introduction) - Understand the pattern philosophy
-- [Quick Start](/guide/quick-start) - Set up your first Storytype project
+<template>
+  <ConnectionStatus status="connected" />
+  <ErrorMessage title="Upload failed" message="The file is over 20 MB." />
+</template>
+```
+
+More in [Components](/guide/components).
+
+## Use the CLI
+
+```bash
+npm install -g storytype
+
+storytype generate atom Avatar   # a component in the standard
+storytype normalize               # folders in kebab-case, files in PascalCase
+storytype analyze                 # scores the project against the standard
+```
+
+More in the [CLI guide](/cli/).
+
+## Packages
+
+The library, the editor by intent, the sounds, the CLI and the standard are separate packages on npm, all in the same version. See [Packages](/guide/packages).
+
+## Learn more
+
+- [Introduction](/guide/introduction): what the standard asks for and why
+- [Quick start](/guide/quick-start): the CLI in a project of yours
+- [Components](/guide/components): how to install and use the library
+- [Packages](/guide/packages): what each package is
