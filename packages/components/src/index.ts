@@ -20,6 +20,9 @@ export * from './components/atoms/button/Button.types';
 export { default as Button } from './components/atoms/button/Button.vue';
 export * from './components/atoms/error-message/ErrorMessage.types';
 export { default as ErrorMessage } from './components/atoms/error-message/ErrorMessage.vue';
+export * from './components/atoms/focal-image/FocalImage.types';
+export { default as FocalImage } from './components/atoms/focal-image/FocalImage.vue';
+export * from './components/atoms/focal-image/focal-point-of-box';
 export * from './components/atoms/icon/Icon.types';
 export { default as Icon } from './components/atoms/icon/Icon.vue';
 export * from './components/atoms/simple-term/SimpleTerm.types';
@@ -59,6 +62,8 @@ export * from './components/molecules/flip-book/FlipBook.types';
 export { default as FlipBook } from './components/molecules/flip-book/FlipBook.vue';
 export * from './components/molecules/group-cards/GroupCards.types';
 export { default as GroupCards } from './components/molecules/group-cards/GroupCards.vue';
+export * from './components/molecules/image-edit-bar/ImageEditBar.types';
+export { default as ImageEditBar } from './components/molecules/image-edit-bar/ImageEditBar.vue';
 export * from './components/molecules/line-guide/LineGuide.types';
 export { default as LineGuide } from './components/molecules/line-guide/LineGuide.vue';
 export * from './components/molecules/new-password/NewPassword.types';
@@ -89,6 +94,8 @@ export * from './components/molecules/story-card/StoryCard.types';
 export { default as StoryCard } from './components/molecules/story-card/StoryCard.vue';
 export * from './components/molecules/story-row/StoryRow.types';
 export { default as StoryRow } from './components/molecules/story-row/StoryRow.vue';
+export * from './components/molecules/thumbnail-strip/ThumbnailStrip.types';
+export { default as ThumbnailStrip } from './components/molecules/thumbnail-strip/ThumbnailStrip.vue';
 // --- Organisms ---
 export * from './components/organisms/authenticator-app/AuthenticatorApp.types';
 export { default as AuthenticatorApp } from './components/organisms/authenticator-app/AuthenticatorApp.vue';
@@ -98,6 +105,8 @@ export * from './components/organisms/content-reader/ContentReader.types';
 export { default as ContentReader } from './components/organisms/content-reader/ContentReader.vue';
 export * from './components/organisms/counter-panel/CounterPanel.types';
 export { default as CounterPanel } from './components/organisms/counter-panel/CounterPanel.vue';
+export * from './components/organisms/image-variants-viewer/ImageVariantsViewer.types';
+export { default as ImageVariantsViewer } from './components/organisms/image-variants-viewer/ImageVariantsViewer.vue';
 export * from './components/organisms/map-panel/MapPanel.types';
 export { default as MapPanel } from './components/organisms/map-panel/MapPanel.vue';
 export * from './components/organisms/scenario-section/ScenarioSection.types';
@@ -116,12 +125,15 @@ export { default as TrayBoardScreen } from './components/templates/tray-board-sc
 export * from './components/templates/use-case-view/UseCaseView.types';
 export { default as UseCaseView } from './components/templates/use-case-view/UseCaseView.vue';
 // --- Composables ---
+export * from './composables/use-image-crop';
 export * from './composables/use-print-mode';
 export * from './composables/use-simple-reading';
 export * from './composables/use-simulated-clock';
 
 // --- Utils ---
+export * from './utils/copy-image';
 export * from './utils/earcon';
+export * from './utils/image-crop';
 export * from './utils/page-flip';
 export * from './utils/print-fragment';
 export * from './utils/print-geometry';
