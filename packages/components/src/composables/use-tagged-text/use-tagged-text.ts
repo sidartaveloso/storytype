@@ -101,6 +101,24 @@ export function useTaggedText(
       record({ text: present.value.text, ranges });
     },
 
+    addPasted(pasted) {
+      const taken: TaggedRange[] = [];
+      for (const range of pasted) {
+        const fits =
+          range.start >= 0 && range.end > range.start && range.end <= present.value.text.length;
+        const fresh: TaggedRange = { ...range, id: nextRangeId() };
+        const clear = [...present.value.ranges, ...taken].every(
+          other => other.end <= fresh.start || other.start >= fresh.end || mayOverlap(fresh, other)
+        );
+        if (fits && clear) taken.push(fresh);
+      }
+      if (taken.length > 0) {
+        const ranges = [...present.value.ranges, ...taken].sort((a, b) => a.start - b.start);
+        record({ text: present.value.text, ranges });
+      }
+      return taken;
+    },
+
     undo() {
       history.value = undoEdit(history.value);
     },

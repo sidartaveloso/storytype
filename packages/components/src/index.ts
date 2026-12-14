@@ -154,6 +154,7 @@ export * from './utils/reading-focus';
 export * from './utils/simulated-product';
 export * from './utils/tab-id';
 export * from './utils/tagged-text';
+export * from './utils/tagged-text-copy';
 export * from './utils/totp';
 export * from './utils/use-case-view';
 export * from './utils/user-interaction';
