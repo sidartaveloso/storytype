@@ -52,7 +52,7 @@ export const SmallWithHiddenName: Story = {
   args: { ...toggleSwitchIconOnlyMock },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole('switch', { name: 'Show the navigation' }),
+      within(canvasElement).getByRole('switch', { name: 'Show the navigation' })
     ).toBeVisible();
   },
 };

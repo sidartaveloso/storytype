@@ -76,15 +76,23 @@
           :labels="{ navigation: text.contents }"
           @select="fromNavigation"
         >
-          <template v-if="$slots['navigation-before']" #before><slot name="navigation-before" /></template>
+          <template v-if="$slots['navigation-before']" #before
+            ><slot name="navigation-before" /></template
+          >
           <template v-if="$slots['navigation-item']" #item="slotProps">
             <slot name="navigation-item" v-bind="slotProps" />
           </template>
-          <template v-if="$slots['navigation-after']" #after><slot name="navigation-after" /></template>
+          <template v-if="$slots['navigation-after']" #after
+            ><slot name="navigation-after" /></template
+          >
         </ReaderNavigation>
       </div>
 
-      <main ref="content" class="storytype-content-reader__content" :tabindex="scrollMode === 'areas' ? 0 : undefined">
+      <main
+        ref="content"
+        class="storytype-content-reader__content"
+        :tabindex="scrollMode === 'areas' ? 0 : undefined"
+      >
         <slot name="content-before" />
 
         <template v-if="format === 'scroll'">
@@ -98,11 +106,23 @@
                 <h2 class="storytype-content-reader__item-title">{{ item.title }}</h2>
               </slot>
             </section>
-            <div v-if="guidePlace === 'inline' && item.id === current" class="storytype-content-reader__inline-guide">
-              <ReaderGuide v-bind="guideProps" @previous="step(-1)" @next="step(1)" @back="emit('guideBack')">
-                <template #title="{ item: guided }"><slot name="guide-title" :item="guided">{{ guided?.title }}</slot></template>
+            <div
+              v-if="guidePlace === 'inline' && item.id === current"
+              class="storytype-content-reader__inline-guide"
+            >
+              <ReaderGuide
+                v-bind="guideProps"
+                @previous="step(-1)"
+                @next="step(1)"
+                @back="emit('guideBack')"
+              >
+                <template #title="{ item: guided }"
+                  ><slot name="guide-title" :item="guided">{{ guided?.title }}</slot></template
+                >
                 <slot name="guide" :item="currentItem" :index="currentIndex" />
-                <template v-if="$slots['guide-footer']" #footer><slot name="guide-footer" /></template>
+                <template v-if="$slots['guide-footer']" #footer
+                  ><slot name="guide-footer" /></template
+                >
               </ReaderGuide>
             </div>
           </template>
@@ -113,7 +133,10 @@
             class="storytype-content-reader__sheets"
             :style="{ transform: sheetScale < 1 ? `scale(${sheetScale})` : undefined }"
           >
-            <article v-if="$slots.cover" class="storytype-content-reader__sheet storytype-content-reader__sheet--cover">
+            <article
+              v-if="$slots.cover"
+              class="storytype-content-reader__sheet storytype-content-reader__sheet--cover"
+            >
               <slot name="cover" />
             </article>
             <article
@@ -122,8 +145,12 @@
               class="storytype-content-reader__sheet"
               :data-reader-sheet="index"
             >
-              <div class="storytype-content-reader__sheet-content"><slot name="sheet" :index="index - 1" /></div>
-              <footer class="storytype-content-reader__sheet-footer">{{ text.sheetPosition(index, sheetCount) }}</footer>
+              <div class="storytype-content-reader__sheet-content">
+                <slot name="sheet" :index="index - 1" />
+              </div>
+              <footer class="storytype-content-reader__sheet-footer">
+                {{ text.sheetPosition(index, sheetCount) }}
+              </footer>
             </article>
           </div>
         </div>
@@ -167,7 +194,9 @@
           @back="emit('guideBack')"
           @close="sheetOpen = false"
         >
-          <template #title="{ item: guided }"><slot name="guide-title" :item="guided">{{ guided?.title }}</slot></template>
+          <template #title="{ item: guided }"
+            ><slot name="guide-title" :item="guided">{{ guided?.title }}</slot></template
+          >
           <slot name="guide" :item="currentItem" :index="currentIndex" />
           <template v-if="$slots['guide-footer']" #footer><slot name="guide-footer" /></template>
         </ReaderGuide>
@@ -183,7 +212,12 @@
     >
       {{ text.openGuide }}
     </Button>
-    <div v-if="drawerOpen && compact" class="storytype-content-reader__scrim" aria-hidden="true" @click="drawerOpen = false" />
+    <div
+      v-if="drawerOpen && compact"
+      class="storytype-content-reader__scrim"
+      aria-hidden="true"
+      @click="drawerOpen = false"
+    />
   </div>
 </template>
 
@@ -240,7 +274,9 @@ const props = withDefaults(defineProps<ContentReaderProps>(), {
 });
 const emit = defineEmits<ContentReaderEmits>();
 
-const text = computed((): ContentReaderLabels => ({ ...DEFAULT_CONTENT_READER_LABELS, ...props.labels }));
+const text = computed(
+  (): ContentReaderLabels => ({ ...DEFAULT_CONTENT_READER_LABELS, ...props.labels })
+);
 
 const root = ref<HTMLElement>();
 const top = ref<HTMLElement>();
@@ -254,22 +290,37 @@ const ownFocus = ref<string | undefined>(props.focused);
 watch(
   () => props.focused,
   id => {
-    if (id !== undefined && id !== ownFocus.value) goTo(id, 'playback', props.conductor === 'playback' ? 'nearest' : 'start');
-  },
+    if (id !== undefined && id !== ownFocus.value)
+      goTo(id, 'playback', props.conductor === 'playback' ? 'nearest' : 'start');
+  }
 );
 const current = computed(() => ownFocus.value ?? props.items[0]?.id);
-const currentIndex = computed(() => Math.max(0, props.items.findIndex(item => item.id === current.value)));
+const currentIndex = computed(() =>
+  Math.max(
+    0,
+    props.items.findIndex(item => item.id === current.value)
+  )
+);
 const currentItem = computed(() => props.items[currentIndex.value]);
 
 const simpleReading = ref(props.simpleReading);
-watch(() => props.simpleReading, on => (simpleReading.value = on));
+watch(
+  () => props.simpleReading,
+  on => (simpleReading.value = on)
+);
 provideSimpleReading(simpleReading);
 
 const guideVisible = ref(props.guideVisible);
-watch(() => props.guideVisible, on => (guideVisible.value = on));
+watch(
+  () => props.guideVisible,
+  on => (guideVisible.value = on)
+);
 
 const navigationVisible = ref(props.navigationVisible);
-watch(() => props.navigationVisible, on => (navigationVisible.value = on));
+watch(
+  () => props.navigationVisible,
+  on => (navigationVisible.value = on)
+);
 
 function setSimpleReading(on: boolean): void {
   simpleReading.value = on;
@@ -321,12 +372,14 @@ const guideProps = computed(
       close: text.value.close,
       back: text.value.back,
     },
-  }),
+  })
 );
 
 // --- Focus: who moves it and where the reading goes.
 
-const conductedByPlayback = computed(() => props.conductor === 'playback' || props.format === 'audio');
+const conductedByPlayback = computed(
+  () => props.conductor === 'playback' || props.format === 'audio'
+);
 
 /** What moved the focus last: at the end of the page, a chosen item keeps it. */
 let lastCause: ContentReaderFocusCause = 'reading';
@@ -340,7 +393,11 @@ function setFocus(id: string, cause: ContentReaderFocusCause): void {
 }
 
 /** Takes the reader to an item: focus, scroll and, in the audio, the point where it starts. */
-function goTo(id: string, cause: ContentReaderFocusCause, block: 'start' | 'nearest' = 'start'): void {
+function goTo(
+  id: string,
+  cause: ContentReaderFocusCause,
+  block: 'start' | 'nearest' = 'start'
+): void {
   if (!props.items.some(item => item.id === id)) return;
   setFocus(id, cause);
   if (props.format === 'audio') {
@@ -355,7 +412,7 @@ function step(direction: -1 | 1): void {
   const next = neighbourOf(
     props.items.map(item => item.id),
     current.value,
-    direction,
+    direction
   );
   if (next) goTo(next, 'guide');
 }
@@ -369,7 +426,8 @@ function fromNavigation(id: string): void {
 function fromContent(event: MouseEvent): void {
   if (props.format === 'audio') return;
   const target = event.target as Element | null;
-  if (!target || target.closest('a, button, input, select, textarea, summary, [role="button"]')) return;
+  if (!target || target.closest('a, button, input, select, textarea, summary, [role="button"]'))
+    return;
   if (globalThis.getSelection?.()?.toString()) return;
   const id = target.closest<HTMLElement>('[data-reader-item]')?.dataset.readerItem;
   if (!id) return;
@@ -392,7 +450,9 @@ function areasScroll(): boolean {
 }
 
 function anchorOf(id: string): HTMLElement | null {
-  return content.value?.querySelector<HTMLElement>(`[data-reader-item="${CSS.escape(id)}"]`) ?? null;
+  return (
+    content.value?.querySelector<HTMLElement>(`[data-reader-item="${CSS.escape(id)}"]`) ?? null
+  );
 }
 
 /** Scrolls to an item and lets the reading-following rest until the scroll ends. */
@@ -455,7 +515,9 @@ const initialTime = ref(0);
 
 function fromTime(seconds: number): void {
   time.value = seconds;
-  const timed = props.items.flatMap(item => (item.start === undefined ? [] : [{ id: item.id, start: item.start }]));
+  const timed = props.items.flatMap(item =>
+    item.start === undefined ? [] : [{ id: item.id, start: item.start }]
+  );
   const id = itemAtTime(timed, seconds);
   if (id) setFocus(id, 'playback');
 }
@@ -500,7 +562,7 @@ const address = computed(() =>
     guide: guideVisible.value,
     simple: simpleReading.value,
     time: props.format === 'audio' ? time.value : undefined,
-  }),
+  })
 );
 
 watch(address, value => {
@@ -508,7 +570,8 @@ watch(address, value => {
   clearTimeout(addressTimer);
   addressTimer = setTimeout(() => {
     const hash = value ? `#${value}` : '';
-    if (location.hash !== hash) history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
+    if (location.hash !== hash)
+      history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
   }, 400);
 });
 
@@ -549,7 +612,8 @@ onMounted(() => {
   content.value?.addEventListener('scrollend', onScrollEnd);
 
   if (props.syncAddress) restoreAddress();
-  else if (props.focused && props.focused !== props.items[0]?.id) nextTick(() => scrollToItem(props.focused ?? '', 'start'));
+  else if (props.focused && props.focused !== props.items[0]?.id)
+    nextTick(() => scrollToItem(props.focused ?? '', 'start'));
 });
 
 onBeforeUnmount(() => {

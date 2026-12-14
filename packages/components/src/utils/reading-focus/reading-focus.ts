@@ -1,4 +1,10 @@
-import type { ItemBox, ReaderAddress, ReadingLine, ReadingView, TimedItem } from './reading-focus.types';
+import type {
+  ItemBox,
+  ReaderAddress,
+  ReadingLine,
+  ReadingView,
+  TimedItem,
+} from './reading-focus.types';
 
 /**
  * The item being read: the last one whose top already crossed the reading
@@ -8,7 +14,7 @@ import type { ItemBox, ReaderAddress, ReadingLine, ReadingView, TimedItem } from
  */
 export function itemOnReadingLine(
   boxes: readonly ItemBox[],
-  reading: ReadingLine,
+  reading: ReadingLine
 ): string | undefined {
   if (boxes.length === 0) return undefined;
   if (reading.atEnd) {
@@ -51,7 +57,7 @@ export function readingLineWhileScrolling(
   visibleBottom: number,
   scrollTop: number,
   maxScroll: number,
-  ratio = 0.35,
+  ratio = 0.35
 ): number {
   const rest = readingLineOf(visibleBottom - visibleTop, 0, ratio) + visibleTop;
   if (maxScroll <= 0) return rest;
@@ -78,7 +84,7 @@ export function itemInFocusWhileReading(view: ReadingView): string | undefined {
     view.visibleBottom,
     view.scrollTop,
     view.scrollHeight - view.clientHeight,
-    view.ratio,
+    view.ratio
   );
   return itemOnReadingLine(view.boxes, {
     line,
@@ -94,7 +100,7 @@ export function reachedEnd(
   scrollTop: number,
   clientHeight: number,
   scrollHeight: number,
-  slack = 2,
+  slack = 2
 ): boolean {
   return scrollHeight > clientHeight && scrollTop + clientHeight >= scrollHeight - slack;
 }
@@ -118,7 +124,7 @@ export function itemAtTime(items: readonly TimedItem[], time: number): string | 
 export function neighbourOf(
   ids: readonly string[],
   id: string | undefined,
-  step: -1 | 1,
+  step: -1 | 1
 ): string | undefined {
   const index = id === undefined ? -1 : ids.indexOf(id);
   if (index < 0) return step === 1 ? ids[0] : undefined;

@@ -1,0 +1,61 @@
+/*
+ * The colours of the use case view. Declared with `:where(:root)`, so any
+ * page overrides them with a plain `:root { --storytype-uc-primary: … }`.
+ */
+:where(:root) {
+  --storytype-uc-background: #f6f4ef;
+  --storytype-uc-surface: #ffffff;
+  --storytype-uc-soft: #efece5;
+  --storytype-uc-text: #17151f;
+  --storytype-uc-muted: #5d5967;
+  --storytype-uc-line: #dcd8cf;
+  --storytype-uc-primary: #4b3ad1;
+  --storytype-uc-primary-soft: #ebe8fb;
+  --storytype-uc-done: #1d7748;
+  --storytype-uc-done-soft: #dcf1e5;
+  --storytype-uc-ongoing: #94590a;
+  --storytype-uc-ongoing-soft: #fbeed5;
+  --storytype-uc-alert: #b3125a;
+  --storytype-uc-evidence: #1a7f37;
+  --storytype-uc-font:
+    'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --storytype-uc-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root) {
+    --storytype-uc-background: #131219;
+    --storytype-uc-surface: #1d1b25;
+    --storytype-uc-soft: #24212e;
+    --storytype-uc-text: #eceaf3;
+    --storytype-uc-muted: #a8a4b6;
+    --storytype-uc-line: #322f3d;
+    --storytype-uc-primary: #a99dff;
+    --storytype-uc-primary-soft: #2a2552;
+    --storytype-uc-done: #4cc28a;
+    --storytype-uc-done-soft: #173a2a;
+    --storytype-uc-ongoing: #e2a744;
+    --storytype-uc-ongoing-soft: #3d2f12;
+    --storytype-uc-alert: #ff86b8;
+  }
+}
+
+/* Text for screen readers only. */
+.storytype-uc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Headings as the browser draws them, whatever the page around has set for
+ * h1–h4 (the Quasar typography, for instance). Each component sets the size.
+ */
+.storytype-uc-heading {
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: normal;
+}

@@ -37,7 +37,8 @@ function mountScroll(props: Record<string, unknown> = {}) {
         h('h2', item.title),
         h(SimpleTerm, { term: `the Party of ${item.id}`, simple: `you in ${item.id}` }),
       ],
-      guide: ({ item }: { item?: { subtitle?: string } }) => h('p', { class: 'explanation' }, item?.subtitle),
+      guide: ({ item }: { item?: { subtitle?: string } }) =>
+        h('p', { class: 'explanation' }, item?.subtitle),
     },
     attachTo: document.body,
   });
@@ -105,10 +106,17 @@ describe('ContentReader', () => {
 
   it('follows the reading: the item whose top crossed the reading line', async () => {
     const wrapper = mountScroll();
-    const tops: Record<string, number> = { scope: -500, payment: -100, ownership: 200, secrecy: 600, ending: 900 };
+    const tops: Record<string, number> = {
+      scope: -500,
+      payment: -100,
+      ownership: 200,
+      secrecy: 600,
+      ending: 900,
+    };
     for (const section of wrapper.findAll('[data-reader-item]')) {
       const id = section.attributes('data-reader-item') ?? '';
-      section.element.getBoundingClientRect = () => ({ top: tops[id] ?? 0, bottom: (tops[id] ?? 0) + 300 }) as DOMRect;
+      section.element.getBoundingClientRect = () =>
+        ({ top: tops[id] ?? 0, bottom: (tops[id] ?? 0) + 300 }) as DOMRect;
     }
     window.dispatchEvent(new Event('scroll'));
     expect(wrapper.emitted('focus')).toEqual([['ownership', 'reading']]);
@@ -119,11 +127,21 @@ describe('ContentReader', () => {
     const wrapper = mountScroll();
     const page = document.scrollingElement ?? document.documentElement;
     Object.defineProperty(page, 'scrollHeight', { configurable: true, value: 2000 });
-    Object.defineProperty(page, 'scrollTop', { configurable: true, value: 2000 - window.innerHeight });
-    const tops: Record<string, number> = { scope: -900, payment: -600, ownership: -300, secrecy: 120, ending: 500 };
+    Object.defineProperty(page, 'scrollTop', {
+      configurable: true,
+      value: 2000 - window.innerHeight,
+    });
+    const tops: Record<string, number> = {
+      scope: -900,
+      payment: -600,
+      ownership: -300,
+      secrecy: 120,
+      ending: 500,
+    };
     for (const section of wrapper.findAll('[data-reader-item]')) {
       const id = section.attributes('data-reader-item') ?? '';
-      section.element.getBoundingClientRect = () => ({ top: tops[id] ?? 0, bottom: (tops[id] ?? 0) + 200 }) as DOMRect;
+      section.element.getBoundingClientRect = () =>
+        ({ top: tops[id] ?? 0, bottom: (tops[id] ?? 0) + 200 }) as DOMRect;
     }
     await wrapper.find('[data-reader-item="secrecy"] h2').trigger('click');
     vi.useFakeTimers();
