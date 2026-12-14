@@ -1,3 +1,12 @@
+# [1.1.0](https://github.com/sidartaveloso/storytype/compare/release-v1.0.0...release-v1.1.0) (2026-12-14)
+
+
+### Features
+
+* **components:** átomo de imagem com ponto focal e visualizador com zoom, variações e edição (task-034) ([7be34bb](https://github.com/sidartaveloso/storytype/commit/7be34bb41280cefd17f9b7af4c8ddd89b9fbb7fd))
+* **components:** elenco de filósofos no exemplo da visão dos casos de uso (task-031) ([b4c8b1d](https://github.com/sidartaveloso/storytype/commit/b4c8b1d80fee7cbd3202df0a660901614090e5af))
+* **components:** visão dos casos de uso em componentes Vue (task-031) ([81cf6bd](https://github.com/sidartaveloso/storytype/commit/81cf6bd15f6ddbf5362d1545640dea7e276d0a60))
+
 # 1.0.0 (2026-12-13)
 
 
