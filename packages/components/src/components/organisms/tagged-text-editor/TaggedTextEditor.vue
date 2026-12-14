@@ -178,6 +178,7 @@ import {
   type TextAnchor,
   type TextSection,
   type TextSpan,
+  widerSelection,
 } from '../../../utils/tagged-text';
 import { clipboardContent, parseDataClip } from '../../../utils/tagged-text-copy/tagged-text-copy';
 import {
@@ -819,6 +820,23 @@ function goToSuggestion(direction: 1 | -1) {
 const hasNoModifier = (event: KeyboardEvent): boolean =>
   !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
 
+/**
+ * Select all, by steps: the tag the cursor is in, then the tag that holds it,
+ * and only then, as the browser does, the whole text.
+ */
+function selectWider(event: KeyboardEvent) {
+  const area = areaRef.value;
+  if (!area) return;
+  const wider = widerSelection(props.ranges, selection.value, props.text.length);
+  event.preventDefault();
+  area.setSelectionRange(wider.start, wider.end);
+  readSelection();
+  const range = props.ranges.find(r => r.start === wider.start && r.end === wider.end);
+  if (range !== undefined && wider.end - wider.start < props.text.length) {
+    announce(text.value.selectedTag(describe(range)));
+  }
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (event.isComposing) return;
   const keys = shortcuts.value;
@@ -831,6 +849,8 @@ function onKeydown(event: KeyboardEvent) {
   } else if (matchesShortcut(event, keys.redo)) {
     event.preventDefault();
     emit('redo');
+  } else if (matchesShortcut(event, keys.selectAll)) {
+    selectWider(event);
   } else if (matchesShortcut(event, keys.nextSuggestion)) {
     event.preventDefault();
     goToSuggestion(1);
