@@ -18,7 +18,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sidartaveloso/storytype.git",
+    "url": "git+https://github.com/sidartaveloso/storytype.git",
     "directory": "packages/components"
   },
   "bugs": {
