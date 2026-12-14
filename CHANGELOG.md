@@ -1,3 +1,13 @@
+# [1.2.0](https://github.com/sidartaveloso/storytype/compare/release-v1.1.0...release-v1.2.0) (2026-12-14)
+
+
+### Features
+
+* **components:** a calha do editor vem ao rolar, empurrando o texto, no celular (task-036) ([bc6a5e8](https://github.com/sidartaveloso/storytype/commit/bc6a5e87a73426d956e60286ef4e421c50a9be67))
+* **components:** editor base de texto com tags, com folha, caixa de tag e calha (task-036) ([b5e125d](https://github.com/sidartaveloso/storytype/commit/b5e125de40f72026c0276f0699f19d16616add6c))
+* **components:** evidências da visão dos casos de uso no visualizador de imagem (task-034) ([80635e3](https://github.com/sidartaveloso/storytype/commit/80635e3139aa9edd253b1f6e96f408618f6df9dc))
+* **components:** o visualizador de imagem pode desligar as variações; as evidências abrem sem elas (task-034) ([86152f3](https://github.com/sidartaveloso/storytype/commit/86152f327d4fefbe36c04eb9b4c3c99d7452b146))
+
 # [1.1.0](https://github.com/sidartaveloso/storytype/compare/release-v1.0.0...release-v1.1.0) (2026-12-14)
 
 
