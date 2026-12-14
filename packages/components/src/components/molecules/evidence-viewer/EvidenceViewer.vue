@@ -9,40 +9,22 @@
       :aria-label="heading"
       @click.self="close"
     >
-      <figure>
-        <div class="storytype-evidence-viewer__frame">
-          <img
-            :src="current.src"
-            :alt="`${current.station}. ${current.label}, ${storyId}: ${current.caption}`"
-          />
-        </div>
-        <figcaption>
-          <strong>{{ heading }}</strong><br />{{ current.caption }}<br />
-          <span class="storytype-evidence-viewer__source"
-            >{{ text.evidenceSource(current.source, generatedAt, commit) }}</span
-          >
-        </figcaption>
-      </figure>
-      <button
-        type="button"
-        class="storytype-evidence-viewer__arrow storytype-evidence-viewer__arrow--previous"
-        :aria-label="text.previousStation"
-        :title="text.previousStation"
-        :disabled="index <= 0"
-        @click="move(-1)"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        class="storytype-evidence-viewer__arrow storytype-evidence-viewer__arrow--next"
-        :aria-label="text.nextStation"
-        :title="text.nextStation"
-        :disabled="index >= evidences.length - 1"
-        @click="move(1)"
-      >
-        ›
-      </button>
+      <!--
+        The captures of the story are ONE collection of the image viewer: it
+        walks them (strip, arrows, keys), names them and zooms. Nothing of that
+        is drawn again here. No variants by default: a capture is read whole.
+      -->
+      <ImageVariantsViewer
+        v-model:index="index"
+        class="storytype-evidence-viewer__viewer"
+        :images="images"
+        :title="current.caption"
+        :tags="tags"
+        :labels="imageViewerLabels"
+        :layout="layout"
+        :variants="variants"
+        height="100%"
+      />
       <button
         ref="closeButton"
         type="button"
@@ -61,10 +43,15 @@
 import '../../../utils/use-case-view/use-case-theme.css';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useCaseLabels } from '../../../utils/use-case-view/use-case-view';
+import type { ViewerImage } from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
+import ImageVariantsViewer from '../../organisms/image-variants-viewer/ImageVariantsViewer.vue';
 import type { EvidenceViewerProps } from './EvidenceViewer.types';
 
 const props = withDefaults(defineProps<Omit<EvidenceViewerProps, 'open' | 'index'>>(), {
   labels: undefined,
+  imageViewerLabels: undefined,
+  layout: 'focus-side',
+  variants: false,
   teleportTo: 'body',
 });
 
@@ -78,40 +65,52 @@ const heading = computed(() =>
   current.value ? `${current.value.station}. ${current.value.label} · ${props.storyId}` : ''
 );
 
+/** One image per station: its name on the chip and under the thumbnail, and what matters in it. */
+const images = computed((): ViewerImage[] =>
+  props.evidences.map(evidence => ({
+    id: `${props.storyId}-${evidence.station}`,
+    src: evidence.src,
+    label: `${evidence.station}. ${evidence.label}`,
+    caption: `${evidence.station}. ${evidence.label}`,
+    ...(evidence.focalPoint ? { focalPoint: { ...evidence.focalPoint } } : {}),
+  }))
+);
+
+/** The story and where the capture in view came from, as the chips of the header. */
+const tags = computed(() =>
+  current.value
+    ? [
+        props.storyId,
+        text.value.evidenceSource(current.value.source, props.generatedAt, props.commit),
+      ]
+    : []
+);
+
 const close = () => {
   open.value = false;
 };
 
-const move = (by: number) => {
-  const target = index.value + by;
-  if (target >= 0 && target < props.evidences.length) index.value = target;
-};
-
 const onKey = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') close();
-  else if (event.key === 'ArrowRight') move(1);
-  else if (event.key === 'ArrowLeft') move(-1);
+  // In full screen, Esc leaves the full screen; the next one closes.
+  if (event.key === 'Escape' && !document.fullscreenElement) close();
 };
 
 /** Where the focus was before opening, to give it back on close. */
 let before: Element | null = null;
 
 watch(
-  () => [open.value, index.value] as const,
-  async ([isOpen], previous) => {
-    const wasOpen = previous?.[0] ?? false;
+  open,
+  async (isOpen, wasOpen) => {
     if (isOpen && !wasOpen) {
       before = document.activeElement;
       document.addEventListener('keydown', onKey);
+      await nextTick();
+      closeButton.value?.focus();
     }
     if (!isOpen && wasOpen) {
       document.removeEventListener('keydown', onKey);
       if (before instanceof HTMLElement) before.focus();
       before = null;
-    }
-    if (isOpen) {
-      await nextTick();
-      closeButton.value?.focus();
     }
   },
   { immediate: true }
@@ -129,95 +128,33 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
   display: grid;
   place-items: center;
   background: #0d1117;
-  padding: 16px 72px;
+  /* Room at the right for the close button. */
+  padding: 16px 64px;
   font-family: var(--storytype-uc-font);
   line-height: 1.5;
 }
 
-figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: min(1280px, 100%);
-  max-height: calc(100vh - 32px);
-  color: #fff;
-}
-
-.storytype-evidence-viewer__frame {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  min-height: 0;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-  max-height: calc(100vh - 170px);
-  width: auto;
-  height: auto;
+/* The image viewer is the whole screen of the evidence. */
+.storytype-evidence-viewer__viewer {
+  width: min(1440px, 100%);
   border-radius: 8px;
 }
 
-figcaption {
-  align-self: stretch;
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 1.45;
-  max-height: 110px;
-  overflow: auto;
-}
-
-.storytype-evidence-viewer__source {
-  font:
-    13px ui-monospace,
-    monospace;
-  opacity: 0.75;
-}
-
-.storytype-evidence-viewer__arrow,
 .storytype-evidence-viewer__close {
   position: fixed;
-  border-radius: 50%;
-  border: 1px solid #fff6;
-  background: #ffffff26;
-  color: #fff;
-  cursor: pointer;
-}
-
-.storytype-evidence-viewer__arrow:hover,
-.storytype-evidence-viewer__close:hover {
-  background: #ffffff4d;
-}
-
-.storytype-evidence-viewer__arrow {
-  top: 50%;
-  transform: translateY(-50%);
-  width: 52px;
-  height: 52px;
-  font: 600 26px / 1 system-ui;
-  display: grid;
-  place-items: center;
-}
-
-.storytype-evidence-viewer__arrow:disabled {
-  visibility: hidden;
-}
-
-.storytype-evidence-viewer__arrow--previous {
-  left: 12px;
-}
-
-.storytype-evidence-viewer__arrow--next {
-  right: 12px;
-}
-
-.storytype-evidence-viewer__close {
   top: 12px;
   right: 12px;
   width: 40px;
   height: 40px;
+  border-radius: 50%;
+  border: 1px solid #fff6;
+  background: #ffffff26;
+  color: #fff;
   font: 600 20px / 1 system-ui;
+  cursor: pointer;
+}
+
+.storytype-evidence-viewer__close:hover {
+  background: #ffffff4d;
 }
 </style>

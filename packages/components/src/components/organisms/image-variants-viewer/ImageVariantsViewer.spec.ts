@@ -1819,4 +1819,31 @@ describe('ImageVariantsViewer — variants as data', () => {
     await wrapper.setProps({ layout: 'gallery' });
     expect(wrapper.findAll('[data-cell]')).toHaveLength(4);
   });
+
+  it('variants: false turns them off: the whole picture, no strip of variants, no gallery', async () => {
+    const wrapper = mountViewer({ variants: false });
+
+    expect(wrapper.find(VARIANTS_STRIP).exists()).toBe(false);
+    expect(wrapper.find('[data-layout="gallery"]').exists()).toBe(false);
+    expect(wrapper.findAll('[data-layout]').map(b => b.attributes('data-layout'))).toEqual(
+      LAYOUT_OPTIONS.filter(l => l !== 'gallery')
+    );
+
+    // asked for the gallery, it opens on the focus: one picture has nothing to compare
+    await wrapper.setProps({ layout: 'gallery' });
+    expect(wrapper.findAll('[data-cell]')).toHaveLength(0);
+    expect(wrapper.find('[data-layout="focus"]').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('a single declared variant also leaves the gallery out of the picker', () => {
+    const wrapper = mountViewer({ variants: [{ id: 'whole', framing: 'whole' }] });
+    expect(wrapper.find('[data-layout="gallery"]').exists()).toBe(false);
+  });
+
+  it('the gallery comes back when the variants are turned on again', async () => {
+    const wrapper = mountViewer({ variants: false });
+    await wrapper.setProps({ variants: undefined });
+    expect(wrapper.find('[data-layout="gallery"]').exists()).toBe(true);
+    expect(variantTabs(wrapper)).toHaveLength(DEFAULT_VARIANTS.length);
+  });
 });

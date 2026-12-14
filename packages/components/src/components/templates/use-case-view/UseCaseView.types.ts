@@ -3,6 +3,7 @@ import type {
   UseCaseLabels,
   UseCaseViewData,
 } from '../../../utils/use-case-view/use-case-view.types';
+import type { ImageVariantsViewerPartialLabels } from '../../organisms/image-variants-viewer/ImageVariantsViewer.types';
 
 /**
  * UseCaseView — the whole use case view of a system, mounted from one
@@ -23,6 +24,8 @@ export interface UseCaseViewModels {}
 export interface UseCaseViewProps {
   data: UseCaseViewData;
   labels?: Partial<UseCaseLabels>;
+  /** The texts of the image viewer that enlarges the evidence. Default English. */
+  imageViewerLabels?: ImageVariantsViewerPartialLabels;
   /** The id of the badge that marks a chip (~, dashed) and is counted on the map. */
   markedBadge?: string;
   /** How long the evidence trail waits before moving to a neighbour story (ms). Default 450. */

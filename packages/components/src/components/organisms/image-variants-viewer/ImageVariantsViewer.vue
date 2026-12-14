@@ -87,7 +87,7 @@
           :aria-label="text.layoutGroup"
         >
           <button
-            v-for="option in LAYOUT_OPTIONS"
+            v-for="option in layoutOptions"
             :key="option"
             type="button"
             class="storytype-image-variants-viewer__layout"
@@ -432,6 +432,7 @@ import {
   IMAGE_FILTERS,
   LAYOUT_OPTIONS,
   mergeLabels,
+  NO_VARIANTS,
   OVERLAY_AUTO_HIDE_MS,
   radiusToZoom,
   SWAP_MAX_WAIT_MS,
@@ -470,10 +471,23 @@ const text = computed(() => mergeLabels(props.labels));
 
 // ─── Variants: data, declared by whoever uses the component ─────────────────
 
-/** An empty list counts as absent: there is always at least one variant. */
-const variantList = computed<readonly ImageVariant[]>(() =>
-  props.variants && props.variants.length > 0 ? props.variants : DEFAULT_VARIANTS
+/**
+ * An empty list counts as absent: there is always at least one variant.
+ * `false` turns them off: the whole picture only.
+ */
+const variantList = computed<readonly ImageVariant[]>(() => {
+  if (props.variants === false) return NO_VARIANTS;
+  return props.variants && props.variants.length > 0 ? props.variants : DEFAULT_VARIANTS;
+});
+
+/** The gallery lays the variants side by side: with a single one there is nothing to compare. */
+const layoutOptions = computed<readonly ViewerLayout[]>(() =>
+  variantList.value.length > 1 ? LAYOUT_OPTIONS : LAYOUT_OPTIONS.filter(l => l !== 'gallery')
 );
+
+function availableLayout(layout: ViewerLayout): ViewerLayout {
+  return layoutOptions.value.includes(layout) ? layout : 'focus';
+}
 
 /**
  * The variant the viewer rests on: the first one. Restore goes back to it, a
@@ -719,14 +733,18 @@ watch(filter, v => emit('update:filter', v));
 
 // ─── Layout: the prop sets the initial one, the picker changes it at runtime ─
 
-const currentLayout = ref<ViewerLayout>(props.layout);
+const currentLayout = ref<ViewerLayout>(availableLayout(props.layout));
 
 watch(
   () => props.layout,
   layout => {
-    currentLayout.value = layout;
+    currentLayout.value = availableLayout(layout);
   }
 );
+
+watch(layoutOptions, () => {
+  currentLayout.value = availableLayout(currentLayout.value);
+});
 
 function selectLayout(layout: ViewerLayout) {
   if (layout === currentLayout.value) return;
