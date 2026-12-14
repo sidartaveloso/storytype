@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/sidartaveloso/storytype/compare/release-v1.3.0...release-v1.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **cli:** o bin e o repositório dos pacotes na forma que o npm publica, sem aviso de correção no release (task-043) ([034062d](https://github.com/sidartaveloso/storytype/commit/034062d99bfedc650ecceffe013015df4438639d))
+
 # [1.3.0](https://github.com/sidartaveloso/storytype/compare/release-v1.2.0...release-v1.3.0) (2026-12-14)
 
 
