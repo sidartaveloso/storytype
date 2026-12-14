@@ -133,7 +133,8 @@ export const INTENT_TEXT_EDITOR_LABELS: IntentTextEditorLabels = {
   refusal: (attempt, reason) => `Could not ${attempt}. ${reason}`,
   closeRefusal: 'Close',
   notices: 'Notices of the document',
-  editor: {},
+  // In this editor the chips of the gutter are the parts of the document.
+  editor: { gutter: { sections: 'Parts of the document' } },
 };
 
 /** The same texts in Brazilian Portuguese, ready to pass as `labels`. */
@@ -172,5 +173,8 @@ export const INTENT_TEXT_EDITOR_LABELS_PT_BR: IntentTextEditorLabels = {
   refusal: (attempt, reason) => `Não deu para ${attempt}. ${reason}`,
   closeRefusal: 'Fechar',
   notices: 'Avisos do documento',
-  editor: TAGGED_TEXT_EDITOR_LABELS_PT_BR,
+  editor: {
+    ...TAGGED_TEXT_EDITOR_LABELS_PT_BR,
+    gutter: { ...TAGGED_TEXT_EDITOR_LABELS_PT_BR.gutter, sections: 'Partes do documento' },
+  },
 };

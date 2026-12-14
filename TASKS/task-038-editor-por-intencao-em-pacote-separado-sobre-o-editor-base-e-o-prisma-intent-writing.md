@@ -30,6 +30,15 @@ Pedido de Sidarta Veloso (2026-12-14), para depois da task do editor base. Uma c
 - As partes do modelo que o texto não tem não têm lugar na calha: ficam numa lista abaixo do texto, junto da recusa.
 - As stories ficam no Storybook do `@storytype/components`, que lê a pasta do pacote; o components não ganhou dependência.
 
+### Documentação no Storybook (2026-12-14, depois da integração)
+
+- A página Docs passou a dizer como instalar e usar o pacote (os dois CSS, a sessão num `shallowRef`), com as tabelas do que a sessão mostra e de qual operação cada ação vira, e como o id da tag é montado.
+- Story `Responsive` (§9.6 do padrão), com o utilitário do Storybook do components.
+- O componente entrou na prateleira da introdução, que passou a ler também `packages/intent-editor/src/components`.
+- Controles: `session`, `tagFor`, `labels` e `shortcuts` sem controle (valores com métodos ou funções); `gutter` e `gutterReveal` com as opções.
+- A calha se chama "Parts of the document" / "Partes do documento" para o leitor de tela, em vez de "Sections".
+- O typecheck do components resolve `@storytype/components` pela fonte, porque a introdução agora importa as stories do pacote novo.
+
 ### O que ficou de fora
 
 - Abrir uma parte em volta de um trecho (`envolver`), dúvidas, pareceres e as portas da sessão.
@@ -45,7 +54,7 @@ Pedido de Sidarta Veloso (2026-12-14), para depois da task do editor base. Uma c
 
 ### Conferido
 
-- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (specs do pacote: 51; stories no Chromium com axe: 453, com as 13 novas), `biome format` e `padroes nomes-vedados --ci`.
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test` (specs do pacote: 51; stories no Chromium com axe: 456, com as 14 do pacote), `biome format` e `padroes nomes-vedados --ci`.
 
 - Depende da task-036 (editor base). Só registrada em 2026-12-14; não começar sem Sidarta Veloso pedir.
 - As camadas especializadas de cada domínio ficam nos projetos por enquanto.
