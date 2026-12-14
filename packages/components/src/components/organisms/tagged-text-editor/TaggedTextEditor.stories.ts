@@ -114,7 +114,12 @@ const meta: Meta<typeof TaggedTextEditor> = {
           'does not take goes back to what it was. How each type of tag is drawn comes from ' +
           'outside, in `tagStyles` (colour, line, and stretch or block with a chip), and never ' +
           'rests on colour alone: a marked tag has a full line and a fill, a suggestion is ' +
-          'dotted and unfilled. In these stories the state is kept by `useTaggedText`.',
+          'dotted and unfilled. The gutter at the left (`gutter`: paragraphs, lines or none) ' +
+          'numbers the text and starts each section; `gutterReveal` says when it shows: ' +
+          '`always` beside the text, or `on-scroll`, where the text takes the whole width and a ' +
+          'scroll brings the gutter in, pushing the text with it without breaking its lines, ' +
+          'until `gutterHideDelay` passes. `auto`, the default, is `on-scroll` on a narrow ' +
+          'editor. In these stories the state is kept by `useTaggedText`.',
       },
     },
   },
