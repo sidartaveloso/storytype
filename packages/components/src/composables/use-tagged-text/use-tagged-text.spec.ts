@@ -110,6 +110,21 @@ describe('useTaggedText', () => {
     expect(doc.canUndo.value).toBe(false);
   });
 
+  it('takes the pasted tags with new ids, and leaves out the ones that would overlap', () => {
+    const doc = start();
+    const taken = doc.addPasted([
+      { id: 'copied-1', start: 21, end: 33, type: 'thing' },
+      { id: 'copied-2', start: 5, end: 12, type: 'person' },
+      { id: 'copied-3', start: 40, end: 99, type: 'date' },
+    ]);
+    expect(taken).toHaveLength(1);
+    expect(taken[0]?.id).not.toBe('copied-1');
+    expect(doc.ranges.value.map(range => range.type)).toEqual(['person', 'thing', 'date']);
+    doc.undo();
+    expect(doc.ranges.value).toEqual([NAME, TIME]);
+    expect(doc.addPasted([])).toEqual([]);
+  });
+
   it('starts over with a clean history', () => {
     const doc = start();
     doc.tag({ start: 21, end: 34 }, 'place');

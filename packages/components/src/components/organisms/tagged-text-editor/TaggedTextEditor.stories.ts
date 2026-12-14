@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
-import { expect, fireEvent, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ref } from 'vue';
 import { responsive } from '../../../../.storybook/responsive';
 import { useTaggedText } from '../../../composables/use-tagged-text';
 import type { TaggedRange } from '../../../utils/tagged-text';
+import { TAGGED_TEXT_MIME } from '../../../utils/tagged-text-copy';
+import ToggleSwitch from '../../atoms/toggle-switch/ToggleSwitch.vue';
 import DocumentSheet from '../../templates/document-sheet/DocumentSheet.vue';
 import {
   generateMockData,
@@ -66,6 +68,7 @@ const renderEditor = (args: TaggedTextEditorProps, host: HostOptions = {}) => ({
       ranges: state.ranges,
       onEdit,
       onTag,
+      onPasteTags: (pasted: readonly TaggedRange[]) => state.addPasted(pasted),
       onAccept: (range: TaggedRange) => state.accept(range.id),
       onDismiss: (range: TaggedRange) => state.remove(range.id),
       undo: state.undo,
@@ -83,6 +86,7 @@ const renderEditor = (args: TaggedTextEditorProps, host: HostOptions = {}) => ({
       @tag="onTag"
       @accept="onAccept"
       @dismiss="onDismiss"
+      @paste-tags="onPasteTags"
       @undo="undo"
       @redo="redo"
     />
@@ -119,7 +123,10 @@ const meta: Meta<typeof TaggedTextEditor> = {
           '`always` beside the text, or `on-scroll`, where the text takes the whole width and a ' +
           'scroll brings the gutter in, pushing the text with it without breaking its lines, ' +
           'until `gutterHideDelay` passes. `auto`, the default, is `on-scroll` on a narrow ' +
-          'editor. In these stories the state is kept by `useTaggedText`.',
+          'editor. Two controls apart: `showMarkers` draws the tags or lets the text read ' +
+          'clean, and `copyMarkers` makes a copy take them along, in the formats of ' +
+          '`copyFormats` (bracketed, HTML, data to paste back as tags with `paste-tags`). ' +
+          'In these stories the state is kept by `useTaggedText`.',
       },
     },
   },
@@ -445,6 +452,115 @@ export const GutterOnScroll: Story = {
     await waitFor(() =>
       expect(root.querySelector('[data-range="decision-1"]')).toHaveClass(`${P}__block--current`)
     );
+  },
+};
+
+/** A clipboard event as the browser makes it; what the editor writes stays in `written`. */
+function clipboardEvent(type: 'copy' | 'paste', given: Record<string, string> = {}) {
+  const written: Record<string, string> = {};
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
+    value: {
+      setData: (format: string, value: string) => {
+        written[format] = value;
+      },
+      getData: (format: string) => given[format] ?? '',
+    },
+  });
+  return { event, written };
+}
+
+/**
+ * Copy and markers — two controls apart, kept by the host (here, two
+ * switches above the text). "Show the tags" draws the tags or lets the text
+ * read clean. "Copy with the tags" makes a copy take them along, in the
+ * formats of `copyFormats`: `[Person: Mara Voss]` as plain text, the drawing as
+ * HTML, and the data another editor pastes back as tags; without it, only the
+ * plain text goes.
+ */
+export const CopyAndMarkers: Story = {
+  name: 'Copy and markers',
+  render: args => ({
+    components: { TaggedTextEditor, ToggleSwitch },
+    setup: () => {
+      const state = useTaggedText(
+        { text: args.text, ranges: args.ranges ?? [] },
+        {
+          mayOverlap: (added, existing) =>
+            added.type === 'decision' || existing.type === 'decision',
+        }
+      );
+      return {
+        args,
+        state,
+        text: state.text,
+        ranges: state.ranges,
+        show: ref(true),
+        copyWith: ref(true),
+      };
+    },
+    template: `<div>
+      <div style="display: flex; gap: 24px; margin-bottom: 16px">
+        <ToggleSwitch v-model="show" label="Show the tags" />
+        <ToggleSwitch v-model="copyWith" label="Copy with the tags" />
+      </div>
+      <TaggedTextEditor
+        v-bind="args"
+        :text="text"
+        :ranges="ranges"
+        :show-markers="show"
+        :copy-markers="copyWith"
+        @edit="(edit) => state.applyEdit(edit)"
+        @paste-tags="(pasted) => state.addPasted(pasted)"
+      />
+    </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>(`.${P}`);
+    if (!root) throw new Error('No editor');
+    const area = areaOf(canvasElement);
+    const stretch = stretchOf(TAGGED_TEXT_SAMPLE, 'Mara Voss took the chair');
+
+    // The screen: the tags go away and come back; they are still there.
+    await userEvent.click(within(canvasElement).getByRole('switch', { name: 'Show the tags' }));
+    await expect(root).toHaveClass(`${P}--markers-hidden`);
+    await expect(getComputedStyle(drawnOf(canvasElement, 'person-1')).backgroundColor).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+    await userEvent.click(within(canvasElement).getByRole('switch', { name: 'Show the tags' }));
+    await expect(root).not.toHaveClass(`${P}--markers-hidden`);
+
+    // The copy, apart from the screen: with the tags, then without.
+    await select(canvasElement, stretch.start, stretch.end);
+    const withTags = clipboardEvent('copy');
+    area.dispatchEvent(withTags.event);
+    await expect(withTags.written['text/plain']).toBe('[Person: Mara Voss] took [Role: the chair]');
+    await expect(withTags.written['text/html']).toContain('<mark');
+
+    await userEvent.click(
+      within(canvasElement).getByRole('switch', { name: 'Copy with the tags' })
+    );
+    await select(canvasElement, stretch.start, stretch.end);
+    const plain = clipboardEvent('copy');
+    area.dispatchEvent(plain.event);
+    await expect(plain.event.defaultPrevented).toBe(false);
+
+    // What was copied with the tags pastes back with them, at the start of the text.
+    await select(canvasElement, 0);
+    const paste = clipboardEvent('paste', {
+      'text/plain': withTags.written['text/plain'] ?? '',
+      [TAGGED_TEXT_MIME]: withTags.written[TAGGED_TEXT_MIME] ?? '',
+    });
+    area.dispatchEvent(paste.event);
+    await waitFor(() => expect(area.value.startsWith('Mara Voss took the chair')).toBe(true));
+    // Its two tags came along, with new ids, over the pasted stretch.
+    const known = new Set(TAGGED_RANGES_MOCK.map(range => range.id));
+    await waitFor(() => {
+      const pasted = Array.from(
+        canvasElement.querySelectorAll<HTMLElement>(`.${P}__mirror [data-range]`)
+      ).filter(element => !known.has(element.dataset.range ?? ''));
+      expect(pasted.map(element => element.textContent)).toEqual(['Mara Voss', 'the chair']);
+    });
   },
 };
 

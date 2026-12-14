@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { TAGGED_TEXT_MIME } from '../../../utils/tagged-text-copy';
 import {
   generateMockData,
   stretchOf,
@@ -399,6 +400,106 @@ describe('TaggedTextEditor', () => {
       expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), { capture: true });
       remove.mockRestore();
     });
+  });
+
+  describe('copying with or without the markers', () => {
+    /** A clipboard event as the browser makes it, with its own clipboard. */
+    function clipboardEvent(type: 'copy' | 'cut' | 'paste', given: Record<string, string> = {}) {
+      const written: Record<string, string> = {};
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', {
+        value: {
+          setData: (format: string, value: string) => {
+            written[format] = value;
+          },
+          getData: (format: string) => given[format] ?? '',
+        },
+      });
+      return { event, written };
+    }
+
+    const stretch = stretchOf(TAGGED_TEXT_SAMPLE, 'Mara Voss took the chair');
+
+    it('copies the stretch with the tags around it, as HTML and as data too', async () => {
+      const w = mountEditor();
+      await select(w, stretch.start, stretch.end);
+      const { event, written } = clipboardEvent('copy');
+      areaOf(w).dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(written['text/plain']).toBe('[Person: Mara Voss] took [Role: the chair]');
+      expect(written['text/html']).toContain('<mark title="Person"');
+      expect(JSON.parse(written[TAGGED_TEXT_MIME] ?? '{}').text).toBe('Mara Voss took the chair');
+      w.unmount();
+    });
+
+    it('without markers, the browser copies the plain text by itself', async () => {
+      const w = mountEditor({ ...taggedTextEditorMock, copyMarkers: false });
+      await select(w, stretch.start, stretch.end);
+      const { event, written } = clipboardEvent('copy');
+      areaOf(w).dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(written).toEqual({});
+      w.unmount();
+    });
+
+    it('only the formats the host leaves on', async () => {
+      const w = mountEditor({ ...taggedTextEditorMock, copyFormats: ['html'] });
+      await select(w, stretch.start, stretch.end);
+      const { event, written } = clipboardEvent('copy');
+      areaOf(w).dispatchEvent(event);
+      expect(Object.keys(written)).toEqual(['text/plain', 'text/html']);
+      expect(written['text/plain']).toBe('Mara Voss took the chair');
+      w.unmount();
+    });
+
+    it('a cut copies with the markers and asks for the text without the stretch', async () => {
+      const w = mountEditor();
+      await select(w, stretch.start, stretch.end);
+      const { event, written } = clipboardEvent('cut');
+      areaOf(w).dispatchEvent(event);
+      expect(written['text/plain']).toBe('[Person: Mara Voss] took [Role: the chair]');
+      const asked = w.emitted('update:text')?.at(-1)?.[0];
+      expect(asked).toBe(
+        TAGGED_TEXT_SAMPLE.slice(0, stretch.start) + TAGGED_TEXT_SAMPLE.slice(stretch.end)
+      );
+      w.unmount();
+    });
+
+    it('pasting what an editor copied with data brings its text and its tags, at their place', async () => {
+      const w = mountEditor();
+      await select(w, 0);
+      const clip = { text: 'Ada Lund', ranges: [{ id: 'x', type: 'person', start: 0, end: 8 }] };
+      const { event } = clipboardEvent('paste', {
+        'text/plain': '[Person: Ada Lund]',
+        [TAGGED_TEXT_MIME]: JSON.stringify(clip),
+      });
+      areaOf(w).dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(w.emitted('update:text')?.at(-1)?.[0]).toBe(`Ada Lund${TAGGED_TEXT_SAMPLE}`);
+      expect(w.emitted('paste-tags')?.at(-1)?.[0]).toEqual(clip.ranges);
+      w.unmount();
+    });
+
+    it("any other paste is the browser's; without data, the tags do not come back", async () => {
+      const w = mountEditor({ ...taggedTextEditorMock, copyFormats: ['bracketed'] });
+      await select(w, 0);
+      const { event } = clipboardEvent('paste', {
+        [TAGGED_TEXT_MIME]: JSON.stringify({ text: 'a', ranges: [] }),
+      });
+      areaOf(w).dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+      expect(w.emitted('paste-tags')).toBeUndefined();
+      w.unmount();
+    });
+  });
+
+  it('with the markers hidden, the tags stay but are not drawn, nor suggested', async () => {
+    const w = mountEditor({ ...taggedTextEditorMock, showMarkers: false });
+    expect(w.classes()).toContain(`${P}--markers-hidden`);
+    await select(w, rangeOf('deadline-1').end);
+    expect(w.find('[data-card="suggestion"]').exists()).toBe(false);
+    expect(w.findAll(`.${P}__mirror [data-range]`).length).toBeGreaterThan(0);
+    w.unmount();
   });
 
   it('the host takes the cursor to a place of the text', async () => {

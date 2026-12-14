@@ -6,6 +6,7 @@
       'storytype-tagged-text-editor--with-gutter': gutter !== 'none',
       'storytype-tagged-text-editor--on-scroll': onScroll,
       'storytype-tagged-text-editor--revealed': onScroll && revealed,
+      'storytype-tagged-text-editor--markers-hidden': !showMarkers,
     }"
     :data-gutter="gutter"
     :data-gutter-reveal="onScroll ? 'on-scroll' : 'always'"
@@ -63,6 +64,9 @@
           @mouseup="readSelection"
           @select="readSelection"
           @focus="readSelection"
+          @copy="onCopy"
+          @cut="onCut"
+          @paste="onPaste"
           @compositionstart="onCompositionStart"
           @compositionend="onCompositionEnd"
         ></textarea>
@@ -81,7 +85,7 @@
     </div>
 
     <div
-      v-if="hints && suggestion !== null && picker === null"
+      v-if="hints && showMarkers && suggestion !== null && picker === null"
       ref="suggestionCardRef"
       class="storytype-tagged-text-editor__card"
       :style="places.suggestion"
@@ -175,6 +179,11 @@ import {
   type TextSection,
   type TextSpan,
 } from '../../../utils/tagged-text';
+import { clipboardContent, parseDataClip } from '../../../utils/tagged-text-copy/tagged-text-copy';
+import {
+  TAGGED_COPY_FORMATS,
+  TAGGED_TEXT_MIME,
+} from '../../../utils/tagged-text-copy/tagged-text-copy.types';
 import TagPicker from '../../molecules/tag-picker/TagPicker.vue';
 import TextGutter from '../../molecules/text-gutter/TextGutter.vue';
 import type {
@@ -200,6 +209,9 @@ const props = withDefaults(defineProps<TaggedTextEditorProps>(), {
   gutter: 'paragraphs',
   gutterReveal: 'auto',
   gutterHideDelay: GUTTER_HIDE_MS,
+  copyMarkers: true,
+  copyFormats: () => TAGGED_COPY_FORMATS,
+  showMarkers: true,
   sections: () => [],
   shortcuts: undefined,
   hints: true,
@@ -617,6 +629,70 @@ function syncArea() {
 }
 
 watch(() => props.text, syncArea, { flush: 'post' });
+
+// ─── Copying with or without the markers, and pasting tags back ──────────────
+
+/** Writes the stretch to the clipboard with its markers; `false` leaves the copy to the browser. */
+function writeClipboard(event: ClipboardEvent): boolean {
+  const area = areaRef.value;
+  const data = event.clipboardData;
+  if (!area || !data || !props.copyMarkers) return false;
+  const span = { start: area.selectionStart, end: area.selectionEnd };
+  if (span.end <= span.start) return false;
+  const content = clipboardContent({
+    text: props.text,
+    ranges: props.ranges,
+    span,
+    withMarkers: true,
+    formats: props.copyFormats,
+    labelOf: typeLabel,
+    styleOf: range => {
+      const style = styleOf(range);
+      return style.background === undefined
+        ? { color: style.color }
+        : { color: style.color, background: style.background };
+    },
+  });
+  for (const [type, value] of Object.entries(content)) data.setData(type, value);
+  event.preventDefault();
+  return true;
+}
+
+function onCopy(event: ClipboardEvent) {
+  writeClipboard(event);
+}
+
+/** Cut: the same as copy, then the stretch leaves the text as any typing would ask. */
+function onCut(event: ClipboardEvent) {
+  const area = areaRef.value;
+  if (!area || props.readonly) return;
+  const { selectionStart: start, selectionEnd: end } = area;
+  if (!writeClipboard(event)) return;
+  area.setRangeText('', start, end, 'end');
+  onInput();
+}
+
+/**
+ * What a tagged text editor copied with `data` comes in as its text, never as
+ * the bracketed one that goes with it, and its tags go to the project.
+ */
+function onPaste(event: ClipboardEvent) {
+  const area = areaRef.value;
+  if (!area || props.readonly || !props.copyFormats.includes('data')) return;
+  const json = event.clipboardData?.getData(TAGGED_TEXT_MIME);
+  const clip = json ? parseDataClip(json) : null;
+  if (clip === null) return;
+  event.preventDefault();
+  const at = area.selectionStart;
+  area.setRangeText(clip.text, at, area.selectionEnd, 'end');
+  onInput();
+  if (clip.ranges.length > 0) {
+    emit(
+      'paste-tags',
+      clip.ranges.map(range => ({ ...range, start: range.start + at, end: range.end + at }))
+    );
+  }
+}
 
 function onInput() {
   const area = areaRef.value;
@@ -1065,6 +1141,19 @@ defineExpose<TaggedTextEditorExposed>({ focus, goTo, openPicker, closePicker, an
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Markers hidden: the text reads clean; the tags are still there. */
+.storytype-tagged-text-editor--markers-hidden
+.storytype-tagged-text-editor__tag:not(.storytype-tagged-text-editor__target) {
+  outline: none;
+  background: none;
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.storytype-tagged-text-editor--markers-hidden .storytype-tagged-text-editor__block {
+  display: none;
 }
 
 /*
