@@ -37,6 +37,7 @@
     "docs:dev": "pnpm --filter docs dev",
     "docs:build": "pnpm --filter docs build",
     "docs:preview": "pnpm --filter docs preview",
+    "build:storybook": "pnpm --filter @storytype/components exec storybook build -o storybook-static --quiet",
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run",
     "reservar:npm": "node scripts/reservar-nomes-no-npm.mts",

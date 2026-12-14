@@ -358,10 +358,10 @@ Build larger components from smaller ones:
 
 ```bash
 # Create a molecule that uses atoms
-storytype add molecule UserCard
+storytype generate molecule UserCard
 
 # Create an organism that uses molecules
-storytype add organism UserProfile
+storytype generate organism UserProfile
 ```
 
 ### 4. Create Pages
@@ -369,7 +369,7 @@ storytype add organism UserProfile
 Generate a complete page with container and presentation:
 
 ```bash
-storytype add page UserProfile
+storytype generate page UserProfile
 ```
 
 This creates:
