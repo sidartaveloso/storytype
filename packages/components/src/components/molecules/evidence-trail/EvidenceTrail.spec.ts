@@ -21,6 +21,19 @@ describe('EvidenceTrail', () => {
     );
   });
 
+  it('draws each capture with the focal image, cropped around what matters in it', () => {
+    const wrapper = mount(EvidenceTrail, { props: evidenceTrailMock });
+    const pictures = wrapper.findAllComponents({ name: 'FocalImage' });
+    expect(pictures).toHaveLength(4);
+    expect(pictures[0]?.props()).toMatchObject({
+      image: evidenceTrailMock.evidences[0]?.src,
+      fit: 'cover',
+      focalPoint: { x: 0.3, y: 0.3, radius: 0.3 },
+    });
+    // Decorative: the button already says what the capture is.
+    expect(wrapper.find('button img').attributes('alt')).toBe('');
+  });
+
   it('aligns the captures with the station markers when there is room', () => {
     const wrapper = mount(EvidenceTrail, { props: evidenceTrailMock });
     const root = wrapper.find('.storytype-evidence-trail');

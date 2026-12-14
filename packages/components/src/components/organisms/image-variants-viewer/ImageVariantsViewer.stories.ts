@@ -514,6 +514,22 @@ export const SingleVariant: Story = {
   },
 };
 
+/**
+ * Variants turned off (`variants: false`): for a viewer of a collection that
+ * needs no presets of each picture. No strip of variants and no gallery in the
+ * picker — the arrows walk the pictures.
+ */
+export const WithoutVariants: Story = {
+  name: 'Without variants',
+  args: { variants: false },
+  play: async ({ canvasElement }) => {
+    await waitUntilLoaded(canvasElement);
+    expect(canvasElement.querySelector(`.${ROOT}__strip--variants`)).toBeNull();
+    expect(canvasElement.querySelector('[data-layout="gallery"]')).toBeNull();
+    expect(canvasElement.querySelector('[data-layout="focus"]')).not.toBeNull();
+  },
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Filters — non-destructive CSS
 // ─────────────────────────────────────────────────────────────────────────────

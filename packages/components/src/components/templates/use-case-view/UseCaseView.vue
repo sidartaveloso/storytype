@@ -114,6 +114,7 @@
       :generated-at="data.evidences.generatedAt"
       :commit="data.evidences.commit"
       :labels="labels"
+      :image-viewer-labels="imageViewerLabels"
     />
   </div>
 </template>
@@ -145,6 +146,7 @@ import type { UseCaseViewProps } from './UseCaseView.types';
 
 const props = withDefaults(defineProps<UseCaseViewProps>(), {
   labels: undefined,
+  imageViewerLabels: undefined,
   markedBadge: undefined,
   switchDelay: 450,
   trailHideDelay: 220,
