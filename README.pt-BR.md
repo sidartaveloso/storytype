@@ -131,9 +131,21 @@ storytype/
 └── TASKS/               # um arquivo por task, com o que foi feito e por quê
 ```
 
-As versões do Node e do pnpm estão em [`.tool-versions`](./.tool-versions). Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/): um `fix:` ou um `feat:` que chega à `main` publica uma versão nova de todos os pacotes e do site, com a galeria. O passo a passo está em [RELEASE.md](./RELEASE.md).
+As versões do Node e do pnpm estão em [`.tool-versions`](./.tool-versions). Os commits seguem [Conventional Commits](https://www.conventionalcommits.org/): um `fix:` ou um `feat:` que chega à `main` publica uma versão nova de todos os pacotes e do site, com a galeria.
 
-Issues e pull requests são bem-vindos. Um componente novo vem com seus tipos, seu spec e suas stories; o `storytype generate` escreve o esqueleto.
+## Contribua
+
+Issues e pull requests são bem-vindos. **O pull request aponta para a `develop`**, e não para a `main`. Um componente novo vem com seus tipos, seu spec e suas stories; o `storytype generate` escreve o esqueleto.
+
+Este repositório segue o fluxo de três branches do [taskin](https://github.com/sidartaveloso/taskin/blob/develop/docs/FLUXO-DE-GIT.md):
+
+| Branch | O que é | Quem escreve |
+| --- | --- | --- |
+| `develop` | integração: os commits do dia a dia | mantenedores; os pull requests chegam aqui |
+| `staging` | o que vai ser lançado, um commit por task, com a tag `task-NNN` | quem lança |
+| `main` | o que foi lançado; chegar nela publica os pacotes e o site | só no lançamento, por fast-forward da `staging` |
+
+Só mantenedores criam tasks (os arquivos de `TASKS/`); quem é de fora abre uma issue. Os passos de promover e de lançar estão no [RELEASE.md](./RELEASE.md).
 
 ## Licença
 
