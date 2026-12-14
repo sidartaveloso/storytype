@@ -45,7 +45,10 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Play from 0:09/ }));
     await expect(args.onSeek).toHaveBeenCalledWith(9);
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: /Play from 0:09/ })).toHaveAttribute('aria-current', 'true'),
+      expect(canvas.getByRole('button', { name: /Play from 0:09/ })).toHaveAttribute(
+        'aria-current',
+        'true'
+      )
     );
   },
 };
@@ -54,9 +57,10 @@ export const FromAPoint: Story = {
   args: audioTranscriptPlayerFromPointMock(),
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(
-        within(canvasElement).getByRole('button', { name: /Play from 0:09/ }),
-      ).toHaveAttribute('aria-current', 'true'),
+      expect(within(canvasElement).getByRole('button', { name: /Play from 0:09/ })).toHaveAttribute(
+        'aria-current',
+        'true'
+      )
     );
   },
 };

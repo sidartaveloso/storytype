@@ -41,11 +41,36 @@ export function silentAudioUrl(seconds: number): string {
 
 /** The lines of a short sample episode about the sample agreement. */
 export const TRANSCRIPT_SAMPLE_LINES: readonly TranscriptLine[] = [
-  { id: 'l1', start: 0, speaker: 'Ana', text: 'Today: what a service agreement says, in plain words.' },
-  { id: 'l2', start: 4, speaker: 'Bruno', text: 'First, the scope: what the studio will actually do.' },
-  { id: 'l3', start: 9, speaker: 'Ana', text: 'Then the money: you pay within 30 days of approving each delivery.' },
-  { id: 'l4', start: 14, speaker: 'Bruno', text: 'And whatever is made for the project becomes yours once it is paid.' },
-  { id: 'l5', start: 19, speaker: 'Ana', text: 'Finally, how it ends, and what stays secret after it does.' },
+  {
+    id: 'l1',
+    start: 0,
+    speaker: 'Ana',
+    text: 'Today: what a service agreement says, in plain words.',
+  },
+  {
+    id: 'l2',
+    start: 4,
+    speaker: 'Bruno',
+    text: 'First, the scope: what the studio will actually do.',
+  },
+  {
+    id: 'l3',
+    start: 9,
+    speaker: 'Ana',
+    text: 'Then the money: you pay within 30 days of approving each delivery.',
+  },
+  {
+    id: 'l4',
+    start: 14,
+    speaker: 'Bruno',
+    text: 'And whatever is made for the project becomes yours once it is paid.',
+  },
+  {
+    id: 'l5',
+    start: 19,
+    speaker: 'Ana',
+    text: 'Finally, how it ends, and what stays secret after it does.',
+  },
 ];
 
 export const audioTranscriptPlayerMock = (): AudioTranscriptPlayerProps => ({
@@ -63,7 +88,12 @@ export const audioTranscriptPlayerFromPointMock = (): AudioTranscriptPlayerProps
 export const audioTranscriptPlayerPortugueseMock = (): AudioTranscriptPlayerProps => ({
   src: silentAudioUrl(12),
   lines: [
-    { id: 'p1', start: 0, speaker: 'Ana', text: 'Hoje: o que diz o contrato, em palavras simples.' },
+    {
+      id: 'p1',
+      start: 0,
+      speaker: 'Ana',
+      text: 'Hoje: o que diz o contrato, em palavras simples.',
+    },
     { id: 'p2', start: 6, speaker: 'Bruno', text: 'Primeiro, o que o estúdio vai fazer.' },
   ],
   labels: {

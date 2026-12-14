@@ -9,6 +9,12 @@ export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 /** Theme modifier: on dark backgrounds use `light` so text stays readable. */
 export type AvatarTheme = 'light' | 'dark';
 
+/**
+ * The shape of the picture: `circle` (the default) or `portrait`, a 3x4
+ * picture with square corners, as on a cast card.
+ */
+export type AvatarShape = 'circle' | 'portrait';
+
 export interface AvatarSlots {
   /** Custom content replacing the default image. */
   default?: () => unknown;
@@ -29,6 +35,12 @@ export interface AvatarProps {
   size: AvatarSize;
   /** Theme controlling text colour ("light" on dark backgrounds). */
   tema?: AvatarTheme;
+  /** The shape of the picture. Default `circle`. */
+  shape?: AvatarShape;
+  /** Shows the picture in shades of grey. Default `false`. */
+  grayscale?: boolean;
+  /** The credit of the picture (title, author, licence), shown on hover. */
+  credit?: string;
 }
 
 export interface AvatarEmits {}

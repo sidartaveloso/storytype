@@ -34,7 +34,8 @@ export const READER_SAMPLE_SECTIONS: Readonly<Record<string, SampleSection>> = {
       { term: 'acceptance', simple: 'your approval' },
       '.',
     ],
-    explanation: 'The studio builds the website of Annex I for you, in three deliveries you approve.',
+    explanation:
+      'The studio builds the website of Annex I for you, in three deliveries you approve.',
     why: 'To say, in one place, what is being bought.',
   },
   payment: {
@@ -46,7 +47,8 @@ export const READER_SAMPLE_SECTIONS: Readonly<Record<string, SampleSection>> = {
       { term: 'thirty (30) calendar days', simple: '30 days' },
       ' of the acceptance of each delivery. Late amounts bear interest of 1% per month.',
     ],
-    explanation: 'You pay each delivery within 30 days of approving it; late payments add 1% a month.',
+    explanation:
+      'You pay each delivery within 30 days of approving it; late payments add 1% a month.',
     why: 'So both sides know when money is due and what being late costs.',
   },
   ownership: {
@@ -68,7 +70,8 @@ export const READER_SAMPLE_SECTIONS: Readonly<Record<string, SampleSection>> = {
       { term: 'five (5) years', simple: 'five years' },
       ' after the end of this Agreement.',
     ],
-    explanation: 'What each side learns about the other stays private for five years after the end.',
+    explanation:
+      'What each side learns about the other stays private for five years after the end.',
     why: 'Because the work shows each side things the public should not see.',
   },
   ending: {
@@ -77,14 +80,17 @@ export const READER_SAMPLE_SECTIONS: Readonly<Record<string, SampleSection>> = {
       { term: 'thirty (30) days’ written notice', simple: '30 days’ notice in writing' },
       '. Deliveries accepted until then remain due.',
     ],
-    explanation: 'Either side can end it with 30 days’ written notice; approved deliveries are still paid.',
+    explanation:
+      'Either side can end it with 30 days’ written notice; approved deliveries are still paid.',
     why: 'So nobody is stuck, and finished work is not lost.',
   },
 };
 
 /** The plain text of a sample part list, in one of its versions. */
 export function sampleText(parts: readonly SamplePart[], simple = false): string {
-  return parts.map(part => (typeof part === 'string' ? part : simple ? part.simple : part.term)).join('');
+  return parts
+    .map(part => (typeof part === 'string' ? part : simple ? part.simple : part.term))
+    .join('');
 }
 
 /** The parts of the sample episode: each starts where its lines start. */
@@ -103,7 +109,10 @@ export const contentReaderMock: ContentReaderProps = {
 };
 
 /** The same, with the window still and each area scrolling on its own. */
-export const contentReaderAreasMock: ContentReaderProps = { ...contentReaderMock, scrollMode: 'areas' };
+export const contentReaderAreasMock: ContentReaderProps = {
+  ...contentReaderMock,
+  scrollMode: 'areas',
+};
 
 /** Sheets: the agreement on two sheets and a cover. */
 export const contentReaderSheetsMock: ContentReaderProps = {

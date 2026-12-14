@@ -17,9 +17,21 @@
         :aria-label="playing ? text.pause : text.play"
         @click="playing ? pause() : play()"
       />
-      <Button :icon="RotateCcw" variant="ghost" :aria-label="text.back(skip)" @click="seek(time - skip, true)" />
-      <Button :icon="RotateCw" variant="ghost" :aria-label="text.forward(skip)" @click="seek(time + skip, true)" />
-      <Button size="sm" variant="ghost" :aria-label="text.speed(rate)" @click="nextSpeed">{{ rate }}×</Button>
+      <Button
+        :icon="RotateCcw"
+        variant="ghost"
+        :aria-label="text.back(skip)"
+        @click="seek(time - skip, true)"
+      />
+      <Button
+        :icon="RotateCw"
+        variant="ghost"
+        :aria-label="text.forward(skip)"
+        @click="seek(time + skip, true)"
+      />
+      <Button size="sm" variant="ghost" :aria-label="text.speed(rate)" @click="nextSpeed"
+        >{{ rate }}×</Button
+      >
       <span class="storytype-audio-transcript-player__time">
         {{ formatTime(time) }}<template v-if="duration > 0"> / {{ formatTime(duration) }}</template>
       </span>
@@ -35,7 +47,11 @@
       :aria-valuetext="formatTime(time)"
       @input="seek(Number(($event.target as HTMLInputElement).value), true)"
     />
-    <ol ref="list" class="storytype-audio-transcript-player__transcript" :aria-label="text.transcript">
+    <ol
+      ref="list"
+      class="storytype-audio-transcript-player__transcript"
+      :aria-label="text.transcript"
+    >
       <li v-for="(line, index) in lines" :key="line.id" :data-line="line.id">
         <button
           type="button"
@@ -48,8 +64,15 @@
           :aria-label="`${text.playFrom(formatTime(line.start))}: ${line.speaker ? `${line.speaker}, ` : ''}${line.text}`"
           @click="fromLine(line)"
         >
-          <slot name="line" :line="line" :current="line.id === playingLine" :said="index < currentIndex">
-            <span v-if="line.speaker" class="storytype-audio-transcript-player__speaker">{{ line.speaker }}</span>
+          <slot
+            name="line"
+            :line="line"
+            :current="line.id === playingLine"
+            :said="index < currentIndex"
+          >
+            <span v-if="line.speaker" class="storytype-audio-transcript-player__speaker"
+              >{{ line.speaker }}</span
+            >
             <span class="storytype-audio-transcript-player__text">{{ line.text }}</span>
           </slot>
         </button>
@@ -90,7 +113,10 @@ const playing = ref(false);
 const rate = ref(props.speeds[0] ?? 1);
 
 const text = computed(
-  (): AudioTranscriptPlayerLabels => ({ ...DEFAULT_AUDIO_TRANSCRIPT_PLAYER_LABELS, ...props.labels }),
+  (): AudioTranscriptPlayerLabels => ({
+    ...DEFAULT_AUDIO_TRANSCRIPT_PLAYER_LABELS,
+    ...props.labels,
+  })
 );
 const playingLine = computed(() => itemAtTime(props.lines, time.value));
 const currentIndex = computed(() => props.lines.findIndex(line => line.id === playingLine.value));
@@ -107,7 +133,7 @@ watch(
     if (!id || id === playingLine.value) return;
     const line = props.lines.find(candidate => candidate.id === id);
     if (line) seek(line.start, false);
-  },
+  }
 );
 
 function onMetadata(): void {

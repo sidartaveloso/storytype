@@ -97,12 +97,14 @@ onMounted(() => {
 onUpdated(measure);
 onBeforeUnmount(() => observer?.disconnect());
 
-const text = computed((): ReaderGuideLabels => ({ ...DEFAULT_READER_GUIDE_LABELS, ...props.labels }));
+const text = computed(
+  (): ReaderGuideLabels => ({ ...DEFAULT_READER_GUIDE_LABELS, ...props.labels })
+);
 const hasPosition = computed(
-  () => props.index !== undefined && props.total !== undefined && props.total > 0,
+  () => props.index !== undefined && props.total !== undefined && props.total > 0
 );
 const position = computed(() =>
-  hasPosition.value ? props.formatPosition((props.index ?? 0) + 1, props.total ?? 0) : '',
+  hasPosition.value ? props.formatPosition((props.index ?? 0) + 1, props.total ?? 0) : ''
 );
 </script>
 
