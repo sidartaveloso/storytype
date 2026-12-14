@@ -74,6 +74,11 @@ export interface EditorShortcuts {
   readonly previousSuggestion: readonly KeyboardShortcut[];
   readonly undo: readonly KeyboardShortcut[];
   readonly redo: readonly KeyboardShortcut[];
+  /**
+   * Select all, by steps: the tag the cursor is in, then the tag that holds
+   * it, and only then the whole text (`widerSelection`).
+   */
+  readonly selectAll: readonly KeyboardShortcut[];
 }
 
 /**
@@ -87,6 +92,7 @@ export const DEFAULT_EDITOR_SHORTCUTS: EditorShortcuts = {
   previousSuggestion: ['Alt+Shift+F7'],
   undo: ['Control+z', 'Meta+z'],
   redo: ['Control+y', 'Control+Shift+z', 'Shift+Meta+z'],
+  selectAll: ['Control+a', 'Meta+a'],
 };
 
 /** The texts of the editor. All of them default to English (`TAGGED_TEXT_EDITOR_LABELS`). */
@@ -107,6 +113,8 @@ export interface TaggedTextEditorLabels {
   inTag: (what: string) => string;
   /** Said when the cursor enters a suggestion. */
   inSuggestion: (what: string) => string;
+  /** Said when select all takes a whole tag, before the whole text. */
+  selectedTag: (what: string) => string;
   /** How the parts of a shortcut are shown. */
   keyNames: ShortcutKeyNames;
   /** The texts of the tag box. */
@@ -125,6 +133,7 @@ export const TAGGED_TEXT_EDITOR_LABELS: TaggedTextEditorLabels = {
   dismiss: 'dismisses',
   inTag: what => `${what}.`,
   inSuggestion: what => `Suggestion: ${what}. Tab marks; Esc dismisses.`,
+  selectedTag: what => `Selected: ${what}. Again selects more.`,
   keyNames: SHORTCUT_KEY_NAMES,
   picker: {},
   gutter: {},
@@ -140,6 +149,7 @@ export const TAGGED_TEXT_EDITOR_LABELS_PT_BR: TaggedTextEditorLabels = {
   dismiss: 'recusa',
   inTag: what => `${what}.`,
   inSuggestion: what => `Sugestão: ${what}. Tab marca; Esc recusa.`,
+  selectedTag: what => `Selecionado: ${what}. De novo seleciona mais.`,
   keyNames: SHORTCUT_KEY_NAMES_PT_BR,
   picker: TAG_PICKER_LABELS_PT_BR,
   gutter: TEXT_GUTTER_LABELS_PT_BR,

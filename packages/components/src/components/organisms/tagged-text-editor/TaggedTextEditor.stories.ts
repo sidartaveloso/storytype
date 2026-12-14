@@ -123,7 +123,8 @@ const meta: Meta<typeof TaggedTextEditor> = {
           '`always` beside the text, or `on-scroll`, where the text takes the whole width and a ' +
           'scroll brings the gutter in, pushing the text with it without breaking its lines, ' +
           'until `gutterHideDelay` passes. `auto`, the default, is `on-scroll` on a narrow ' +
-          'editor. Two controls apart: `showMarkers` draws the tags or lets the text read ' +
+          'editor. Select all goes by steps: the tag, the block that holds it, then the text. ' +
+          'Two controls apart: `showMarkers` draws the tags or lets the text read ' +
           'clean, and `copyMarkers` makes a copy take them along, in the formats of ' +
           '`copyFormats` (bracketed, HTML, data to paste back as tags with `paste-tags`). ' +
           'In these stories the state is kept by `useTaggedText`.',
@@ -452,6 +453,30 @@ export const GutterOnScroll: Story = {
     await waitFor(() =>
       expect(root.querySelector('[data-range="decision-1"]')).toHaveClass(`${P}__block--current`)
     );
+  },
+};
+
+/**
+ * Select all, by steps — with the cursor in a tag, Ctrl+A (Cmd+A) selects the
+ * tag; again, the block that holds it; only then the whole text. Outside every
+ * tag it selects all at once, as always.
+ */
+export const SelectAllBySteps: Story = {
+  name: 'Select all by steps',
+  play: async ({ canvasElement }) => {
+    const area = areaOf(canvasElement);
+    const name = rangeOf('person-3');
+    const block = rangeOf('decision-2');
+    const selected = () => [area.selectionStart, area.selectionEnd];
+    await select(canvasElement, name.start + 2);
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await expect(selected()).toEqual([name.start, name.end]);
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await expect(selected()).toEqual([block.start, block.end]);
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await expect(selected()).toEqual([0, TAGGED_TEXT_SAMPLE.length]);
+    // Back in the name, for whoever opens the story to try it.
+    await select(canvasElement, name.start + 2);
   },
 };
 

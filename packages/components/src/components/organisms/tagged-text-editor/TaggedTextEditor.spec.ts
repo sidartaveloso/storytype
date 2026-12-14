@@ -517,6 +517,35 @@ describe('TaggedTextEditor', () => {
     w.unmount();
   });
 
+  it('select all goes by steps: the tag, the block that holds it, then the whole text', async () => {
+    const w = mountEditor();
+    const name = rangeOf('person-3');
+    const block = rangeOf('decision-2');
+    const selected = () => [areaOf(w).selectionStart, areaOf(w).selectionEnd];
+    await select(w, name.start + 2);
+    await press(w, 'a', { ctrlKey: true });
+    expect(selected()).toEqual([name.start, name.end]);
+    expect(w.emitted('announce')?.at(-1)?.[0]).toBe(
+      'Selected: Person: Tobias Reed. Again selects more.'
+    );
+    await press(w, 'a', { metaKey: true });
+    expect(selected()).toEqual([block.start, block.end]);
+    await press(w, 'a', { ctrlKey: true });
+    expect(selected()).toEqual([0, TAGGED_TEXT_SAMPLE.length]);
+    w.unmount();
+  });
+
+  it('outside every tag, select all takes the whole text at once', async () => {
+    const w = mountEditor();
+    await select(w, 2);
+    await press(w, 'a', { ctrlKey: true });
+    expect([areaOf(w).selectionStart, areaOf(w).selectionEnd]).toEqual([
+      0,
+      TAGGED_TEXT_SAMPLE.length,
+    ]);
+    w.unmount();
+  });
+
   it('the host takes the cursor to a place of the text', async () => {
     const w = mountEditor();
     exposed(w).goTo(4, 9);
