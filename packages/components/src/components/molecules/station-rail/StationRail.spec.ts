@@ -56,14 +56,14 @@ describe('StationRail', () => {
 
   it('emits the chip events with the story and the element', async () => {
     const wrapper = mount(StationRail, { props: stationRailMock });
-    const chip = wrapper.get('a[href="#HU-HD-03"]');
+    const chip = wrapper.get('a[href="#HU-AD-03"]');
     await chip.trigger('mouseenter');
     await chip.trigger('focus');
     await chip.trigger('mouseleave');
     await chip.trigger('blur');
     await chip.trigger('click');
     const enter = wrapper.emitted('chipEnter')?.[0] as [{ id: string }, HTMLElement];
-    expect(enter[0].id).toBe('HU-HD-03');
+    expect(enter[0].id).toBe('HU-AD-03');
     expect(enter[1]).toBe(chip.element);
     expect(wrapper.emitted('chipFocus')?.[0]?.[1]).toBe(chip.element);
     expect(wrapper.emitted('chipLeave')).toHaveLength(1);

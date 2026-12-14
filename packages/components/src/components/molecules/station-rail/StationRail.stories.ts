@@ -48,10 +48,10 @@ export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('list', { name: 'Production line of The orders' })).toBeVisible();
-    const chip = canvas.getByRole('link', { name: 'HD-03 Cancel a served order' });
+    const chip = canvas.getByRole('link', { name: 'AD-03 Cancel a served order' });
     await userEvent.hover(chip);
     await expect(args.onChipEnter).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'HU-HD-03' }),
+      expect.objectContaining({ id: 'HU-AD-03' }),
       chip
     );
     await userEvent.unhover(chip);

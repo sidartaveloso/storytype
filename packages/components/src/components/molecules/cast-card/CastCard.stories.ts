@@ -49,13 +49,13 @@ export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const card = canvas.getByRole('listitem');
-    await expect(card).toHaveAccessibleName('Popeye, 4 of 11 stories');
+    await expect(card).toHaveAccessibleName('Socrates, 4 of 11 stories');
     await userEvent.hover(card);
     await expect(args.onEnter).toHaveBeenCalled();
     await userEvent.unhover(card);
     await expect(args.onLeave).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole('button'));
-    await expect(args.onGo).toHaveBeenCalledWith('HU-HD-01');
+    await expect(args.onGo).toHaveBeenCalledWith('HU-AD-01');
   },
 };
 
@@ -67,7 +67,7 @@ export const Balloon: Story = {
     const balloon = canvas.getByRole('tooltip');
     await expect(balloon).toBeVisible();
     await userEvent.click(within(balloon).getByText('Pay the tab on Tuesday', { exact: false }));
-    await expect(args.onGo).toHaveBeenCalledWith('HU-HD-05');
+    await expect(args.onGo).toHaveBeenCalledWith('HU-AD-05');
   },
 };
 
@@ -81,7 +81,7 @@ export const InNoTest: Story = {
 export const WithoutPortrait: Story = {
   args: { ...castCardNoPortraitMock },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText('Et')).toBeVisible();
+    await expect(within(canvasElement).getByText('T')).toBeVisible();
   },
 };
 
@@ -104,11 +104,11 @@ export const WithAppearance: Story = {
     components: { CastCard },
     setup: () => ({ args }),
     template: `<CastCard v-bind="args">
-      <template #appearance="{ member }"><p style="margin: 0; font-size: 13px">{{ member.name }}: pipe, anchor tattoo.</p></template>
+      <template #appearance="{ member }"><p style="margin: 0; font-size: 13px">{{ member.name }}: bare feet, worn cloak.</p></template>
     </CastCard>`,
   }),
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText('Popeye: pipe, anchor tattoo.')).toBeVisible();
+    await expect(within(canvasElement).getByText('Socrates: bare feet, worn cloak.')).toBeVisible();
   },
 };
 

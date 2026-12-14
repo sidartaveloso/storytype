@@ -36,15 +36,15 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading', { level: 2 })).toHaveTextContent('Cast');
     await expect(canvas.getByRole('note')).toHaveTextContent(
-      'Identity under the prism of the crew (crew)'
+      'Identity under the prism of the regulars (regulars)'
     );
-    const wimpy = canvas.getByRole('listitem', { name: 'Wimpy, 2 of 11 stories' });
-    await userEvent.hover(wimpy);
-    await expect(args.onEnter).toHaveBeenCalledWith(expect.objectContaining({ id: 'wimpy' }));
-    await userEvent.unhover(wimpy);
+    const diogenes = canvas.getByRole('listitem', { name: 'Diogenes, 2 of 11 stories' });
+    await userEvent.hover(diogenes);
+    await expect(args.onEnter).toHaveBeenCalledWith(expect.objectContaining({ id: 'diogenes' }));
+    await userEvent.unhover(diogenes);
     await expect(args.onLeave).toHaveBeenCalled();
-    await userEvent.click(within(wimpy).getByRole('button'));
-    await expect(args.onGo).toHaveBeenCalledWith('HU-HD-04');
+    await userEvent.click(within(diogenes).getByRole('button'));
+    await expect(args.onGo).toHaveBeenCalledWith('HU-AD-04');
   },
 };
 
@@ -58,7 +58,7 @@ export const LitOnHover: Story = {
   }),
   play: async ({ canvasElement }) => {
     const card = within(canvasElement).getByRole('listitem', {
-      name: 'Olive Oyl, 5 of 11 stories',
+      name: 'Plato, 5 of 11 stories',
     });
     await userEvent.hover(card);
     await expect(card).toHaveClass('storytype-cast-card--lit');

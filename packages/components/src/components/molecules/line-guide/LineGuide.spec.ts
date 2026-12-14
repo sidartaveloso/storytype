@@ -32,7 +32,7 @@ describe('LineGuide', () => {
       'The stations from the contract to the server are read from the code and the test results.',
       'Simulated outside service. The story passes with an outside service simulated, not the real one.',
       'Lunch at the counter. The first week of the diner.',
-      'The pantry. A complaint from Popeye.',
+      'The pantry. A complaint from Socrates.',
       'No priority. Not in the priority order yet.',
     ]);
   });

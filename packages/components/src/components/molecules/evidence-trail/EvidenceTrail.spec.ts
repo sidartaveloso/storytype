@@ -7,7 +7,7 @@ describe('EvidenceTrail', () => {
   it('shows the title and one capture per station, empty where there is none', () => {
     const wrapper = mount(EvidenceTrail, { props: evidenceTrailMock });
     expect(wrapper.find('p').text()).toBe(
-      'HU-HD-04 · the evidence of each station, at the same moment: what the story guarantees, seen at each station. Click to enlarge.'
+      'HU-AD-04 · the evidence of each station, at the same moment: what the story guarantees, seen at each station. Click to enlarge.'
     );
     expect(wrapper.findAll('button')).toHaveLength(4);
     const empty = wrapper.findAll('.storytype-evidence-trail__empty');
@@ -17,7 +17,7 @@ describe('EvidenceTrail', () => {
       ['1', '2', '3', '4', '5', '6', '7']
     );
     expect(wrapper.find('button').attributes('aria-label')).toBe(
-      '1. Specified: Specified: what HU-HD-04 guarantees, seen from here.. Open the capture.'
+      '1. Specified: Specified: what HU-AD-04 guarantees, seen from here.. Open the capture.'
     );
   });
 

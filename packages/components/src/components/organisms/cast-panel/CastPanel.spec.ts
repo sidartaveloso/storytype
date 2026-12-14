@@ -21,11 +21,11 @@ describe('CastPanel', () => {
     expect(note.find('h3').text()).toBe('What is missing');
     const items = note.findAll('li').map(item => item.text().replace(/\s+/g, ' '));
     expect(items).toEqual([
-      "Characters in no test: Swee'Pea, Eugene the Jeep",
-      'Stories with no character: HU-HD-10',
-      'Identity under the prism of the crew (crew): Sounds, Rhythm of the movement',
+      'Characters in no test: Aristotle, Thales',
+      'Stories with no character: HU-AD-10',
+      'Identity under the prism of the regulars (regulars): Sounds, Rhythm of the movement',
     ]);
-    expect(note.find('a').attributes('href')).toBe('#HU-HD-10');
+    expect(note.find('a').attributes('href')).toBe('#HU-AD-10');
   });
 
   it('says nothing is missing when there is nothing', () => {
@@ -38,7 +38,7 @@ describe('CastPanel', () => {
     const wrapper = mount(CastPanel, { props: castPanelMock });
     const credits = wrapper.find('.storytype-cast-panel__credits');
     expect(credits.text().replace(/\s+/g, ' ')).toMatch(
-      /^Portraits: Popeye, by E\. C\. Segar \(Public domain\); Olive Oyl/
+      /^Portraits: Socrates, by an unknown engraver \(Public domain\); Plato/
     );
     expect(credits.text().endsWith('.')).toBe(true);
     const first = credits.find('a');
@@ -48,7 +48,7 @@ describe('CastPanel', () => {
   });
 
   it('lights the chosen character and forwards the events of the cards', async () => {
-    const wrapper = mount(CastPanel, { props: { ...castPanelMock, litMember: 'wimpy' } });
+    const wrapper = mount(CastPanel, { props: { ...castPanelMock, litMember: 'diogenes' } });
     const cards = wrapper.findAllComponents(CastCard);
     expect(cards[2]?.classes()).toContain('storytype-cast-card--lit');
     await cards[0]?.trigger('mouseenter');
@@ -56,7 +56,7 @@ describe('CastPanel', () => {
     await cards[0]?.find('button').trigger('click');
     expect(wrapper.emitted('enter')?.[0]).toEqual([SAMPLE_CAST[0]]);
     expect(wrapper.emitted('leave')?.[0]).toEqual([SAMPLE_CAST[0]]);
-    expect(wrapper.emitted('go')?.[0]).toEqual(['HU-HD-01']);
+    expect(wrapper.emitted('go')?.[0]).toEqual(['HU-AD-01']);
   });
 
   it('forwards the appearance slot and speaks the language passed', () => {

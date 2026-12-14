@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('Harbour Diner');
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('Agora Diner');
     await expect(canvas.getByRole('heading', { name: 'Lunch at the counter' })).toBeVisible();
     await expect(canvas.getByRole('heading', { name: 'Cast' })).toBeVisible();
   },
@@ -53,7 +53,7 @@ export const FilterByStation: Story = {
 
 export const CardOverAChip: Story = {
   play: async ({ canvasElement }) => {
-    const chip = within(canvasElement).getByRole('link', { name: /HD-03/ });
+    const chip = within(canvasElement).getByRole('link', { name: /AD-03/ });
     // Scrolling closes the card, as on the page: bring the chip in first.
     chip.scrollIntoView({ block: 'center' });
     await new Promise(resolve => setTimeout(resolve, 100));

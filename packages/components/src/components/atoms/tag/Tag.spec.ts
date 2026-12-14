@@ -21,7 +21,7 @@ describe('Tag', () => {
   });
 
   it('takes rich content from the slot', () => {
-    const wrapper = mount(Tag, { slots: { default: '<b>Popeye</b>' } });
-    expect(wrapper.find('b').text()).toBe('Popeye');
+    const wrapper = mount(Tag, { slots: { default: '<b>Socrates</b>' } });
+    expect(wrapper.find('b').text()).toBe('Socrates');
   });
 });

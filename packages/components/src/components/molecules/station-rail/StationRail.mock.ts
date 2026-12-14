@@ -23,10 +23,10 @@ export const stationRailMarkedMock: StationRailProps = {
   markedBadge: 'simulated',
 };
 
-/** The orders, with the stories of Popeye lit. */
+/** The orders, with the stories of Socrates lit. */
 export const stationRailLitMock: StationRailProps = {
   ...stationRailMock,
-  litStories: ['HU-HD-01', 'HU-HD-02'],
+  litStories: ['HU-AD-01', 'HU-AD-02'],
 };
 
 export const generateMockData = (): StationRailType => {

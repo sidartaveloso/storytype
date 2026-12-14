@@ -9,7 +9,7 @@ import type {
 
 const sampleCast = useCaseViewMock.cast as UseCaseCast;
 
-/** The cast of the sample, with its pending and the identity under the prism of the crew. */
+/** The cast of the sample, with its pending and the identity under the prism of the regulars. */
 export const castPanelMock: CastPanelProps = {
   cast: sampleCast,
   pending: useCaseViewMock.pending ?? [],

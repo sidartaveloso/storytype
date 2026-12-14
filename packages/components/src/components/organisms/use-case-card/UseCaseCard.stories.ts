@@ -48,12 +48,12 @@ export const Default: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading', { name: 'The orders' })).toBeVisible();
     await expect(canvas.getByText('Priority 1')).toBeVisible();
-    await userEvent.hover(canvas.getByRole('link', { name: 'HD-03 Cancel a served order' }));
+    await userEvent.hover(canvas.getByRole('link', { name: 'AD-03 Cancel a served order' }));
     await expect(args.onChipEnter).toHaveBeenCalled();
     await userEvent.click(canvas.getByText('3 stories'));
     await expect(args['onUpdate:open']).toHaveBeenCalledWith(true);
     await userEvent.click(
-      canvas.getByRole('button', { name: 'See the evidence of HU-HD-01, station by station' })
+      canvas.getByRole('button', { name: 'See the evidence of HU-AD-01, station by station' })
     );
     await expect(args.onEvidence).toHaveBeenCalled();
   },
@@ -62,7 +62,7 @@ export const Default: Story = {
 export const Open: Story = {
   args: { open: true },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('#HU-HD-01 strong')).toBeVisible();
+    await expect(canvasElement.querySelector('#HU-AD-01 strong')).toBeVisible();
   },
 };
 
@@ -86,13 +86,13 @@ export const NoPriority: Story = {
 export const FilteredByBadge: Story = {
   args: { ...useCaseCardFilteredMock, open: true },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('#HU-HD-06')).not.toBeVisible();
-    await expect(canvasElement.querySelector('#HU-HD-04')).toBeVisible();
+    await expect(canvasElement.querySelector('#HU-AD-06')).not.toBeVisible();
+    await expect(canvasElement.querySelector('#HU-AD-04')).toBeVisible();
   },
 };
 
 export const CharactersLit: Story = {
-  args: { litStories: ['HU-HD-01', 'HU-HD-02'], open: true },
+  args: { litStories: ['HU-AD-01', 'HU-AD-02'], open: true },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('.storytype-story-chip--dimmed')).toHaveLength(1);
     await expect(canvasElement.querySelectorAll('.storytype-story-row--lit')).toHaveLength(2);

@@ -36,7 +36,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('dialog')).toHaveTextContent(
-      '2. In the code contract · HU-HD-01'
+      '2. In the code contract · HU-AD-01'
     );
     await expect(canvas.getByRole('button', { name: 'Close (Esc)' })).toHaveFocus();
   },
@@ -55,15 +55,15 @@ export const Interactive: Story = {
   args: { ...evidenceViewerMock, open: undefined, index: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const opener = canvas.getByRole('button', { name: 'See the evidence of HU-HD-01' });
+    const opener = canvas.getByRole('button', { name: 'See the evidence of HU-AD-01' });
     await userEvent.click(opener);
-    await expect(canvas.getByRole('dialog')).toHaveTextContent('1. Specified · HU-HD-01');
+    await expect(canvas.getByRole('dialog')).toHaveTextContent('1. Specified · HU-AD-01');
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByRole('dialog')).toHaveTextContent(
-      '2. In the code contract · HU-HD-01'
+      '2. In the code contract · HU-AD-01'
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Previous station (←)' }));
-    await expect(canvas.getByRole('dialog')).toHaveTextContent('1. Specified · HU-HD-01');
+    await expect(canvas.getByRole('dialog')).toHaveTextContent('1. Specified · HU-AD-01');
     await userEvent.keyboard('{Escape}');
     await expect(canvas.queryByRole('dialog')).toBeNull();
     await expect(opener).toHaveFocus();

@@ -13,13 +13,13 @@ describe('CastCard', () => {
   it('shows the portrait in grey with its credit, and the name read with the count', () => {
     const wrapper = mount(CastCard, { props: castCardMock });
     const image = wrapper.find('img');
-    expect(image.attributes('alt')).toBe('Portrait of Popeye');
+    expect(image.attributes('alt')).toBe('Portrait of Socrates');
     expect(image.attributes('title')).toBe(
-      'Thimble Theatre, 1929-01-17 (Popeye’s debut), by E. C. Segar, Public domain'
+      'Socrates, in The History of Philosophy of Thomas Stanley (1655), by an unknown engraver, Public domain'
     );
-    expect(wrapper.attributes('aria-label')).toBe('Popeye, 4 of 11 stories');
+    expect(wrapper.attributes('aria-label')).toBe('Socrates, 4 of 11 stories');
     expect(wrapper.attributes('tabindex')).toBe('0');
-    expect(wrapper.find('h3').text()).toBe('Popeye');
+    expect(wrapper.find('h3').text()).toBe('Socrates');
   });
 
   it('counts the stories, lists them in the balloon and says how many came from the code', () => {
@@ -29,12 +29,12 @@ describe('CastCard', () => {
     expect(count.attributes('aria-haspopup')).toBe('true');
     const links = wrapper.findAll('[role="tooltip"] a');
     expect(links.map(link => link.attributes('href'))).toEqual([
-      '#HU-HD-01',
-      '#HU-HD-02',
-      '#HU-HD-05',
-      '#HU-HD-09',
+      '#HU-AD-01',
+      '#HU-AD-02',
+      '#HU-AD-05',
+      '#HU-AD-09',
     ]);
-    expect(links[0]?.text()).toBe('HU-HD-01 Order the lunch');
+    expect(links[0]?.text()).toBe('HU-AD-01 Order the lunch');
     expect(wrapper.text()).toContain('(2 also read from the code)');
     expect(wrapper.text()).toContain('In 4 test files');
   });
@@ -48,7 +48,7 @@ describe('CastCard', () => {
   it('shows the initials without a portrait, and marks a real person', () => {
     const noPortrait = mount(CastCard, { props: castCardNoPortraitMock });
     expect(noPortrait.find('img').exists()).toBe(false);
-    expect(noPortrait.find('.storytype-cast-card__initials').text()).toBe('Et');
+    expect(noPortrait.find('.storytype-cast-card__initials').text()).toBe('T');
     const real = mount(CastCard, { props: castCardRealPersonMock });
     expect(real.find('h3 small').text()).toBe('(real person)');
   });
@@ -68,7 +68,7 @@ describe('CastCard', () => {
     const wrapper = mount(CastCard, { props: castCardMock });
     await wrapper.find('button').trigger('click');
     await wrapper.findAll('[role="tooltip"] a')[2]?.trigger('click');
-    expect(wrapper.emitted('go')).toEqual([['HU-HD-01'], ['HU-HD-05']]);
+    expect(wrapper.emitted('go')).toEqual([['HU-AD-01'], ['HU-AD-05']]);
   });
 
   it('lights up, speaks the language passed and shows the appearance slot', () => {

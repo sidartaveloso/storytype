@@ -9,7 +9,7 @@ export const tagVariantsMock: readonly TagProps[] = [
   { label: 'Simulated outside service', variant: 'dashed', hint: 'The bank is simulated.' },
   { label: 'Priority 1', variant: 'soft', hint: 'It is what the first week needs.' },
   { label: 'No priority', variant: 'muted' },
-  { label: 'Popeye', variant: 'plain' },
+  { label: 'Socrates', variant: 'plain' },
 ];
 
 export const generateMockData = (): TagType => {

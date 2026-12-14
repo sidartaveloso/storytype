@@ -17,10 +17,10 @@ export const evidenceTrailCenters = (
   count = SAMPLE_STATIONS.length
 ): number[] => Array.from({ length: count }, (_, index) => left + 13 + index * step);
 
-/** HU-HD-04: captures up to station 4, over a wide card (aligned with the stations). */
+/** HU-AD-04: captures up to station 4, over a wide card (aligned with the stations). */
 export const evidenceTrailMock: EvidenceTrailProps = {
-  storyId: 'HU-HD-04',
-  evidences: evidencesOf('HU-HD-04'),
+  storyId: 'HU-AD-04',
+  evidences: evidencesOf('HU-AD-04'),
   stationCount: SAMPLE_STATIONS.length,
   moment: useCaseViewMock.evidences?.moment,
   centers: evidenceTrailCenters(40, 160),

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatReaderAddress,
-  itemInFocusWhileReading,
   itemAtTime,
+  itemInFocusWhileReading,
   itemOnReadingLine,
-  readingLineWhileScrolling,
   neighbourOf,
   parseReaderAddress,
   reachedEnd,
   readingLineOf,
+  readingLineWhileScrolling,
 } from './reading-focus';
 
 const BOXES = [
@@ -34,7 +34,9 @@ describe('itemOnReadingLine', () => {
     const reading = { line: 500, atEnd: true, visibleTop: 80, visibleBottom: 1000 };
     expect(itemOnReadingLine(BOXES, { ...reading, current: 'scope' })).toBe('scope');
     expect(itemOnReadingLine(BOXES, { ...reading, current: 'intro' })).toBe('intro');
-    expect(itemOnReadingLine(BOXES, { ...reading, visibleTop: 200, current: 'intro' })).toBe('terms');
+    expect(itemOnReadingLine(BOXES, { ...reading, visibleTop: 200, current: 'intro' })).toBe(
+      'terms'
+    );
   });
 
   it('is nothing without items', () => {
@@ -123,9 +125,11 @@ describe('the address', () => {
   });
 
   it('writes only what differs from the default', () => {
-    expect(formatReaderAddress({ item: 'scope', guide: true, simple: false, time: 0 })).toBe('scope');
+    expect(formatReaderAddress({ item: 'scope', guide: true, simple: false, time: 0 })).toBe(
+      'scope'
+    );
     expect(formatReaderAddress({ item: 'scope', guide: false, simple: true, time: 42.9 })).toBe(
-      'scope&guide=0&simple=1&t=42',
+      'scope&guide=0&simple=1&t=42'
     );
     expect(formatReaderAddress({})).toBe('');
   });
@@ -184,7 +188,10 @@ const SHORT_PAGE = {
 /** A long page: 3000 px of scroll, items of 400 px, the last two short. */
 const LONG_PAGE = {
   items: [
-    ...Array.from({ length: 8 }, (_, i) => [`part-${i + 1}`, 120 + i * 400, 520 + i * 400] as const),
+    ...Array.from(
+      { length: 8 },
+      (_, i) => [`part-${i + 1}`, 120 + i * 400, 520 + i * 400] as const
+    ),
     ['annex', 3320, 3420],
     ['signatures', 3420, 3500],
   ] as const,
@@ -215,7 +222,13 @@ describe('readingLineWhileScrolling', () => {
 
 describe('itemInFocusWhileReading', () => {
   it('scrolling from the top to the end gives the focus to every item, in order', () => {
-    expect(focusedWhileScrolling(SHORT_PAGE)).toEqual(['scope', 'payment', 'ownership', 'secrecy', 'ending']);
+    expect(focusedWhileScrolling(SHORT_PAGE)).toEqual([
+      'scope',
+      'payment',
+      'ownership',
+      'secrecy',
+      'ending',
+    ]);
   });
 
   it('does the same on a long page whose last items are short', () => {
@@ -226,7 +239,11 @@ describe('itemInFocusWhileReading', () => {
     // At 1000 px of scroll the line rests at 80 + 720 × 0.35 = 332, that is 1332 on the page: part-4.
     const scrollTop = 1000;
     const id = itemInFocusWhileReading({
-      boxes: LONG_PAGE.items.map(([itemId, top, bottom]) => ({ id: itemId, top: top - scrollTop, bottom: bottom - scrollTop })),
+      boxes: LONG_PAGE.items.map(([itemId, top, bottom]) => ({
+        id: itemId,
+        top: top - scrollTop,
+        bottom: bottom - scrollTop,
+      })),
       visibleTop: LONG_PAGE.stuck,
       visibleBottom: LONG_PAGE.height,
       scrollTop,

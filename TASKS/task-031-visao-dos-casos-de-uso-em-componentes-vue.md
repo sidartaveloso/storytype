@@ -15,9 +15,9 @@ Pedido de Sidarta Veloso (2026-12-07). A página da visão dos casos de uso (lin
 - [x] Moléculas: StationMap, StationLegend, FilterBar, LineGuide, PriorityList, StationRail, StoryRow, StoryCard, CastCard, EvidenceTrail, EvidenceViewer
 - [x] Organismos: MapPanel, ScenarioSection, UseCaseCard, CastPanel
 - [x] Template UseCaseView, montado a partir de um `UseCaseViewData` (JSON)
-- [x] Stories, specs e mocks fictícios (Harbour Diner, elenco do Popeye, retratos em domínio público de E. C. Segar)
+- [x] Stories, specs e mocks fictícios (Agora Diner, elenco de filósofos: Sócrates, Platão, Diógenes, Maquiavel, Aristóteles e Tales; retratos de gravuras em domínio público, com crédito)
 - [x] storytype analyze (130/135; o ponto que falta é a pasta docs/ do pacote, anterior a esta task)
-- [x] Gates: lint, typecheck, 502 testes unitários, 300 stories no Chromium com axe, build
+- [x] Gates: lint, typecheck, 558 testes unitários, 323 stories no Chromium com axe, build (refeitos em 2026-12-13, sobre a develop com a task-033)
 - [x] Visual comparado no navegador com a página atual, com os mesmos dados: mapa, prioridade, elenco, cenários, trilha de evidências, visualizador, cartão sobre a ficha e grade estreita
 
 ## Notes

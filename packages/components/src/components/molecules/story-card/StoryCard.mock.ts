@@ -11,7 +11,7 @@ export const storyCardAnchorMock = { top: 40, bottom: 60, left: 40, width: 46 } 
 
 /** The card of a story with part at the next station, open under its chip. */
 export const storyCardMock: StoryCardProps = {
-  story: sampleStory('HU-HD-02'),
+  story: sampleStory('HU-AD-02'),
   stations: useCaseViewMock.stations,
   useCaseTitle: 'The orders',
   anchor: storyCardAnchorMock,
@@ -20,7 +20,7 @@ export const storyCardMock: StoryCardProps = {
 /** The card of a story with an open task. */
 export const storyCardWithTaskMock: StoryCardProps = {
   ...storyCardMock,
-  story: sampleStory('HU-HD-03'),
+  story: sampleStory('HU-AD-03'),
 };
 
 export const generateMockData = (): StoryCardType => {

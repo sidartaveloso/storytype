@@ -36,8 +36,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
-    const chip = within(canvasElement).getByRole('link', { name: 'HD-01 Order the lunch' });
-    await expect(chip).toHaveAttribute('href', '#HU-HD-01');
+    const chip = within(canvasElement).getByRole('link', { name: 'AD-01 Order the lunch' });
+    await expect(chip).toHaveAttribute('href', '#HU-AD-01');
   },
 };
 

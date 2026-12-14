@@ -7,9 +7,9 @@ import type {
 } from './use-case-view.types';
 
 /**
- * A sample view: the Harbour Diner, a made-up system where the crew of the
- * harbour orders lunch and pays later. The cast is Popeye's, from the strips
- * of E. C. Segar (public domain), with the credit of each portrait.
+ * A sample view: the Agora Diner, a made-up system where the regulars of the
+ * agora order lunch and pay later. The cast is of philosophers, with portraits
+ * from old engravings (public domain) and the credit of each one.
  */
 
 /** Where the sample portraits are served from in the Storybook. */
@@ -54,9 +54,15 @@ export const SAMPLE_STATIONS: readonly UseCaseStation[] = [
   },
 ];
 
-const credit = (file: string, title: string, commons: string) => ({
+/** The engravings of Thomas Stanley's book have no signature. */
+const STANLEY = {
+  author: 'an unknown engraver',
+  in: 'in The History of Philosophy of Thomas Stanley (1655)',
+};
+
+const credit = (file: string, title: string, author: string, commons: string) => ({
   src: `${SAMPLE_PORTRAITS_PATH}/${file}.jpg`,
-  author: 'E. C. Segar',
+  author,
   title,
   license: 'Public domain',
   source: `https://commons.wikimedia.org/wiki/File:${commons}`,
@@ -78,17 +84,17 @@ const story = (draft: Draft): UseCaseStory => {
   };
 };
 
-const popeye = { id: 'popeye', name: 'Popeye', origin: 'cast and code' };
-const olive = { id: 'olive', name: 'Olive Oyl', origin: 'cast and code' };
-const wimpy = { id: 'wimpy', name: 'Wimpy', origin: 'cast' };
-const bluto = { id: 'bluto', name: 'Bluto', origin: 'code' };
-const sweepea = { id: 'sweepea', name: "Swee'Pea", origin: 'cast' };
+const socrates = { id: 'socrates', name: 'Socrates', origin: 'cast and code' };
+const plato = { id: 'plato', name: 'Plato', origin: 'cast and code' };
+const diogenes = { id: 'diogenes', name: 'Diogenes', origin: 'cast' };
+const machiavelli = { id: 'machiavelli', name: 'Machiavelli', origin: 'code' };
+const aristotle = { id: 'aristotle', name: 'Aristotle', origin: 'cast' };
 
 export const SAMPLE_STORIES: readonly UseCaseStory[] = [
   story({
-    id: 'HU-HD-01',
+    id: 'HU-AD-01',
     title: 'Order the lunch',
-    actor: 'Sailor',
+    actor: 'Regular',
     scenario: 'lunch',
     useCase: 'orders',
     station: 4,
@@ -98,21 +104,21 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
       { label: 'MCP', status: 'ready' },
     ],
     tasks: [{ id: 'task-011', status: 'done', open: false }],
-    characters: [popeye, olive],
+    characters: [socrates, plato],
   }),
   story({
-    id: 'HU-HD-02',
+    id: 'HU-AD-02',
     title: 'Change the order before it is served',
-    actor: 'Sailor',
+    actor: 'Regular',
     scenario: 'lunch',
     useCase: 'orders',
     station: 4,
     ahead: true,
     priority: 1,
-    characters: [popeye],
+    characters: [socrates],
   }),
   story({
-    id: 'HU-HD-03',
+    id: 'HU-AD-03',
     title: 'Cancel a served order',
     actor: 'Cook',
     scenario: 'lunch',
@@ -120,10 +126,10 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
     station: 2,
     priority: 1,
     tasks: [{ id: 'task-014', status: 'in-progress', open: true }],
-    characters: [olive, bluto],
+    characters: [plato, machiavelli],
   }),
   story({
-    id: 'HU-HD-04',
+    id: 'HU-AD-04',
     title: 'Put the lunch on the tab',
     actor: 'Customer',
     scenario: 'lunch',
@@ -136,10 +142,10 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
       { label: 'CLI', status: 'ready' },
       { label: 'Panel', status: 'partial' },
     ],
-    characters: [wimpy],
+    characters: [diogenes],
   }),
   story({
-    id: 'HU-HD-05',
+    id: 'HU-AD-05',
     title: 'Pay the tab on Tuesday',
     actor: 'Customer',
     scenario: 'lunch',
@@ -148,10 +154,10 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
     priority: 1,
     badges: ['simulated'],
     tasks: [{ id: 'task-015', status: 'pending', open: true }],
-    characters: [wimpy, popeye],
+    characters: [diogenes, socrates],
   }),
   story({
-    id: 'HU-HD-06',
+    id: 'HU-AD-06',
     title: 'See who owes the most',
     actor: 'Cook',
     scenario: 'lunch',
@@ -159,42 +165,42 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
     station: 1,
     priority: 1,
     surfaces: [],
-    characters: [olive],
+    characters: [plato],
   }),
   story({
-    id: 'HU-HD-07',
+    id: 'HU-AD-07',
     title: 'Close the day',
     actor: 'Cook',
     scenario: 'lunch',
     useCase: 'day',
     station: 5,
     priority: 2,
-    characters: [olive],
+    characters: [plato],
   }),
   story({
-    id: 'HU-HD-08',
+    id: 'HU-AD-08',
     title: 'Announce the dish of the day',
     actor: 'Cook',
     scenario: 'lunch',
     useCase: 'day',
     station: 6,
     priority: 2,
-    characters: [olive, sweepea],
+    characters: [plato, aristotle],
   }),
   story({
-    id: 'HU-HD-09',
-    title: 'Count the cans of spinach',
+    id: 'HU-AD-09',
+    title: 'Count the jars of olives',
     actor: 'Cook',
     scenario: 'pantry',
     useCase: 'stock',
     station: 0,
     priority: null,
     surfaces: [],
-    characters: [popeye],
+    characters: [socrates],
   }),
   story({
-    id: 'HU-HD-10',
-    title: 'Order spinach when it runs low',
+    id: 'HU-AD-10',
+    title: 'Order olives when they run low',
     actor: 'System',
     scenario: 'pantry',
     useCase: 'stock',
@@ -204,7 +210,7 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
     badges: ['simulated'],
   }),
   story({
-    id: 'HU-HD-11',
+    id: 'HU-AD-11',
     title: 'Ban a customer who fights',
     actor: 'Cook',
     scenario: 'pantry',
@@ -215,7 +221,7 @@ export const SAMPLE_STORIES: readonly UseCaseStory[] = [
     surfaces: [],
     reason: 'Left out of the line on purpose.',
     nextStep: 'None: out of the line.',
-    characters: [bluto],
+    characters: [machiavelli],
   }),
 ];
 
@@ -239,13 +245,13 @@ export const sampleCapture = (args: {
 };
 
 const CAPTURE_LINES: readonly (readonly string[])[] = [
-  ['Who acts: the sailor', 'What changes: the order enters', 'the kitchen queue.'],
+  ['Who acts: the regular', 'What changes: the order enters', 'the kitchen queue.'],
   ['orders.actor.types.ts:12', '  order(lunch: Lunch): Promise<Order>;'],
-  ['$ pnpm test', '✓ HU-HD-01 orders a lunch (12 ms)'],
-  ['$ pnpm test   # on the server', '✓ HU-HD-01 orders a lunch (310 ms)'],
-  ['$ diner order --dish spinach', 'order 42 in the queue'],
+  ['$ pnpm test', '✓ HU-AD-01 orders a lunch (12 ms)'],
+  ['$ pnpm test   # on the server', '✓ HU-AD-01 orders a lunch (310 ms)'],
+  ['$ diner order --dish olives', 'order 42 in the queue'],
   ['manual/orders.md', 'How to order the lunch'],
-  ['Announced on the harbour board'],
+  ['Announced on the agora board'],
 ];
 
 const evidenceOf = (target: UseCaseStory): StoryEvidence[] =>
@@ -264,86 +270,107 @@ const evidenceOf = (target: UseCaseStory): StoryEvidence[] =>
 
 export const SAMPLE_CAST: readonly CastMember[] = [
   {
-    id: 'popeye',
-    name: 'Popeye',
-    role: 'Sailor who orders the lunch and pays at once.',
-    why: '“I yam what I yam”: always orders spinach.',
-    portrait: credit('popeye', 'Thimble Theatre, 1929-01-17 (Popeye’s debut)', 'Popeye_debut.jpg'),
+    id: 'socrates',
+    name: 'Socrates',
+    role: 'Regular who orders the lunch and pays at once.',
+    why: 'Asks what is in every dish, and always ends up with the olives.',
+    portrait: credit(
+      'socrates',
+      `Socrates, ${STANLEY.in}`,
+      STANLEY.author,
+      'Socrates_in_Thomas_Stanley_History_of_Philosophy.jpg'
+    ),
     stories: [
-      { story: 'HU-HD-01', origins: ['cast', 'code'] },
-      { story: 'HU-HD-02', origins: ['cast', 'code'] },
-      { story: 'HU-HD-05', origins: ['cast'] },
-      { story: 'HU-HD-09', origins: ['cast'] },
+      { story: 'HU-AD-01', origins: ['cast', 'code'] },
+      { story: 'HU-AD-02', origins: ['cast', 'code'] },
+      { story: 'HU-AD-05', origins: ['cast'] },
+      { story: 'HU-AD-09', origins: ['cast'] },
     ],
     tests: 4,
   },
   {
-    id: 'olive',
-    name: 'Olive Oyl',
-    role: 'Cook who runs the counter and closes the day.',
+    id: 'plato',
+    name: 'Plato',
+    role: 'Runs the counter and closes the day.',
     why: 'Keeps the diner in order.',
-    portrait: credit('olive', 'Thimble Theatre, 1936-04-01', 'Eugene_The_Jeep_debut.jpg'),
+    portrait: credit(
+      'plato',
+      `Plato, ${STANLEY.in}`,
+      STANLEY.author,
+      'Plato_in_Thomas_Stanley_History_of_Philosophy.jpg'
+    ),
     stories: [
-      { story: 'HU-HD-01', origins: ['cast', 'code'] },
-      { story: 'HU-HD-03', origins: ['code'] },
-      { story: 'HU-HD-06', origins: ['cast'] },
-      { story: 'HU-HD-07', origins: ['cast'] },
-      { story: 'HU-HD-08', origins: ['cast'] },
+      { story: 'HU-AD-01', origins: ['cast', 'code'] },
+      { story: 'HU-AD-03', origins: ['code'] },
+      { story: 'HU-AD-06', origins: ['cast'] },
+      { story: 'HU-AD-07', origins: ['cast'] },
+      { story: 'HU-AD-08', origins: ['cast'] },
     ],
     tests: 3,
   },
   {
-    id: 'wimpy',
-    name: 'Wimpy',
+    id: 'diogenes',
+    name: 'Diogenes',
     role: 'Customer who puts everything on the tab.',
-    why: '“I’ll gladly pay you Tuesday for a hamburger today.”',
-    portrait: credit('wimpy', 'Thimble Theatre, 1931-05-02 (Wimpy’s debut)', 'Wimpy1931.jpg'),
+    why: 'Owns a lantern and nothing else: pays later.',
+    portrait: credit(
+      'diogenes',
+      `Diogenes, ${STANLEY.in}`,
+      STANLEY.author,
+      'Diogenes_in_Thomas_Stanley_History_of_Philosophy.jpg'
+    ),
     stories: [
-      { story: 'HU-HD-04', origins: ['cast'] },
-      { story: 'HU-HD-05', origins: ['cast'] },
+      { story: 'HU-AD-04', origins: ['cast'] },
+      { story: 'HU-AD-05', origins: ['cast'] },
     ],
     tests: 1,
   },
   {
-    id: 'bluto',
-    name: 'Bluto',
-    role: 'The customer who picks fights.',
+    id: 'machiavelli',
+    name: 'Machiavelli',
+    role: 'The customer who tries to get around the rules.',
     why: 'The negative case: what the diner must refuse.',
-    portrait: credit('bluto', 'Thimble Theatre, 1932-09-12 (Bluto’s debut)', 'Bluto1932.jpg'),
+    portrait: credit(
+      'machiavelli',
+      'Machiavelli, after Santi di Tito (before 1782)',
+      'Ferdinando Gregori',
+      'Opere_di_Machiavelli_01.jpg'
+    ),
     stories: [
-      { story: 'HU-HD-03', origins: ['code'] },
-      { story: 'HU-HD-11', origins: ['code'] },
+      { story: 'HU-AD-03', origins: ['code'] },
+      { story: 'HU-AD-11', origins: ['code'] },
     ],
     tests: 2,
   },
   {
-    id: 'sweepea',
-    name: "Swee'Pea",
-    role: 'The youngest one, who reads the board.',
-    why: 'If he understands the announcement, anyone does.',
+    id: 'aristotle',
+    name: 'Aristotle',
+    role: 'Reads the board before it is announced.',
+    why: 'What is announced has to be clear to everyone.',
     portrait: credit(
-      'sweepea',
-      'Thimble Theatre, 1933-07-28 (Swee’Pea arrives)',
-      'Sweepea1933.jpg'
+      'aristotle',
+      `Aristotle, ${STANLEY.in}`,
+      STANLEY.author,
+      'Aristotle_in_Thomas_Stanley_History_of_Philosophy.jpg'
     ),
-    stories: [{ story: 'HU-HD-08', origins: ['cast'] }],
+    stories: [{ story: 'HU-AD-08', origins: ['cast'] }],
     tests: 0,
   },
   {
-    id: 'eugene',
-    name: 'Eugene the Jeep',
+    id: 'thales',
+    name: 'Thales',
     role: 'Knows the answer before anyone asks.',
-    why: 'Stands for the suggestions of the system.',
+    why: 'Foretold an eclipse: stands for the suggestions of the system.',
     stories: [],
     tests: 0,
   },
 ];
 
-const withEvidence = ['HU-HD-01', 'HU-HD-02', 'HU-HD-04', 'HU-HD-07', 'HU-HD-08'];
+const withEvidence = ['HU-AD-01', 'HU-AD-02', 'HU-AD-04', 'HU-AD-07', 'HU-AD-08'];
 
 /** The whole sample view. */
 export const useCaseViewMock: UseCaseViewData = {
-  title: 'Use cases of the Harbour Diner',
+  title: 'Use cases of the Agora Diner',
   lead: 'A production line: each story walks seven stations, from the text to the announcement. The numbered chip is the story, stopped where it is today.',
   generatedAt: '2026-12-08',
   stations: SAMPLE_STATIONS,
@@ -364,8 +391,8 @@ export const useCaseViewMock: UseCaseViewData = {
     {
       id: 'pantry',
       title: 'The pantry',
-      summary: 'Keep the spinach coming.',
-      origin: 'A complaint from Popeye.',
+      summary: 'Keep the olives coming.',
+      origin: 'A complaint from Socrates.',
     },
   ],
   useCases: [
@@ -405,12 +432,12 @@ export const useCaseViewMock: UseCaseViewData = {
       {
         kind: 'cast',
         label: 'Characters in no test',
-        items: [{ label: "Swee'Pea" }, { label: 'Eugene the Jeep' }],
+        items: [{ label: 'Aristotle' }, { label: 'Thales' }],
       },
       {
         kind: 'cast',
         label: 'Stories with no character',
-        items: [{ label: 'HU-HD-10', story: 'HU-HD-10' }],
+        items: [{ label: 'HU-AD-10', story: 'HU-AD-10' }],
       },
     ],
   },
@@ -428,8 +455,8 @@ export const useCaseViewMock: UseCaseViewData = {
   pending: [
     {
       kind: 'identity',
-      label: 'Identity under the prism of the crew',
-      prism: 'crew',
+      label: 'Identity under the prism of the regulars',
+      prism: 'regulars',
       items: [{ label: 'Sounds' }, { label: 'Rhythm of the movement' }],
     },
   ],

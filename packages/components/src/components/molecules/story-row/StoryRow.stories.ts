@@ -49,9 +49,9 @@ export const Default: Story = {
     await expect(canvas.getByText('5. In use')).toBeVisible();
     await expect(canvas.getByText('No open task cites this story')).toBeVisible();
     await userEvent.click(
-      canvas.getByRole('button', { name: 'See the evidence of HU-HD-01, station by station' })
+      canvas.getByRole('button', { name: 'See the evidence of HU-AD-01, station by station' })
     );
-    await expect(args.onEvidence).toHaveBeenCalledWith(expect.objectContaining({ id: 'HU-HD-01' }));
+    await expect(args.onEvidence).toHaveBeenCalledWith(expect.objectContaining({ id: 'HU-AD-01' }));
     await userEvent.hover(canvas.getByText('Order the lunch'));
     await expect(args.onEnter).toHaveBeenCalled();
   },

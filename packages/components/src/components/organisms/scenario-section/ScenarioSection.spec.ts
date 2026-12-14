@@ -61,8 +61,8 @@ describe('ScenarioSection', () => {
 
   it('passes the events on with the use case', async () => {
     const wrapper = mount(ScenarioSection, { props: scenarioSectionMock });
-    await wrapper.get('a[href="#HU-HD-04"]').trigger('mouseenter');
-    await wrapper.get('#HU-HD-07').trigger('mouseleave');
+    await wrapper.get('a[href="#HU-AD-04"]').trigger('mouseenter');
+    await wrapper.get('#HU-AD-07').trigger('mouseleave');
     const enter = wrapper.emitted('chipEnter')?.[0];
     expect(enter?.[2]).toMatchObject({ id: 'tab' });
     expect(wrapper.emitted('storyLeave')?.[0]?.[1]).toMatchObject({ id: 'day' });

@@ -20,13 +20,13 @@ describe('StoryCard', () => {
   it('tells where the story is, why and what is next', () => {
     const wrapper = mount(StoryCard, { props: storyCardMock });
     const lines = wrapper.findAll('p').map(line => line.text());
-    expect(lines[0]).toBe('HU-HD-02 · The orders');
+    expect(lines[0]).toBe('HU-AD-02 · The orders');
     expect(lines[1]).toBe('Change the order before it is served');
     expect(lines[2]).toBe('Station 5: In use, with part at the next one');
     expect(lines[5]).toBe('No open task cites this story');
     expect(wrapper.attributes('role')).toBe('tooltip');
     expect(wrapper.attributes('id')).toBe('storytype-story-card');
-    expect(wrapper.get('a').attributes('href')).toBe('#HU-HD-02');
+    expect(wrapper.get('a').attributes('href')).toBe('#HU-AD-02');
   });
 
   it('lists the open tasks', () => {
@@ -65,6 +65,6 @@ describe('StoryCard', () => {
     await wrapper.get('a').trigger('click');
     expect(wrapper.emitted('enter')).toHaveLength(1);
     expect(wrapper.emitted('leave')).toHaveLength(1);
-    expect(wrapper.emitted('go')?.[0]?.[0]).toMatchObject({ id: 'HU-HD-02' });
+    expect(wrapper.emitted('go')?.[0]?.[0]).toMatchObject({ id: 'HU-AD-02' });
   });
 });

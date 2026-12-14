@@ -17,7 +17,7 @@ const lines = (wrapper: ReturnType<typeof mount>) =>
 describe('StoryRow', () => {
   it('shows the story, where it is and what is next', () => {
     const wrapper = mount(StoryRow, { props: storyRowMock });
-    expect(wrapper.attributes('id')).toBe('HU-HD-01');
+    expect(wrapper.attributes('id')).toBe('HU-AD-01');
     expect(wrapper.find('.storytype-tag--outline').text()).toBe('5. In use');
     expect(wrapper.find('strong').text()).toBe('Order the lunch');
     expect(lines(wrapper).some(text => /^Reaches people through: .+ \(ready\)/.test(text))).toBe(
@@ -55,8 +55,8 @@ describe('StoryRow', () => {
     const wrapper = mount(StoryRow, { props: storyRowMock });
     const characters = wrapper.findAll('.storytype-tag--plain');
     expect(characters.map(tag => tag.text())).toEqual([
-      'Popeye cast and code',
-      'Olive Oyl cast and code',
+      'Socrates cast and code',
+      'Plato cast and code',
     ]);
     const none = mount(StoryRow, { props: storyRowNoCharacterMock });
     expect(none.find('.storytype-story-row__alert').text()).toBe('No character in the cast');
@@ -71,7 +71,7 @@ describe('StoryRow', () => {
     const wrapper = mount(StoryRow, { props: { ...storyRowMock, labels: USE_CASE_LABELS_PT_BR } });
     const button = wrapper.get('button');
     expect(button.attributes('aria-label')).toBe(
-      'Ver as evidências de HU-HD-01, estação a estação'
+      'Ver as evidências de HU-AD-01, estação a estação'
     );
     await button.trigger('click');
     await wrapper.trigger('mouseenter');

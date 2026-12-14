@@ -14,14 +14,14 @@ describe('EvidenceViewer', () => {
   it('shows the capture with its station, caption and source', () => {
     wrapper = mountViewer();
     expect(wrapper.find('[role="dialog"]').attributes('aria-modal')).toBe('true');
-    expect(wrapper.find('strong').text()).toBe('2. In the code contract · HU-HD-01');
+    expect(wrapper.find('strong').text()).toBe('2. In the code contract · HU-AD-01');
     expect(wrapper.find('figcaption').text()).toContain(
-      'In the code contract: what HU-HD-01 guarantees'
+      'In the code contract: what HU-AD-01 guarantees'
     );
     expect(wrapper.find('.storytype-evidence-viewer__source').text()).toBe(
-      'Source: samples/HU-HD-01/2 · made on 2026-12-08, on commit a1b2c3d'
+      'Source: samples/HU-AD-01/2 · made on 2026-12-08, on commit a1b2c3d'
     );
-    expect(wrapper.find('img').attributes('alt')).toContain('2. In the code contract, HU-HD-01:');
+    expect(wrapper.find('img').attributes('alt')).toContain('2. In the code contract, HU-AD-01:');
   });
 
   it('puts the focus on the close button', async () => {

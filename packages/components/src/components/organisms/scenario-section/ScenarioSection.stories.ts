@@ -45,9 +45,9 @@ export const Default: Story = {
       canvas.getByRole('heading', { level: 2, name: 'Lunch at the counter' })
     ).toBeVisible();
     await expect(canvas.getAllByRole('article')).toHaveLength(3);
-    await userEvent.hover(canvas.getByRole('link', { name: 'HD-04 Put the lunch on the tab' }));
+    await userEvent.hover(canvas.getByRole('link', { name: 'AD-04 Put the lunch on the tab' }));
     await expect(args.onChipEnter).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'HU-HD-04' }),
+      expect.objectContaining({ id: 'HU-AD-04' }),
       expect.anything(),
       expect.objectContaining({ id: 'tab' })
     );
@@ -93,9 +93,9 @@ export const OpenedByThePage: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvasElement.querySelector('#HU-HD-05')).not.toBeVisible();
+    await expect(canvasElement.querySelector('#HU-AD-05')).not.toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Open the tab' }));
-    await expect(canvasElement.querySelector('#HU-HD-05')).toBeVisible();
+    await expect(canvasElement.querySelector('#HU-AD-05')).toBeVisible();
   },
 };
 

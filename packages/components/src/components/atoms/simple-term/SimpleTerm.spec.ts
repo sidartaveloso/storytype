@@ -12,7 +12,7 @@ function inReader(on: ReturnType<typeof ref<boolean>>, props = simpleTermMock) {
         provideSimpleReading(on as never);
         return () => h(SimpleTerm, props);
       },
-    }),
+    })
   );
 }
 

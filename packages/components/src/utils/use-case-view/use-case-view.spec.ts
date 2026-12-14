@@ -71,14 +71,14 @@ describe('use case view', () => {
     expect(useCaseFits(ofUseCase('tab'), { kind: 'station', value: 3 })).toBe(true);
     expect(useCaseFits(ofUseCase('orders'), { kind: 'station', value: 3 })).toBe(false);
     expect(useCaseFits(ofUseCase('stock'), { kind: 'badge', value: 'simulated' })).toBe(true);
-    expect(storyFits(sampleStory('HU-HD-09'), { kind: 'badge', value: 'simulated' })).toBe(false);
-    expect(storyFits(sampleStory('HU-HD-09'), { kind: 'station', value: 1 })).toBe(true);
+    expect(storyFits(sampleStory('HU-AD-09'), { kind: 'badge', value: 'simulated' })).toBe(false);
+    expect(storyFits(sampleStory('HU-AD-09'), { kind: 'station', value: 1 })).toBe(true);
   });
 
   it('knows a story that lacks an open task', () => {
-    expect(lacksTask(sampleStory('HU-HD-06'), 7)).toBe(true);
-    expect(lacksTask(sampleStory('HU-HD-03'), 7)).toBe(false);
-    expect(lacksTask(sampleStory('HU-HD-08'), 7)).toBe(false);
+    expect(lacksTask(sampleStory('HU-AD-06'), 7)).toBe(true);
+    expect(lacksTask(sampleStory('HU-AD-03'), 7)).toBe(false);
+    expect(lacksTask(sampleStory('HU-AD-08'), 7)).toBe(false);
   });
 
   it('writes the texts in English and in Brazilian Portuguese', () => {

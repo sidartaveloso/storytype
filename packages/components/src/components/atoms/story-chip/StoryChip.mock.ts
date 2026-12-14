@@ -7,13 +7,13 @@ import type {
 } from './StoryChip.types';
 
 /** A story stopped at its station. */
-export const storyChipMock: StoryChipProps = { story: sampleStory('HU-HD-01') };
+export const storyChipMock: StoryChipProps = { story: sampleStory('HU-AD-01') };
 
 /** Part of it already at the next station. */
-export const storyChipAheadMock: StoryChipProps = { story: sampleStory('HU-HD-02') };
+export const storyChipAheadMock: StoryChipProps = { story: sampleStory('HU-AD-02') };
 
 /** Passing with a simulated outside service. */
-export const storyChipMarkedMock: StoryChipProps = { story: sampleStory('HU-HD-04'), marked: true };
+export const storyChipMarkedMock: StoryChipProps = { story: sampleStory('HU-AD-04'), marked: true };
 
 export const generateMockData = (): StoryChipType => {
   const props: StoryChipProps = { ...storyChipMock };

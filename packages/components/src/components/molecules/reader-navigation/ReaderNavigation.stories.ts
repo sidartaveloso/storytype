@@ -40,7 +40,7 @@ export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { current: 'location' })).toHaveTextContent(
-      'How and when you pay',
+      'How and when you pay'
     );
     await userEvent.click(canvas.getByRole('button', { name: /Who owns what is made/ }));
     await expect(args.onSelect).toHaveBeenCalledWith('ownership');
@@ -65,7 +65,9 @@ export const FollowingTheFocus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: /How it ends/ }));
-    await expect(canvas.getByRole('button', { current: 'location' })).toHaveTextContent('How it ends');
+    await expect(canvas.getByRole('button', { current: 'location' })).toHaveTextContent(
+      'How it ends'
+    );
   },
 };
 

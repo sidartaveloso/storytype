@@ -63,14 +63,18 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
     await expect(args.onNext).toHaveBeenCalled();
     // Short, the body does not scroll and stays out of the tab order.
-    await expect(canvasElement.querySelector('.storytype-reader-guide__body')).not.toHaveAttribute('tabindex');
+    await expect(canvasElement.querySelector('.storytype-reader-guide__body')).not.toHaveAttribute(
+      'tabindex'
+    );
   },
 };
 
 export const WithADetailOpen: Story = {
   args: { ...readerGuideDetailMock },
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Back to the summary' }));
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Back to the summary' })
+    );
     await expect(args.onBack).toHaveBeenCalled();
   },
 };

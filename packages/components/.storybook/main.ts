@@ -13,7 +13,7 @@ const config: StorybookConfig = {
   // The earshot catalogue's files (@storytype/sounds-earshot), served as they are.
   staticDirs: [
     { from: '../../sounds-earshot/files', to: '/earshot' },
-    // The sample portraits of the use case view (Popeye's cast, public domain).
+    // The sample portraits of the use case view (philosophers, from engravings in the public domain).
     { from: './use-case-view', to: '/use-case-view' },
   ],
   framework: {

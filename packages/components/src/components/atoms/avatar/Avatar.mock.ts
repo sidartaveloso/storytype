@@ -21,11 +21,12 @@ export const generateMockData = (): AvatarType => {
 
 /** A 3x4 portrait in grey, with the credit of the picture, as on a cast card. */
 export const avatarPortraitMock: AvatarProps = {
-  titulo: 'Popeye',
-  imagem: 'use-case-view/portraits/popeye.jpg',
-  alt: 'Portrait of Popeye',
+  titulo: 'Socrates',
+  imagem: 'use-case-view/portraits/socrates.jpg',
+  alt: 'Portrait of Socrates',
   size: 'lg',
   shape: 'portrait',
   grayscale: true,
-  credit: 'Thimble Theatre, 1929-01-17, by E. C. Segar, public domain',
+  credit:
+    'Socrates, in The History of Philosophy of Thomas Stanley (1655), by an unknown engraver, public domain',
 };

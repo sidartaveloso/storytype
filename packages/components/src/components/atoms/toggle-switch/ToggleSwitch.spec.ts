@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { toggleSwitchIconOnlyMock, toggleSwitchMock, toggleSwitchOnMock } from './ToggleSwitch.mock';
+import {
+  toggleSwitchIconOnlyMock,
+  toggleSwitchMock,
+  toggleSwitchOnMock,
+} from './ToggleSwitch.mock';
 import ToggleSwitch from './ToggleSwitch.vue';
 
 describe('ToggleSwitch', () => {

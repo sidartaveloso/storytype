@@ -13,23 +13,23 @@ export const castCardStoryTitles: Readonly<Record<string, string>> = Object.from
   SAMPLE_STORIES.map(story => [story.id, story.title])
 );
 
-/** Popeye: a portrait, four stories, two of them also read from the code. */
+/** Socrates: a portrait, four stories, two of them also read from the code. */
 export const castCardMock: CastCardProps = {
-  member: member('popeye'),
+  member: member('socrates'),
   storyTitles: castCardStoryTitles,
   totalStories: SAMPLE_STORIES.length,
 };
 
-/** Swee'Pea: only from the cast, in no test. */
-export const castCardNoTestMock: CastCardProps = { ...castCardMock, member: member('sweepea') };
+/** Aristotle: only from the cast, in no test. */
+export const castCardNoTestMock: CastCardProps = { ...castCardMock, member: member('aristotle') };
 
-/** Eugene the Jeep: no portrait (the initials) and no story. */
-export const castCardNoPortraitMock: CastCardProps = { ...castCardMock, member: member('eugene') };
+/** Thales: no portrait (the initials) and no story. */
+export const castCardNoPortraitMock: CastCardProps = { ...castCardMock, member: member('thales') };
 
 /** A real person, not fiction. */
 export const castCardRealPersonMock: CastCardProps = {
   ...castCardMock,
-  member: { ...member('wimpy'), realPerson: true },
+  member: { ...member('diogenes'), realPerson: true },
 };
 
 export const generateMockData = (): CastCardType => {

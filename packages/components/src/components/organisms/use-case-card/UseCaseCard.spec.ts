@@ -39,10 +39,10 @@ describe('UseCaseCard', () => {
     const filtered = mount(UseCaseCard, { props: useCaseCardFilteredMock });
     expect(filtered.findAll('.storytype-story-row--hidden')).toHaveLength(1);
     const lit = mount(UseCaseCard, {
-      props: { ...useCaseCardMock, litStories: ['HU-HD-03'], arrivedStory: 'HU-HD-01' },
+      props: { ...useCaseCardMock, litStories: ['HU-AD-03'], arrivedStory: 'HU-AD-01' },
     });
-    expect(lit.get('#HU-HD-03').classes()).toContain('storytype-story-row--lit');
-    expect(lit.get('#HU-HD-01').classes()).toContain('storytype-story-row--arrived');
+    expect(lit.get('#HU-AD-03').classes()).toContain('storytype-story-row--lit');
+    expect(lit.get('#HU-AD-01').classes()).toContain('storytype-story-row--arrived');
   });
 
   it('opens with the model and tells when the reader unfolds it', async () => {
@@ -56,17 +56,17 @@ describe('UseCaseCard', () => {
 
   it('passes the events of the chips and the rows on', async () => {
     const wrapper = mount(UseCaseCard, { props: useCaseCardMock });
-    const chip = wrapper.get('a[href="#HU-HD-01"]');
+    const chip = wrapper.get('a[href="#HU-AD-01"]');
     await chip.trigger('mouseenter');
     await chip.trigger('click');
-    await wrapper.get('#HU-HD-01').trigger('mouseenter');
-    await wrapper.get('#HU-HD-01').trigger('mouseleave');
+    await wrapper.get('#HU-AD-01').trigger('mouseenter');
+    await wrapper.get('#HU-AD-01').trigger('mouseleave');
     await wrapper.get('.storytype-story-row__evidence').trigger('click');
     expect(wrapper.emitted('chipEnter')?.[0]?.[1]).toBe(chip.element);
     expect(wrapper.emitted('chipClick')).toHaveLength(1);
     expect(wrapper.emitted('storyEnter')).toHaveLength(1);
     expect(wrapper.emitted('storyLeave')).toHaveLength(1);
-    expect(wrapper.emitted('evidence')?.[0]?.[0]).toMatchObject({ id: 'HU-HD-01' });
+    expect(wrapper.emitted('evidence')?.[0]?.[0]).toMatchObject({ id: 'HU-AD-01' });
   });
 
   it('exposes the article and the centres of the stations', () => {

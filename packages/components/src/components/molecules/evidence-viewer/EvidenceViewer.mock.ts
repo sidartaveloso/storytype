@@ -9,10 +9,10 @@ import type {
 
 const evidences = useCaseViewMock.evidences as UseCaseEvidences;
 
-/** The second capture of HU-HD-01, open. */
+/** The second capture of HU-AD-01, open. */
 export const evidenceViewerMock: EvidenceViewerProps = {
-  storyId: 'HU-HD-01',
-  evidences: evidences.stories['HU-HD-01'] ?? [],
+  storyId: 'HU-AD-01',
+  evidences: evidences.stories['HU-AD-01'] ?? [],
   generatedAt: evidences.generatedAt,
   commit: evidences.commit,
   open: true,

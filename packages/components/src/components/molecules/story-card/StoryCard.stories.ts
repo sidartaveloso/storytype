@@ -75,7 +75,7 @@ export const OverAChip: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('tooltip', { hidden: true })).not.toBeVisible();
-    await userEvent.hover(canvas.getByRole('link', { name: /HD-02/ }));
+    await userEvent.hover(canvas.getByRole('link', { name: /AD-02/ }));
     await waitFor(() => expect(canvas.getByRole('tooltip')).toBeVisible());
   },
 };
