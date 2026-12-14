@@ -10,6 +10,7 @@ on:
       - 'packages/sounds/**'
       - 'packages/sounds-earshot/**'
       - 'packages/components/**'
+      - 'packages/intent-editor/**'
       - '.github/workflows/release.yml'
       - '.releaserc.json'
   workflow_dispatch:

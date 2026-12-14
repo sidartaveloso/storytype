@@ -4,7 +4,7 @@ Este projeto usa [semantic-release](https://semantic-release.gitbook.io/) para a
 
 ## Como Funciona
 
-O processo de release é acionado automaticamente quando você faz push para a branch `main` com commits que seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/).
+O processo de release é acionado automaticamente quando a `staging` chega à `main`, com commits que seguem o padrão [Conventional Commits](https://www.conventionalcommits.org/).
 
 ### Tipos de Commit e Versionamento
 
@@ -91,26 +91,59 @@ do primeiro release de um pacote novo:
 
 ## Workflow
 
-### Desenvolvimento Normal
+### As três branches
+
+O repositório segue o fluxo do [taskin](https://github.com/sidartaveloso/taskin/blob/develop/docs/FLUXO-DE-GIT.md) para repositório público.
+
+| Branch | O que é | Como se escreve nela |
+| --- | --- | --- |
+| `develop` | integração, com os commits do dia a dia | a branch da task entra com merge commit: `chore: integra <branch> no develop (task-NNN: …)` |
+| `staging` | o que vai ser lançado, um commit por task | promoção, com a mensagem final da task e a tag `task-NNN` |
+| `main` | o que foi lançado | só no lançamento, por fast-forward da `staging` |
+
+A versão e o `CHANGELOG.md` saem das mensagens dos commits da `staging`: um commit por task, com o tipo certo (`feat`, `fix`), sem misturar os dois.
+
+### Promover uma task
 
 ```bash
-# 1. Crie uma branch para sua feature/fix
-git checkout -b feat/nova-funcionalidade
+git fetch origin
+git switch staging && git merge --ff-only origin/staging
+git cherry-pick -m 1 --no-commit <sha do merge da task na develop>
+git commit -m "feat(components): o que a task entrega (task-NNN)"
+git tag -a task-NNN -m "task-NNN"
+git push --atomic origin staging task-NNN
+```
 
-# 2. Faça seus commits seguindo conventional commits
-git commit -m "feat: adiciona comando para listar componentes"
-git commit -m "test: adiciona testes para novo comando"
+- O merge da task se acha por `git log --first-parent --merges --grep "task-NNN" origin/develop`.
+- Uma task que entrou na `develop` em mais de um merge, ou em commits diretos, não cabe num `cherry-pick -m 1`: use o intervalo dos commits dela (`git cherry-pick --no-commit <antes>..<último>`).
+- Promova na ordem em que as tasks entraram na `develop`. Depois da última, `git diff origin/staging origin/develop` não mostra nada: é a conferência de que nada ficou para trás.
+- No push, o `Verificar` e a prévia do Pages rodam na `staging`.
 
-# 3. Suba para o GitHub e crie PR
-git push origin feat/nova-funcionalidade
+### Lançar
 
-# 4. Após aprovação, faça merge para main
-# O semantic-release será acionado automaticamente!
+```bash
+git fetch origin --tags
+git switch main && git merge --ff-only origin/staging
+git push origin main
+```
+
+O `--ff-only` é a conferência: se ele recusa, alguém escreveu na `main` fora do lançamento.
+
+### Depois do lançamento
+
+O semantic-release escreve na `main` o commit `chore(release): x.y.z [skip ci]`, com as versões e o `CHANGELOG.md`. Para o próximo fast-forward ser aceito e a `develop` não ficar com as versões antigas:
+
+```bash
+git fetch origin
+git push origin origin/main:staging            # a staging avança até a main
+git switch develop && git merge --ff-only origin/develop
+git merge origin/main -m "chore: traz a main (release x.y.z) para a develop"
+git push origin develop
 ```
 
 ### O que Acontece Automaticamente
 
-Quando você faz merge para `main`:
+Quando a `staging` chega à `main`:
 
 1. ✅ GitHub Actions detecta o push
 2. ✅ Instala dependências
@@ -126,7 +159,7 @@ Quando você faz merge para `main`:
 
 ## Verificação
 
-Após o merge, acompanhe:
+Após o lançamento, acompanhe:
 
 1. **GitHub Actions**: [https://github.com/sidartaveloso/storytype/actions](https://github.com/sidartaveloso/storytype/actions)
 2. **NPM Package**: [https://www.npmjs.com/package/storytype](https://www.npmjs.com/package/storytype)
