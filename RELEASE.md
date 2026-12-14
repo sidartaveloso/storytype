@@ -38,6 +38,7 @@ Todos saem juntos, com a mesma versão, a do release:
 - `@storytype/sounds` - A camada de som
 - `@storytype/sounds-earshot` - O catálogo do earshot, para o `@storytype/sounds`
 - `@storytype/components` - Os componentes Vue
+- `@storytype/intent-editor` - O editor por intenção, sobre o `@storytype/components` e o `@prisma-intent/writing`
 
 Cada um tem um `@semantic-release/npm` no `.releaserc.json` e
 `"publishConfig": { "access": "public" }` no `package.json`.

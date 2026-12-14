@@ -11,7 +11,9 @@ import type {
 /*
  * The showcase reads the library itself: every stories module, every `.vue`
  * and every `.types.ts` under `src/components`. A component added there shows
- * up here with no change to this page.
+ * up here with no change to this page. The packages that build on the library
+ * and keep their stories on this shelf (`@storytype/intent-editor`) are read
+ * the same way, from their own `src/components`.
  */
 
 type StoriesModule = Readonly<Record<string, unknown>> & {
@@ -19,19 +21,20 @@ type StoriesModule = Readonly<Record<string, unknown>> & {
   readonly __namedExportsOrder?: readonly string[];
 };
 
-const storiesModules = import.meta.glob<StoriesModule>('../../src/components/**/*.stories.ts', {
-  eager: true,
-});
-const vueSources = import.meta.glob<string>('../../src/components/**/*.vue', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const typesSources = import.meta.glob<string>('../../src/components/**/*.types.ts', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+const storiesModules = import.meta.glob<StoriesModule>(
+  ['../../src/components/**/*.stories.ts', '../../../intent-editor/src/components/**/*.stories.ts'],
+  {
+    eager: true,
+  }
+);
+const vueSources = import.meta.glob<string>(
+  ['../../src/components/**/*.vue', '../../../intent-editor/src/components/**/*.vue'],
+  { query: '?raw', import: 'default', eager: true }
+);
+const typesSources = import.meta.glob<string>(
+  ['../../src/components/**/*.types.ts', '../../../intent-editor/src/components/**/*.types.ts'],
+  { query: '?raw', import: 'default', eager: true }
+);
 
 /** What the stories alone do not tell: how to show the components that cannot be drawn in place. */
 export const SHOWCASE_OVERRIDES: Readonly<Record<string, ShowcaseOverride>> = {
