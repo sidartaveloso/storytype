@@ -131,9 +131,21 @@ storytype/
 └── TASKS/               # one file per task, with what was done and why
 ```
 
-Node and pnpm versions are in [`.tool-versions`](./.tool-versions). Commits follow [Conventional Commits](https://www.conventionalcommits.org/): a `fix:` or a `feat:` that reaches `main` publishes a new version of every package and of the site, gallery included. The steps are in [RELEASE.md](./RELEASE.md).
+Node and pnpm versions are in [`.tool-versions`](./.tool-versions). Commits follow [Conventional Commits](https://www.conventionalcommits.org/): a `fix:` or a `feat:` that reaches `main` publishes a new version of every package and of the site, gallery included.
 
-Issues and pull requests are welcome. A new component comes with its types, its spec and its stories; `storytype generate` writes the skeleton.
+## Contribute
+
+Issues and pull requests are welcome. **A pull request points to `develop`**, not to `main`. A new component comes with its types, its spec and its stories; `storytype generate` writes the skeleton.
+
+This repository follows the three-branch flow of [taskin](https://github.com/sidartaveloso/taskin/blob/develop/docs/FLUXO-DE-GIT.md):
+
+| Branch | What it is | Who writes |
+| --- | --- | --- |
+| `develop` | integration: the everyday commits | maintainers; pull requests come here |
+| `staging` | what will be released, one commit per task, tagged `task-NNN` | who releases |
+| `main` | what was released; reaching it publishes the packages and the site | only at a release, by fast-forward from `staging` |
+
+Only maintainers create tasks (the files in `TASKS/`); from outside, open an issue. The steps of promoting and releasing are in [RELEASE.md](./RELEASE.md).
 
 ## License
 
