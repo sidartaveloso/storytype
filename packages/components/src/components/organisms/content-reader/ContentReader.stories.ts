@@ -122,7 +122,9 @@ export const Scroll: Story = {
     await expect(canvas.getAllByText('The studio')[0]).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: /What stays between us/ }));
     await waitFor(() =>
-      expect(canvas.getByRole('complementary', { name: 'Guide' })).toHaveTextContent('private for five years'),
+      expect(canvas.getByRole('complementary', { name: 'Guide' })).toHaveTextContent(
+        'private for five years'
+      )
     );
   },
 };
@@ -137,8 +139,10 @@ export const FocusFollowsTheScroll: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const view = canvasElement.ownerDocument.defaultView ?? window;
-    const page = canvasElement.ownerDocument.scrollingElement ?? canvasElement.ownerDocument.documentElement;
-    const frame = () => new Promise(resolve => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
+    const page =
+      canvasElement.ownerDocument.scrollingElement ?? canvasElement.ownerDocument.documentElement;
+    const frame = () =>
+      new Promise(resolve => view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)));
     const marked = () =>
       canvas
         .getAllByRole('button')
@@ -189,7 +193,9 @@ export const Sheets: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Sheet 2 of 2')).toBeInTheDocument();
-    await expect(canvas.getByRole('heading', { name: 'Website services agreement', level: 1 })).toBeVisible();
+    await expect(
+      canvas.getByRole('heading', { name: 'Website services agreement', level: 1 })
+    ).toBeVisible();
   },
 };
 
@@ -211,13 +217,12 @@ export const Audio: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Play from 0:14/ }));
     await waitFor(() =>
       expect(canvas.getByRole('complementary', { name: 'Guide' })).toHaveTextContent(
-        'Rights, secrets and the end',
-      ),
+        'Rights, secrets and the end'
+      )
     );
-    await expect(canvas.getByRole('button', { name: /Rights, secrets and the end/ })).toHaveAttribute(
-      'aria-current',
-      'location',
-    );
+    await expect(
+      canvas.getByRole('button', { name: /Rights, secrets and the end/ })
+    ).toHaveAttribute('aria-current', 'location');
   },
 };
 
@@ -253,7 +258,9 @@ export const Stage: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Next frame' }));
-    await expect(canvas.getByRole('complementary', { name: 'Guide' })).toHaveTextContent('How and when you pay');
+    await expect(canvas.getByRole('complementary', { name: 'Guide' })).toHaveTextContent(
+      'How and when you pay'
+    );
   },
 };
 

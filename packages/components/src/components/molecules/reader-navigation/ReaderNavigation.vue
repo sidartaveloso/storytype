@@ -15,13 +15,14 @@
             v-if="numberOf(item, index) !== undefined"
             class="storytype-reader-navigation__number"
             aria-hidden="true"
-          >{{ numberOf(item, index) }}</span>
+            >{{ numberOf(item, index) }}</span
+          >
           <span class="storytype-reader-navigation__text">
             <slot name="item" :item="item" :index="index" :current="item.id === current">
               <span class="storytype-reader-navigation__title">{{ item.title }}</span>
-              <span v-if="item.subtitle" class="storytype-reader-navigation__subtitle">{{
-                item.subtitle
-              }}</span>
+              <span v-if="item.subtitle" class="storytype-reader-navigation__subtitle"
+                >{{ item.subtitle }}</span
+              >
             </slot>
           </span>
         </button>
@@ -50,7 +51,7 @@ const emit = defineEmits<ReaderNavigationEmits>();
 const list = ref<HTMLOListElement>();
 
 const text = computed(
-  (): ReaderNavigationLabels => ({ ...DEFAULT_READER_NAVIGATION_LABELS, ...props.labels }),
+  (): ReaderNavigationLabels => ({ ...DEFAULT_READER_NAVIGATION_LABELS, ...props.labels })
 );
 
 function numberOf(item: ReaderItem, index: number): string | number | undefined {
@@ -62,7 +63,9 @@ function numberOf(item: ReaderItem, index: number): string | number | undefined 
 function keepCurrentInView(): void {
   const id = props.current;
   if (!id || !list.value) return;
-  const row = list.value.querySelector<HTMLElement>(`[data-reader-navigation-item="${CSS.escape(id)}"]`);
+  const row = list.value.querySelector<HTMLElement>(
+    `[data-reader-navigation-item="${CSS.escape(id)}"]`
+  );
   const box = scrollerOf(list.value);
   if (!row || !box) return;
   const rowBox = row.getBoundingClientRect();
@@ -85,7 +88,7 @@ function scrollerOf(element: HTMLElement): HTMLElement | undefined {
 
 watch(
   () => props.current,
-  () => nextTick(keepCurrentInView),
+  () => nextTick(keepCurrentInView)
 );
 onMounted(keepCurrentInView);
 </script>

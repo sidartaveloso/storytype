@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { QAvatar, Quasar } from 'quasar';
 import { describe, expect, it } from 'vitest';
-import { generateMockData } from './Avatar.mock';
+import { avatarPortraitMock, generateMockData } from './Avatar.mock';
 import type { AvatarProps } from './Avatar.types';
 import Avatar from './Avatar.vue';
 
@@ -46,5 +46,22 @@ describe('Avatar', () => {
       tema: 'light',
     });
     expect(wrapper.find('div.q-pl-md').classes()).toContain('text-white');
+  });
+
+  it('keeps the circle by default', () => {
+    const { props } = generateMockData();
+    const wrapper = mountWithQuasar(props);
+    expect(wrapper.find('.storytype-avatar__portrait').exists()).toBe(false);
+    expect(wrapper.findComponent(QAvatar).exists()).toBe(true);
+  });
+
+  it('shows a 3x4 portrait in grey with the credit', () => {
+    const wrapper = mountWithQuasar(avatarPortraitMock);
+    const portrait = wrapper.find('.storytype-avatar__portrait');
+    expect(portrait.attributes('style')).toContain('width: 90px');
+    expect(portrait.attributes('style')).toContain('height: 120px');
+    expect(portrait.classes()).toContain('storytype-avatar__portrait--grayscale');
+    expect(wrapper.find('img').attributes('title')).toBe(avatarPortraitMock.credit);
+    expect(wrapper.findComponent(QAvatar).exists()).toBe(false);
   });
 });

@@ -21,6 +21,6 @@ export function useSimpleReading(): SimpleReading {
   return inject(
     SIMPLE_READING_KEY,
     computed(() => false),
-    false,
+    false
   );
 }
