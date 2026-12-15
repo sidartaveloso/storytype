@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/sidartaveloso/storytype/compare/release-v1.3.1...release-v1.4.0) (2026-12-15)
+
+
+### Features
+
+* **components:** GuidedTour, tour guiado que acende uma área por vez, com o roteiro dado pelo app e a conferência dos alvos (task-044) ([fe3d6d8](https://github.com/sidartaveloso/storytype/commit/fe3d6d879a9a626dddb93386926ba69e397fdd55))
+
 ## [1.3.1](https://github.com/sidartaveloso/storytype/compare/release-v1.3.0...release-v1.3.1) (2026-12-14)
 
 
