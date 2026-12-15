@@ -1,6 +1,6 @@
 {
   "name": "@storytype/cli",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "CLI tool for scaffolding Storytype components and analyzing project structure",
   "keywords": [
     "cli",

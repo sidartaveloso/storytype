@@ -1,6 +1,6 @@
 {
   "name": "@storytype/sounds",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Sounds as source code: one layer for the sounds of an interface, with intent, silences, mute, volume and reduced motion respected",
   "keywords": [
     "sound",
