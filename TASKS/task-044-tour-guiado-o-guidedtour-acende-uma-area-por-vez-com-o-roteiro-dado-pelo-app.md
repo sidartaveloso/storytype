@@ -25,12 +25,17 @@ Pronto quando a versão nova do `@storytype/components`, com o `GuidedTour`, est
 
 ## Tasks
 
-- [ ] `GuidedTour` completo: `.vue`, `.types.ts`, mock, spec, stories com play function e `index.ts`
-- [ ] Função dos alvos ausentes, com testes
-- [ ] Acessível (foco no balão, `aria-live`) e responsivo no celular
-- [ ] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
+- [x] `GuidedTour` completo: `.vue`, `.types.ts`, mock, spec, stories com play function e `index.ts`
+- [x] Função dos alvos ausentes (`findMissingTourTargets`), com testes
+- [x] Acessível (foco no balão, `aria-live`) e responsivo no celular
+- [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
 - [ ] Promover para a `staging` e lançar na `main`
 
 ## Notes
 
 - O original é um script solto, gerado no HTML de um portal estático. Aqui ele vira componente Vue, e a navegação entre telas passa a ser do app.
+- O que era próprio do original ficou de fora: o último passo fixo (mostrar no menu onde o tour fica guardado), a volta à página em que o tour começou e a medição no PostHog. O app escreve o passo do menu no roteiro, com `open`; o `finish` traz a tela em que o tour começou (`startScreen`), para o app levar a pessoa de volta; e os eventos `step`, `navigate` e `finish` servem à medição.
+- O passo de outra tela fica guardado em memória, fora do componente, por até um minuto: atende ao tour no layout (o mesmo componente vê a tela mudar) e ao tour desenhado por cada tela (o da tela nova o retoma). Uma recarga da página no meio do tour o encerra, sem marcar como visto.
+- O alvo que só aparece depois (tela carregando, menu abrindo) é esperado por até `targetTimeout` (1,5 s) antes de o passo ser pulado; alvo escondido neste tamanho de tela também é pulado.
+- Um `QMenu` do Quasar puxa o foco de volta quando ele sai do menu: para o balão manter o foco no passo que abre um menu, o menu precisa de `no-focus`. O menu aberto pelo passo fecha por um clique fora (o botão do Quasar não tem `aria-expanded`).
+- Conferido em 2026-12-15: `storytype analyze` 130/135 (os pontos que faltam são da documentação do projeto, de antes), lint, typecheck, 1097 specs, 465 stories no Chromium e o build. Na primeira rodada, a story do menu falhou no axe pelo menu de exemplo (`q-list` dentro do `role="menu"` do `q-menu`); com itens de menu, as 9 stories do tour passaram. Conferido também no navegador, em tela larga e no celular.
