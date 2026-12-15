@@ -110,6 +110,13 @@ export * from './components/organisms/content-reader/ContentReader.types';
 export { default as ContentReader } from './components/organisms/content-reader/ContentReader.vue';
 export * from './components/organisms/counter-panel/CounterPanel.types';
 export { default as CounterPanel } from './components/organisms/counter-panel/CounterPanel.vue';
+export * from './components/organisms/guided-tour/find-missing-tour-targets';
+export * from './components/organisms/guided-tour/GuidedTour.types';
+export { default as GuidedTour } from './components/organisms/guided-tour/GuidedTour.vue';
+export {
+  guidedTourStorageKey,
+  readGuidedTourMemory,
+} from './components/organisms/guided-tour/guided-tour-memory';
 export * from './components/organisms/image-variants-viewer/ImageVariantsViewer.types';
 export { default as ImageVariantsViewer } from './components/organisms/image-variants-viewer/ImageVariantsViewer.vue';
 export * from './components/organisms/map-panel/MapPanel.types';

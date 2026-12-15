@@ -233,6 +233,41 @@ import SimpleTerm from '@storytype/components/atoms/simple-term';
 import '@storytype/components/styles';
 ```
 
+## Tour guiado
+
+`GuidedTour` (`organisms/guided-tour`) mostra a uma pessoa, na própria tela,
+para que serve cada área: acende uma área por vez, com um balão que traz o
+título, um ou mais parágrafos, a posição (`2 of 5`), voltar, avançar e fechar.
+Espera a pessoa em cada passo: sem avanço automático e sem contagem regressiva.
+Esc fecha; as setas andam.
+
+O texto vem do app, num roteiro por tipo de pessoa (`GuidedTourScript`); o
+componente só tem os `labels` e o `formatPosition`, em inglês por padrão.
+
+- **Passos.** `target` é um seletor CSS; o título logo acima dele acende junto.
+  Passo sem alvo mostra o balão no centro; passo cujo alvo não está na tela (ou
+  está escondido neste tamanho) é pulado. `open` aciona um botão antes do passo,
+  como o de um menu que se abre para mostrar um item dele.
+- **Telas.** Um passo com `screen` diferente da tela mostrada emite `navigate`
+  (`{ screen, step }`); o app vai até lá, atualiza `screen`, e o tour continua
+  daquele passo. Funciona com o tour no layout ou desenhado por cada tela.
+- **Primeira visita.** Abre sozinho (em `script.startScreen`, quando houver), e
+  o navegador guarda que foi visto, em `guided-tour:<id>`. Quem fecha ou conclui
+  não o vê de novo sozinho; `v-model:open` ou `start()` mostram de novo a
+  qualquer momento.
+- **Documentação viva.** `findMissingTourTargets(script, { screen, root })`
+  lista os passos de uma tela cujo alvo, ou cujo botão a acionar, não está nela.
+  Chamada nos testes do app, falha quando a tela muda e deixa o tour para trás.
+
+As cores são propriedades `--storytype-guided-tour-*`, sobre o `--q-primary`.
+
+```ts
+import GuidedTour, { findMissingTourTargets } from '@storytype/components/organisms/guided-tour';
+
+// No teste da tela de documentos do app:
+expect(findMissingTourTargets(roteiro, { screen: 'documentos' })).toEqual([]);
+```
+
 ## Padrão
 
 Todo componente traz 5 arquivos na sua pasta:
