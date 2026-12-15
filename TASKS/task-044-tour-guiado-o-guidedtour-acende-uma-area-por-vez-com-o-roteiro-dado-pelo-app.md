@@ -1,6 +1,6 @@
 # Task 044 — Tour guiado: o GuidedTour acende uma área por vez, com o roteiro dado pelo app
 
-Status: in-progress
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
@@ -29,7 +29,7 @@ Pronto quando a versão nova do `@storytype/components`, com o `GuidedTour`, est
 - [x] Função dos alvos ausentes (`findMissingTourTargets`), com testes
 - [x] Acessível (foco no balão, `aria-live`) e responsivo no celular
 - [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
-- [ ] Promover para a `staging` e lançar na `main`
+- [x] Promover para a `staging` e lançar na `main`
 
 ## Notes
 
@@ -39,3 +39,4 @@ Pronto quando a versão nova do `@storytype/components`, com o `GuidedTour`, est
 - O alvo que só aparece depois (tela carregando, menu abrindo) é esperado por até `targetTimeout` (1,5 s) antes de o passo ser pulado; alvo escondido neste tamanho de tela também é pulado.
 - Um `QMenu` do Quasar puxa o foco de volta quando ele sai do menu: para o balão manter o foco no passo que abre um menu, o menu precisa de `no-focus`. O menu aberto pelo passo fecha por um clique fora (o botão do Quasar não tem `aria-expanded`).
 - Conferido em 2026-12-15: `storytype analyze` 130/135 (os pontos que faltam são da documentação do projeto, de antes), lint, typecheck, 1097 specs, 465 stories no Chromium e o build. Na primeira rodada, a story do menu falhou no axe pelo menu de exemplo (`q-list` dentro do `role="menu"` do `q-menu`); com itens de menu, as 9 stories do tour passaram. Conferido também no navegador, em tela larga e no celular.
+- Lançada em 2026-12-15 na 1.4.0: promovida para a `staging` com a tag `task-044` (o `Verificar` e a prévia do Pages passaram), levada à `main` por fast-forward, e os seis pacotes publicados pelo CI, com a release `release-v1.4.0` no GitHub. Conferido no tarball do `@storytype/components@1.4.0` que o `GuidedTour`, o `findMissingTourTargets` e os tipos estão nele.
