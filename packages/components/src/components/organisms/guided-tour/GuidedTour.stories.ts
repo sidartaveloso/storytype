@@ -33,10 +33,10 @@ const SAMPLE_WORKSPACE = `
       <strong style="font-size: 18px; margin-right: auto">Workspace</strong>
       <q-btn data-tour="help-button" flat no-caps icon="help_outline" label="Help">
         <q-menu no-focus>
-          <q-list data-tour="help-menu" style="min-width: 180px">
-            <q-item clickable @click="tourOpen = true"><q-item-section>How to use</q-item-section></q-item>
-            <q-item clickable><q-item-section>Contact us</q-item-section></q-item>
-          </q-list>
+          <div data-tour="help-menu" role="none" style="min-width: 180px; padding: 4px 0">
+            <button type="button" role="menuitem" :style="menuItem" @click="tourOpen = true">How to use</button>
+            <button type="button" role="menuitem" :style="menuItem">Contact us</button>
+          </div>
         </q-menu>
       </q-btn>
       <q-btn color="primary" no-caps label="Start the tour" @click="tourOpen = true" />
@@ -54,11 +54,24 @@ const SAMPLE_WORKSPACE = `
     </ul>
   </div>`;
 
+/** The items of the sample help menu, drawn as menu items for the `menu` role of `q-menu`. */
+const menuItem = {
+  display: 'block',
+  width: '100%',
+  padding: '10px 16px',
+  border: '0',
+  background: 'none',
+  color: '#1b2f39',
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
+};
+
 const renderWorkspace = (args: GuidedTourProps) => ({
   components: { GuidedTour },
   setup() {
     const tourOpen = ref(false);
-    return { args, tourOpen };
+    return { args, tourOpen, menuItem };
   },
   template: `
     <div>
@@ -181,7 +194,7 @@ export const StaleStepsReport: Story = {
       onMounted(() => {
         missing.value = findMissingTourTargets(guidedTourStaleScript);
       });
-      return { args, tourOpen, missing };
+      return { args, tourOpen, missing, menuItem };
     },
     template: `
       <div>
