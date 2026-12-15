@@ -262,6 +262,71 @@ import '@storytype/components/styles';
 </template>
 ```
 
+## Guided tour
+
+`GuidedTour` (`organisms/guided-tour`) shows a person, on the screen itself,
+what each area is for: it lights up one area at a time, with a balloon that has
+the title, one or more paragraphs, the position (`2 of 5`), back, next and
+close. It waits for the person on every step: no automatic advance, no
+countdown. Esc closes it; the arrows walk it.
+
+The words come from the app, in a script per kind of person
+(`GuidedTourScript`); the component has only its `labels` and
+`formatPosition`, in English by default.
+
+- **Steps.** `target` is a CSS selector; the heading right above it lights up
+  with it. A step without a target shows the balloon in the middle; one whose
+  target is not on the screen (or is hidden at this size) is skipped. `open`
+  presses a button before the step, like the one of a menu that opens to show
+  an item of it.
+- **Screens.** A step with a `screen` other than the one being shown emits
+  `navigate` (`{ screen, step }`); the app goes there, updates `screen`, and the
+  tour goes on from that step. It works with the tour in the layout, or drawn by
+  each screen.
+- **First visit.** It opens on its own (on `script.startScreen`, when there is
+  one), and the browser keeps that it was seen, under `guided-tour:<id>`.
+  Whoever closes or finishes it does not get it again on their own;
+  `v-model:open` or `start()` shows it again at any moment.
+- **Living documentation.** `findMissingTourTargets(script, { screen, root })`
+  lists the steps of a screen whose target, or whose button to press, is not on
+  it. Called in the app's own tests, it fails when a screen changes and leaves
+  the tour behind.
+
+Colours are `--storytype-guided-tour-*` custom properties, over `--q-primary`.
+
+```vue
+<script setup lang="ts">
+import GuidedTour from '@storytype/components/organisms/guided-tour';
+import type { GuidedTourScript } from '@storytype/components';
+
+const route = useRoute();
+const router = useRouter();
+const tourOpen = ref(false);
+const script: GuidedTourScript = {
+  id: 'onboarding-manager',
+  startScreen: 'documents',
+  steps: [
+    { screen: 'documents', target: '[data-tour="documents"]', title: 'Your documents', text: 'The most recent first.' },
+    { screen: 'settings', target: '[data-tour="notifications"]', title: 'Notifications', text: 'Choose what reaches you.' },
+  ],
+};
+</script>
+
+<template>
+  <GuidedTour
+    v-model:open="tourOpen"
+    :script="script"
+    :screen="String(route.name)"
+    @navigate="router.push({ name: $event.screen })"
+  />
+</template>
+```
+
+```ts
+// In the app's test of the documents screen:
+expect(findMissingTourTargets(script, { screen: 'documents' })).toEqual([]);
+```
+
 ## Standard
 
 Every component ships 5 files in its folder:
