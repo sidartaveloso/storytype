@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/sidartaveloso/storytype/compare/release-v1.5.0...release-v1.6.0) (2026-12-22)
+
+
+### Features
+
+* **components:** a visão dos casos de uso como leitor, com guia lateral, mapa do elenco, tecnologias, tasks e o documento das histórias (task-046) ([1dd5a99](https://github.com/sidartaveloso/storytype/commit/1dd5a99402e74ce178678266de42985974918763))
+
 # [1.5.0](https://github.com/sidartaveloso/storytype/compare/release-v1.4.0...release-v1.5.0) (2026-12-22)
 
 
