@@ -98,6 +98,7 @@ defineExpose<ScenarioSectionExposed>({ card: useCaseId => cards.get(useCaseId) ?
 
 <style scoped>
 .storytype-scenario-section {
+  container: storytype-scenario / inline-size;
   margin-top: 36px;
 }
 
@@ -139,6 +140,12 @@ defineExpose<ScenarioSectionExposed>({ card: useCaseId => cards.get(useCaseId) ?
 }
 
 @media (max-width: 860px) {
+  .storytype-scenario-section__stations {
+    display: none;
+  }
+}
+
+@container storytype-scenario (max-width: 760px) {
   .storytype-scenario-section__stations {
     display: none;
   }
