@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/sidartaveloso/storytype/compare/release-v1.4.0...release-v1.5.0) (2026-12-22)
+
+
+### Features
+
+* **components:** ramos por superfície na visão dos casos de uso (task-045) ([4e32a60](https://github.com/sidartaveloso/storytype/commit/4e32a60760241930f3a6383b49d507703c81e4b6))
+
 # [1.4.0](https://github.com/sidartaveloso/storytype/compare/release-v1.3.1...release-v1.4.0) (2026-12-15)
 
 
