@@ -30,8 +30,32 @@ export type SurfaceStatus = 'ready' | 'partial' | 'missing';
 
 /** A surface through which the story reaches the person. */
 export interface StorySurface {
+  /** The key of the surface across stories. Left out, the label. */
+  readonly id?: string;
   readonly label: string;
   readonly status: SurfaceStatus;
+  /** The id of the branch stage the surface has reached (an id of `branching.stages`). Left out, not even the first. */
+  readonly stage?: string;
+  /** Why the surface is at its stage, shown on hover. */
+  readonly reason?: string;
+}
+
+/** A stage of the branch of each surface: the same stages for every surface, in order. */
+export interface UseCaseBranchStage {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+}
+
+/**
+ * Where the line opens into one branch per surface the story requires. The
+ * story stays at the station before it while any branch has not reached the
+ * last stage: the furthest-behind branch holds it.
+ */
+export interface UseCaseBranching {
+  /** The station that opens into branches: an index of `stations`, from zero. */
+  readonly station: number;
+  readonly stages: readonly UseCaseBranchStage[];
 }
 
 /** A task that cites the story. */
@@ -241,6 +265,8 @@ export interface UseCaseViewData {
   readonly noPriority: string;
   readonly cast?: UseCaseCast;
   readonly evidences?: UseCaseEvidences;
+  /** The branches by surface. Left out, the line has no branches. */
+  readonly branching?: UseCaseBranching;
   /** What the system still lacks, outside the cast. */
   readonly pending?: readonly UseCasePending[];
 }
@@ -269,11 +295,29 @@ export interface MapStop {
   readonly radius: number;
 }
 
-/** The filter of the view: a station or a badge. */
+/** The filter of the view: a station, a badge or a surface whose branch has not reached the end. */
 export type UseCaseFilter =
   | { readonly kind: 'station'; readonly value: number }
   | { readonly kind: 'badge'; readonly value: string }
+  | { readonly kind: 'surface'; readonly value: string }
   | null;
+
+/** A surface of the view, by its key, as it appears across the stories. */
+export interface ViewSurface {
+  readonly id: string;
+  readonly label: string;
+}
+
+/** The branch of a surface on the map: how many stories are at each stage. */
+export interface SurfaceBranch {
+  readonly surface: ViewSurface;
+  /** How many stories have not even reached the first stage. */
+  readonly notStarted: number;
+  /** By stage, in the order of the stages, how many stories are there. */
+  readonly stages: readonly number[];
+  /** How many stories require the surface. */
+  readonly total: number;
+}
 
 /** Counting words: the text for one and for many. */
 export type CountLabel = (count: number) => string;
@@ -342,6 +386,16 @@ export interface UseCaseLabels {
   openCapture: (position: number, label: string, caption: string) => string;
   evidenceEmpty: string;
   evidenceSource: (source: string, date: string, commit: string) => string;
+  branchesTitle: (station: string) => string;
+  branchesHint: string;
+  branchOf: (surface: string, done: number, total: number) => string;
+  branchStage: (stage: string, count: number) => string;
+  notStarted: string;
+  surfacesTitle: string;
+  surfacesLead: string;
+  storyColumn: string;
+  surfaceColumn: (surface: string) => string;
+  heldBy: (surface: string, stage: string) => string;
   previousStation: string;
   nextStation: string;
   close: string;

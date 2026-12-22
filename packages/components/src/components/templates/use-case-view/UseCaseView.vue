@@ -12,6 +12,16 @@
         @filtered="scrollToFirstScenario"
       />
 
+      <SurfaceTable
+        v-if="data.branching"
+        :stages="data.branching.stages"
+        :stories="data.stories"
+        :selected="filter?.kind === 'surface' ? filter.value : null"
+        :labels="labels"
+        @select="chooseSurface"
+        @go="goToStory"
+      />
+
       <section class="storytype-use-case-view__panel" :aria-labelledby="priorityTitleId">
         <h2 :id="priorityTitleId" class="storytype-use-case-view__h2 storytype-uc-heading">
           {{ texts.priorityOrder }}
@@ -58,6 +68,7 @@
         :priorities="data.priorities"
         :no-priority="data.noPriority"
         :filter="filter"
+        :branching="data.branching"
         :marked-badge="markedBadge"
         :lit-stories="litStories"
         :evidence-stories="evidenceStories"
@@ -138,6 +149,7 @@ import EvidenceTrail from '../../molecules/evidence-trail/EvidenceTrail.vue';
 import EvidenceViewer from '../../molecules/evidence-viewer/EvidenceViewer.vue';
 import PriorityList from '../../molecules/priority-list/PriorityList.vue';
 import StoryCard from '../../molecules/story-card/StoryCard.vue';
+import SurfaceTable from '../../molecules/surface-table/SurfaceTable.vue';
 import CastPanel from '../../organisms/cast-panel/CastPanel.vue';
 import MapPanel from '../../organisms/map-panel/MapPanel.vue';
 import type { ScenarioSectionExposed } from '../../organisms/scenario-section/ScenarioSection.types';
@@ -198,7 +210,10 @@ const goToStory = async (id: string): Promise<void> => {
 
 const goToUseCase = (anchor: string): void => {
   const useCase = props.data.useCases.find(item => useCaseAnchor(item) === anchor);
-  if (useCase) filter.value = useCaseFits(storiesOf(useCase), filter.value) ? filter.value : null;
+  if (useCase)
+    filter.value = useCaseFits(storiesOf(useCase), filter.value, props.data.branching)
+      ? filter.value
+      : null;
 };
 
 const storiesOf = (useCase: UseCase): UseCaseStory[] =>
@@ -206,10 +221,16 @@ const storiesOf = (useCase: UseCase): UseCaseStory[] =>
     story => story.scenario === useCase.scenario && story.useCase === useCase.id
   );
 
+const chooseSurface = (surface: string): void => {
+  const on = filter.value?.kind === 'surface' && filter.value.value === surface;
+  filter.value = on ? null : { kind: 'surface', value: surface };
+  if (!on) void scrollToFirstScenario();
+};
+
 const scrollToFirstScenario = async (): Promise<void> => {
   await nextTick();
   const first = scenarios.value.find(entry =>
-    entry.useCases.some(item => useCaseFits(item.stories, filter.value))
+    entry.useCases.some(item => useCaseFits(item.stories, filter.value, props.data.branching))
   );
   if (first)
     document
