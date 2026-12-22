@@ -1,6 +1,6 @@
 # Task 045 — Visão dos casos de uso: ramos por superfície no mapa, histórias por superfície e filtro por superfície
 
-Status: pending
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
@@ -26,7 +26,7 @@ Pronto quando a versão nova do `@storytype/components`, com os ramos, está no 
 - [x] O mapa dos ramos, a tabela de histórias por superfície e o filtro no `UseCaseView`, com `.vue`, `.types.ts`, mock, spec e stories
 - [x] Textos em inglês e em português do Brasil
 - [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
-- [ ] Promover para a `staging` e lançar na `main`
+- [x] Promover para a `staging` e lançar na `main`
 
 ## Notes
 
@@ -47,3 +47,4 @@ A confirmar por Sidarta Veloso:
   falta), sem a etapa do ramo, que fica na tabela.
 - Sem `branching`, a superfície filtra pelo que não está pronto (`status` diferente de `ready`).
 
+- Lançada em 2026-12-22 na 1.5.0: promovida para a `staging` com a tag `task-045` (o `Verificar` passou), levada à `main` por fast-forward, e os seis pacotes publicados pelo CI, com a release `release-v1.5.0` no GitHub.
