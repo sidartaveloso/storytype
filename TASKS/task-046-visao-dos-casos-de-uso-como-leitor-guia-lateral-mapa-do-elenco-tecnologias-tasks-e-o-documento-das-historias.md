@@ -1,6 +1,6 @@
 # Task 046 — Visão dos casos de uso como leitor: guia lateral, mapa do elenco, tecnologias, tasks e o documento das histórias
 
-Status: in-progress
+Status: done
 Type: feat
 Assignee: sidartaveloso
 
@@ -29,7 +29,7 @@ Pronto quando a versão nova do `@storytype/components`, com o leitor, está no 
 - [x] Organismo `StoryDocument` e template `UseCaseReader`
 - [x] Textos em inglês e em português do Brasil
 - [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
-- [ ] Promover para a `staging` e lançar na `main`
+- [x] Promover para a `staging` e lançar na `main`
 
 ## Notes
 
@@ -51,3 +51,4 @@ A confirmar por Sidarta Veloso:
 - A escrita na página ficou de fora: o documento tem o slot `chapter-after`, por capítulo, para o editor do projeto.
 - O `UseCaseView` não mudou. O gerador que monta a página precisa passar a usar o `UseCaseReader` e a preencher os campos novos (elenco com imagens e mapa, tecnologias, tasks com título, texto marcado, registro).
 
+22/12/2026 — promovida para a `staging` (tag `task-046`) e lançada na `main`: `@storytype/components` 1.5.0 no npm.
