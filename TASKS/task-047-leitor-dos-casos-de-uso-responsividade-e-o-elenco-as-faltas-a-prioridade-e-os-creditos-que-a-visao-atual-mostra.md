@@ -23,7 +23,7 @@ Pronto quando o leitor se lê bem de 390 px a 1440 px e traz, na linha de produ�
 - [x] Título do leitor com fundo, sem o conteúdo por baixo
 - [x] Ordem de prioridade e painel do elenco no leitor, com as faltas e os créditos
 - [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium; capturas de depois
-- [ ] Promover para a `staging` e lançar na `main`
+- [x] Promover para a `staging` e lançar na `main`: publicada na 1.6.1
 
 ## Andamento
 
