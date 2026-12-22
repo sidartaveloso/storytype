@@ -51,4 +51,4 @@ A confirmar por Sidarta Veloso:
 - A escrita na página ficou de fora: o documento tem o slot `chapter-after`, por capítulo, para o editor do projeto.
 - O `UseCaseView` não mudou. O gerador que monta a página precisa passar a usar o `UseCaseReader` e a preencher os campos novos (elenco com imagens e mapa, tecnologias, tasks com título, texto marcado, registro).
 
-22/12/2026 — promovida para a `staging` (tag `task-046`) e lançada na `main`: `@storytype/components` 1.5.0 no npm.
+22/12/2026 — promovida para a `staging` (tag `task-046`) e lançada na `main`: `@storytype/components` 1.6.0 no npm.
