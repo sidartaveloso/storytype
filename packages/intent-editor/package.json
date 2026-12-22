@@ -1,6 +1,6 @@
 {
   "name": "@storytype/intent-editor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "The text editor of @storytype/components driven by a writing session of @prisma-intent/writing | O editor de texto do @storytype/components guiado por uma sessão de escrita do @prisma-intent/writing",
   "keywords": [
     "vue",
