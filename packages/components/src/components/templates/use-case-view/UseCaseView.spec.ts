@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { useCaseViewPortugueseMock, useCaseViewPropsMock } from './UseCaseView.mock';
+import {
+  useCaseViewBranchedPropsMock,
+  useCaseViewPortugueseMock,
+  useCaseViewPropsMock,
+} from './UseCaseView.mock';
 import UseCaseView from './UseCaseView.vue';
 
 describe('UseCaseView', () => {
@@ -34,6 +38,34 @@ describe('UseCaseView', () => {
     await wrapper.find('a[href="#HU-AD-03"]').trigger('click');
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(wrapper.find('#lunch-orders details').attributes('open')).toBeDefined();
+    wrapper.unmount();
+  });
+
+  it('with no branching, draws no branch and no table by surface', () => {
+    const wrapper = mount(UseCaseView, { props: useCaseViewPropsMock, attachTo: document.body });
+    expect(wrapper.find('.storytype-branch-map').exists()).toBe(false);
+    expect(wrapper.find('.storytype-surface-table').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('with branching, the surface of a branch filters the use cases and the stories', async () => {
+    const wrapper = mount(UseCaseView, {
+      props: useCaseViewBranchedPropsMock,
+      attachTo: document.body,
+    });
+    expect(wrapper.find('.storytype-surface-table').exists()).toBe(true);
+    await wrapper.find('.storytype-branch-map [data-surface="mcp"]').trigger('click');
+    expect(wrapper.find('#lunch-orders').classes()).not.toContain(
+      'storytype-scenario-section__out'
+    );
+    expect(wrapper.find('#lunch-day').classes()).toContain('storytype-scenario-section__out');
+    expect(wrapper.find('#HU-AD-01').classes()).toContain('storytype-story-row--hidden');
+    expect(wrapper.find('#HU-AD-02').classes()).not.toContain('storytype-story-row--hidden');
+    expect(
+      wrapper.find('.storytype-surface-table [data-surface="mcp"]').attributes('aria-pressed')
+    ).toBe('true');
+    await wrapper.find('.storytype-surface-table thead [data-surface="mcp"]').trigger('click');
+    expect(wrapper.find('#lunch-day').classes()).not.toContain('storytype-scenario-section__out');
     wrapper.unmount();
   });
 });

@@ -14,6 +14,15 @@
       :labels="labels"
       @select="chooseStation"
     />
+    <BranchMap
+      v-if="data.branching"
+      :station="data.stations[data.branching.station]?.label ?? ''"
+      :stages="data.branching.stages"
+      :stories="data.stories"
+      :selected="filter?.kind === 'surface' ? filter.value : null"
+      :labels="labels"
+      @select="chooseSurface"
+    />
     <StationLegend :labels="labels" :show-marked="markedBadge !== undefined" />
     <FilterBar
       :filter="filter"
@@ -42,6 +51,7 @@ import '../../../utils/use-case-view/use-case-theme.css';
 import { computed, useId } from 'vue';
 import { MAP_SIZE, useCaseLabels } from '../../../utils/use-case-view/use-case-view';
 import type { UseCaseFilter } from '../../../utils/use-case-view/use-case-view.types';
+import BranchMap from '../../molecules/branch-map/BranchMap.vue';
 import FilterBar from '../../molecules/filter-bar/FilterBar.vue';
 import LineGuide from '../../molecules/line-guide/LineGuide.vue';
 import StationLegend from '../../molecules/station-legend/StationLegend.vue';
@@ -78,6 +88,11 @@ const notes = computed(() => {
 const choose = (next: UseCaseFilter): void => {
   filter.value = next;
   if (next !== null) emit('filtered', next);
+};
+
+const chooseSurface = (surface: string): void => {
+  const on = filter.value?.kind === 'surface' && filter.value.value === surface;
+  choose(on ? null : { kind: 'surface', value: surface });
 };
 
 const chooseStation = (index: number): void => {

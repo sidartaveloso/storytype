@@ -49,7 +49,7 @@
             :has-evidence="evidenceStories.includes(story.id)"
             :lit="litStories.includes(story.id)"
             :arrived="arrivedStory === story.id"
-            :hidden="!storyFits(story, filter)"
+            :hidden="!storyFits(story, filter, branching)"
             @evidence="item => emit('evidence', item)"
             @enter="(item, element) => emit('storyEnter', item, element)"
             @leave="item => emit('storyLeave', item)"
@@ -78,6 +78,7 @@ const props = withDefaults(defineProps<UseCaseCardProps>(), {
   litStories: () => [],
   evidenceStories: () => [],
   filter: null,
+  branching: undefined,
   arrivedStory: undefined,
   labels: undefined,
 });

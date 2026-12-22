@@ -21,7 +21,7 @@
       v-for="entry in useCases"
       :key="entry.useCase.id"
       :ref="instance => keep(entry.useCase.id, instance)"
-      :class="{ 'storytype-scenario-section__out': !useCaseFits(entry.stories, filter) }"
+      :class="{ 'storytype-scenario-section__out': !useCaseFits(entry.stories, filter, branching) }"
       :use-case="entry.useCase"
       :stories="entry.stories"
       :stations="stations"
@@ -32,6 +32,7 @@
       :lit-stories="litStories"
       :evidence-stories="evidenceStories"
       :filter="filter"
+      :branching="branching"
       :arrived-story="arrivedStory"
       :labels="labels"
       :open="openUseCases ? openUseCases.includes(entry.useCase.id) : undefined"
@@ -63,6 +64,7 @@ import type {
 
 const props = withDefaults(defineProps<ScenarioSectionProps>(), {
   filter: null,
+  branching: undefined,
   markedBadge: undefined,
   litStories: () => [],
   evidenceStories: () => [],
@@ -76,7 +78,8 @@ const emit = defineEmits<ScenarioSectionEmits>();
 
 const text = computed(() => useCaseLabels(props.labels));
 const fitting = computed(
-  () => props.useCases.filter(entry => useCaseFits(entry.stories, props.filter)).length
+  () =>
+    props.useCases.filter(entry => useCaseFits(entry.stories, props.filter, props.branching)).length
 );
 
 const priorityOf = (useCaseId: string) =>

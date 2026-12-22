@@ -2,6 +2,7 @@ import type { UseCaseWithStories } from '../../../utils/use-case-view/use-case-v
 import type {
   UseCase,
   UseCaseBadge,
+  UseCaseBranching,
   UseCaseFilter,
   UseCaseLabels,
   UseCasePriority,
@@ -36,6 +37,8 @@ export interface ScenarioSectionProps {
   /** What having no priority means. */
   noPriority: string;
   filter?: UseCaseFilter;
+  /** The branches by surface, for the surface filter. Left out, a surface filters by what is not ready. */
+  branching?: UseCaseBranching;
   /** Chips of stories that carry this badge are marked. */
   markedBadge?: string;
   /** When not empty, these stories are lit and the other chips dimmed. */

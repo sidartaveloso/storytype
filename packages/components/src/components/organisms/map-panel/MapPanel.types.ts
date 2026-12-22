@@ -8,7 +8,8 @@ import type {
 /**
  * MapPanel — the first panel of the use case view: where the stories are.
  * The map of the line, its key, the filter pills and the guide to what each
- * station means. Clicking a station on the map, or pressing a pill, filters
+ * station means. With `branching`, the branches by surface under the map.
+ * Clicking a station on the map, a surface of a branch, or pressing a pill, filters
  * the view; clicking the same again lets it go.
  */
 export interface MapPanelType {
