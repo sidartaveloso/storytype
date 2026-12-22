@@ -132,4 +132,10 @@ defineExpose<StationRailExposed>({ markerCenters });
     margin-top: 8px;
   }
 }
+
+@container storytype-scenario (max-width: 760px) {
+  .storytype-station-rail {
+    margin-top: 8px;
+  }
+}
 </style>

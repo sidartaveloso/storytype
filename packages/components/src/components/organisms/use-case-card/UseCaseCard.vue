@@ -153,4 +153,10 @@ defineExpose<UseCaseCardExposed>({
     grid-template-columns: 1fr;
   }
 }
+
+@container storytype-scenario (max-width: 760px) {
+  .storytype-use-case-card {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
