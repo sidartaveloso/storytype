@@ -1,6 +1,6 @@
 # Task 047 — Leitor dos casos de uso: responsividade e o elenco, as faltas, a prioridade e os créditos que a visão atual mostra
 
-Status: in-progress
+Status: done
 Type: fix
 Assignee: sidartaveloso
 
