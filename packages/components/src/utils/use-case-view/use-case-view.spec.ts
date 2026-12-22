@@ -1,21 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import {
+  branchDone,
+  branchesOf,
   dayOf,
+  holdingSurfaceOf,
   lacksTask,
   mapOf,
   markOf,
   railOf,
   roadOf,
+  SAMPLE_BRANCH_STAGES,
   sampleStory,
   scenariosOf,
   shortIdOf,
+  stageIndexOf,
   storyFits,
+  surfaceKeyOf,
+  surfacesOf,
   USE_CASE_LABELS,
   USE_CASE_LABELS_PT_BR,
   useCaseFits,
   useCaseLabels,
+  useCaseViewBranchedMock,
   useCaseViewMock,
 } from './index';
+import type { UseCaseStory } from './use-case-view.types';
 
 const stories = useCaseViewMock.stories;
 const ofUseCase = (id: string) => stories.filter(story => story.useCase === id);
@@ -87,5 +96,66 @@ describe('use case view', () => {
     expect(USE_CASE_LABELS_PT_BR.generatedOn('2026-12-08')).toBe('Gerada em 08/12/2026.');
     expect(useCaseLabels({ showAll: 'Tudo' }).showAll).toBe('Tudo');
     expect(dayOf('2026-12-08T10:00:00Z')).toBe('08/12/2026');
+  });
+});
+
+describe('use case view, with branches by surface', () => {
+  const branched = useCaseViewBranchedMock;
+  const branching = { stages: SAMPLE_BRANCH_STAGES };
+  const of = (id: string) => branched.stories.find(story => story.id === id) as UseCaseStory;
+
+  it('keys a surface by its id, or by its label', () => {
+    expect(surfaceKeyOf({ id: 'cli', label: 'CLI' })).toBe('cli');
+    expect(surfaceKeyOf({ label: 'CLI' })).toBe('CLI');
+  });
+
+  it('lists the surfaces in the order they first appear', () => {
+    expect(surfacesOf(branched.stories).map(surface => surface.label)).toEqual([
+      'CLI',
+      'MCP',
+      'Panel',
+      'E-mail',
+    ]);
+  });
+
+  it('knows the stage of a branch, and when it is done', () => {
+    expect(stageIndexOf({ stage: 'proven' }, branching)).toBe(1);
+    expect(stageIndexOf({}, branching)).toBe(-1);
+    expect(branchDone({ stage: 'end-to-end' }, branching)).toBe(true);
+    expect(branchDone({ stage: 'proven' }, branching)).toBe(false);
+  });
+
+  it('the furthest-behind branch holds the story; none when every branch is done', () => {
+    expect(holdingSurfaceOf(of('HU-AD-04'), branching)?.label).toBe('E-mail');
+    expect(holdingSurfaceOf(of('HU-AD-02'), branching)?.label).toBe('MCP');
+    expect(holdingSurfaceOf(of('HU-AD-01'), branching)).toBeUndefined();
+  });
+
+  it('counts the stories at each stage of each branch', () => {
+    const email = branchesOf(branched.stories, branching).find(
+      branch => branch.surface.id === 'e-mail'
+    );
+    expect(email).toEqual({
+      surface: { id: 'e-mail', label: 'E-mail' },
+      notStarted: 1,
+      stages: [1, 0, 0],
+      total: 2,
+    });
+  });
+
+  it('the surface filter keeps the use cases, and the stories, whose branch there is not done', () => {
+    const filter = { kind: 'surface', value: 'mcp' } as const;
+    const orders = branched.stories.filter(story => story.useCase === 'orders');
+    const day = branched.stories.filter(story => story.useCase === 'day');
+    expect(useCaseFits(orders, filter, branching)).toBe(true);
+    expect(useCaseFits(day, filter, branching)).toBe(false);
+    expect(storyFits(of('HU-AD-02'), filter, branching)).toBe(true);
+    expect(storyFits(of('HU-AD-01'), filter, branching)).toBe(false);
+  });
+
+  it('with no branching, the surface filter keeps what is not ready', () => {
+    const filter = { kind: 'surface', value: 'Panel' } as const;
+    expect(storyFits(sampleStory('HU-AD-04'), filter)).toBe(true);
+    expect(storyFits(sampleStory('HU-AD-01'), filter)).toBe(false);
   });
 });

@@ -1,12 +1,16 @@
 import type {
   MapStop,
   RailStop,
+  StorySurface,
+  SurfaceBranch,
   UseCase,
+  UseCaseBranching,
   UseCaseFilter,
   UseCaseLabels,
   UseCaseScenario,
   UseCaseStory,
   UseCaseViewData,
+  ViewSurface,
 } from './use-case-view.types';
 
 /** A day as the reader reads it (`2026-12-08` → `08/12/2026`). */
@@ -82,6 +86,17 @@ export const USE_CASE_LABELS: UseCaseLabels = {
   evidenceEmpty: 'no evidence',
   evidenceSource: (source, date, commit) =>
     `Source: ${source} · made on ${date.slice(0, 10)}, on commit ${commit}`,
+  branchesTitle: station => `${station}: one branch per surface`,
+  branchesHint: 'Click a surface to see only the use cases whose branch there is not done.',
+  branchOf: (surface, done, total) => `${surface}: ${done} of ${total} at the end of the branch.`,
+  branchStage: (stage, count) => `${stage}: ${count}`,
+  notStarted: 'not started',
+  surfacesTitle: 'Stories by surface',
+  surfacesLead:
+    'Each cell is the stage the branch of that surface has reached for the story. Hover for why.',
+  storyColumn: 'Story',
+  surfaceColumn: surface => `Show only the use cases whose branch on ${surface} is not done`,
+  heldBy: (surface, stage) => `Held by ${surface}, at “${stage}”.`,
   previousStation: 'Previous station (←)',
   nextStation: 'Next station (→)',
   close: 'Close (Esc)',
@@ -158,6 +173,17 @@ export const USE_CASE_LABELS_PT_BR: UseCaseLabels = {
   evidenceEmpty: 'sem evidência',
   evidenceSource: (source, date, commit) =>
     `Fonte: ${source} · gerada em ${dayOf(date)}, sobre o commit ${commit}`,
+  branchesTitle: station => `${station}: um ramo por superfície`,
+  branchesHint: 'Toque numa superfície para ver só os casos cujo ramo nela não terminou.',
+  branchOf: (surface, done, total) => `${surface}: ${done} de ${total} no fim do ramo.`,
+  branchStage: (stage, count) => `${stage}: ${count}`,
+  notStarted: 'não começou',
+  surfacesTitle: 'Histórias por superfície',
+  surfacesLead:
+    'Cada célula é a etapa a que o ramo daquela superfície chegou para a história. Passe o mouse para ver o porquê.',
+  storyColumn: 'História',
+  surfaceColumn: surface => `Ver só os casos cujo ramo em ${surface} não terminou`,
+  heldBy: (surface, stage) => `Segura pelo ramo ${surface}, em “${stage}”.`,
   previousStation: 'Estação anterior (←)',
   nextStation: 'Próxima estação (→)',
   close: 'Fechar (Esc)',
@@ -297,16 +323,108 @@ export const scenariosOf = (data: UseCaseViewData): ScenarioWithUseCases[] =>
     }))
     .filter(entry => entry.useCases.length > 0);
 
-/** Whether a use case stays in the view under the filter. */
-export const useCaseFits = (stories: readonly UseCaseStory[], filter: UseCaseFilter): boolean =>
-  filter === null ||
-  stories.some(story =>
-    filter.kind === 'station' ? story.station === filter.value : story.badges.includes(filter.value)
+/** The key of a surface across stories: its id, or its label. */
+export const surfaceKeyOf = (surface: Pick<StorySurface, 'id' | 'label'>): string =>
+  surface.id ?? surface.label;
+
+/** The surfaces of the view, in the order they first appear in the stories. */
+export const surfacesOf = (stories: readonly UseCaseStory[]): ViewSurface[] => {
+  const seen = new Map<string, ViewSurface>();
+  for (const story of stories) {
+    for (const surface of story.surfaces) {
+      const id = surfaceKeyOf(surface);
+      if (!seen.has(id)) seen.set(id, { id, label: surface.label });
+    }
+  }
+  return [...seen.values()];
+};
+
+/** The position of the stage a surface has reached: -1 when it has not even reached the first. */
+export const stageIndexOf = (
+  surface: Pick<StorySurface, 'stage'>,
+  branching: Pick<UseCaseBranching, 'stages'>
+): number => branching.stages.findIndex(stage => stage.id === surface.stage);
+
+/** Whether the branch of the surface has reached the last stage. */
+export const branchDone = (
+  surface: Pick<StorySurface, 'stage'>,
+  branching: Pick<UseCaseBranching, 'stages'>
+): boolean => stageIndexOf(surface, branching) === branching.stages.length - 1;
+
+/** The surface that holds the story: the one whose branch is furthest behind, while any is not done. */
+export const holdingSurfaceOf = (
+  story: Pick<UseCaseStory, 'surfaces'>,
+  branching: Pick<UseCaseBranching, 'stages'>
+): StorySurface | undefined =>
+  story.surfaces
+    .filter(surface => !branchDone(surface, branching))
+    .reduce<StorySurface | undefined>(
+      (behind, surface) =>
+        !behind || stageIndexOf(surface, branching) < stageIndexOf(behind, branching)
+          ? surface
+          : behind,
+      undefined
+    );
+
+/** The branch of each surface: how many stories of the line are at each stage. */
+export const branchesOf = (
+  stories: readonly UseCaseStory[],
+  branching: Pick<UseCaseBranching, 'stages'>
+): SurfaceBranch[] => {
+  const inLine = stories.filter(story => !story.offLine);
+  return surfacesOf(inLine).map(surface => {
+    const here = inLine.flatMap(story =>
+      story.surfaces.filter(item => surfaceKeyOf(item) === surface.id)
+    );
+    return {
+      surface,
+      notStarted: here.filter(item => stageIndexOf(item, branching) < 0).length,
+      stages: branching.stages.map(
+        (_, index) => here.filter(item => stageIndexOf(item, branching) === index).length
+      ),
+      total: here.length,
+    };
+  });
+};
+
+/** Whether the story's branch on the surface is not done (no branching: the surface is not ready). */
+const surfacePending = (
+  story: UseCaseStory,
+  surfaceId: string,
+  branching: Pick<UseCaseBranching, 'stages'> | undefined
+): boolean =>
+  story.surfaces.some(
+    surface =>
+      surfaceKeyOf(surface) === surfaceId &&
+      (branching ? !branchDone(surface, branching) : surface.status !== 'ready')
   );
 
-/** Whether a story stays in its list under the filter (only badges hide stories). */
-export const storyFits = (story: UseCaseStory, filter: UseCaseFilter): boolean =>
-  filter?.kind !== 'badge' || story.badges.includes(filter.value);
+/** Whether a use case stays in the view under the filter. */
+export const useCaseFits = (
+  stories: readonly UseCaseStory[],
+  filter: UseCaseFilter,
+  branching?: Pick<UseCaseBranching, 'stages'>
+): boolean =>
+  filter === null ||
+  stories.some(story =>
+    filter.kind === 'station'
+      ? story.station === filter.value
+      : filter.kind === 'badge'
+        ? story.badges.includes(filter.value)
+        : surfacePending(story, filter.value, branching)
+  );
+
+/** Whether a story stays in its list under the filter (badges and surfaces hide stories). */
+export const storyFits = (
+  story: UseCaseStory,
+  filter: UseCaseFilter,
+  branching?: Pick<UseCaseBranching, 'stages'>
+): boolean =>
+  filter?.kind === 'badge'
+    ? story.badges.includes(filter.value)
+    : filter?.kind === 'surface'
+      ? surfacePending(story, filter.value, branching)
+      : true;
 
 /** The id of the use case on the page, to link to it from the priority order. */
 export const useCaseAnchor = (useCase: Pick<UseCase, 'scenario' | 'id'>): string =>

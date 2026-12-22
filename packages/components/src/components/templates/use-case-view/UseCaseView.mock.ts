@@ -1,5 +1,8 @@
 import { USE_CASE_LABELS_PT_BR } from '../../../utils/use-case-view/use-case-view';
-import { useCaseViewMock } from '../../../utils/use-case-view/use-case-view.mock';
+import {
+  useCaseViewBranchedMock,
+  useCaseViewMock,
+} from '../../../utils/use-case-view/use-case-view.mock';
 import type {
   UseCaseViewEmits,
   UseCaseViewModels,
@@ -17,6 +20,12 @@ export const useCaseViewPropsMock: UseCaseViewProps = {
 export const useCaseViewPortugueseMock: UseCaseViewProps = {
   ...useCaseViewPropsMock,
   labels: USE_CASE_LABELS_PT_BR,
+};
+
+/** The sample with the line opening into one branch per surface at "In use". */
+export const useCaseViewBranchedPropsMock: UseCaseViewProps = {
+  ...useCaseViewPropsMock,
+  data: useCaseViewBranchedMock,
 };
 
 export const generateMockData = (): UseCaseViewType => {

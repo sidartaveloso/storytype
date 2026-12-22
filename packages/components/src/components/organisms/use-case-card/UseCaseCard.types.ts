@@ -1,6 +1,7 @@
 import type {
   UseCase,
   UseCaseBadge,
+  UseCaseBranching,
   UseCaseFilter,
   UseCaseLabels,
   UseCasePriority,
@@ -41,6 +42,8 @@ export interface UseCaseCardProps {
   evidenceStories?: readonly string[];
   /** The filter of the view: stories out of it are hidden in the list. */
   filter?: UseCaseFilter;
+  /** The branches by surface, for the surface filter. */
+  branching?: UseCaseBranching;
   /** The id of the story just arrived at: its row flashes. */
   arrivedStory?: string;
   labels?: Partial<UseCaseLabels>;

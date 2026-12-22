@@ -1,6 +1,8 @@
 import type {
   CastMember,
   StoryEvidence,
+  StorySurface,
+  UseCaseBranchStage,
   UseCaseStation,
   UseCaseStory,
   UseCaseViewData,
@@ -469,4 +471,65 @@ export const sampleStory = (id: string): UseCaseStory => {
   const found = SAMPLE_STORIES.find(item => item.id === id);
   if (!found) throw new Error(`No sample story ${id}`);
   return found;
+};
+
+/** The stages of the branch of each surface, from existing to end to end. */
+export const SAMPLE_BRANCH_STAGES: readonly UseCaseBranchStage[] = [
+  {
+    id: 'exists',
+    label: 'Exists',
+    description: 'The surface consumes the contract and cites the story.',
+  },
+  {
+    id: 'proven',
+    label: 'Proven on the surface',
+    description: 'A test runs the story on that surface alone.',
+  },
+  {
+    id: 'end-to-end',
+    label: 'End to end',
+    description: 'A journey goes through the surface with the whole system.',
+  },
+];
+
+const atStage = (label: string, stage: string | undefined, reason: string): StorySurface => ({
+  id: label.toLowerCase(),
+  label,
+  status: stage === 'end-to-end' ? 'ready' : stage ? 'partial' : 'missing',
+  ...(stage ? { stage } : {}),
+  reason,
+});
+
+/** The surfaces of each story of the sample, with the stage of each branch. */
+const BRANCHES: Readonly<Record<string, readonly StorySurface[]>> = {
+  'HU-AD-01': [
+    atStage('CLI', 'end-to-end', 'The ordering journey goes through the CLI.'),
+    atStage('MCP', 'end-to-end', 'The ordering journey goes through the MCP.'),
+  ],
+  'HU-AD-02': [
+    atStage('CLI', 'end-to-end', 'The journey changes the order through the CLI.'),
+    atStage('MCP', 'proven', 'The MCP tool is tested alone; no journey yet.'),
+  ],
+  'HU-AD-03': [atStage('CLI', 'exists', 'The command cites the story; no test yet.')],
+  'HU-AD-04': [
+    atStage('CLI', 'end-to-end', 'The tab journey goes through the CLI.'),
+    atStage('Panel', 'proven', 'The panel form is tested alone.'),
+    atStage('E-mail', undefined, 'No e-mail cites the story yet.'),
+  ],
+  'HU-AD-05': [
+    atStage('CLI', 'proven', 'The payment command is tested alone.'),
+    atStage('E-mail', 'exists', 'The receipt template cites the story.'),
+  ],
+  'HU-AD-07': [atStage('CLI', 'end-to-end', 'The closing journey goes through the CLI.')],
+  'HU-AD-08': [atStage('CLI', 'end-to-end', 'The announcing journey goes through the CLI.')],
+};
+
+/** The sample with the line opening into one branch per surface at "In use". */
+export const useCaseViewBranchedMock: UseCaseViewData = {
+  ...useCaseViewMock,
+  branching: { station: 4, stages: SAMPLE_BRANCH_STAGES },
+  stories: SAMPLE_STORIES.map(item => ({
+    ...item,
+    surfaces: BRANCHES[item.id] ?? item.surfaces,
+  })),
 };

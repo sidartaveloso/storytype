@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { generateMockData, useCaseViewPortugueseMock } from './UseCaseView.mock';
+import {
+  generateMockData,
+  useCaseViewBranchedPropsMock,
+  useCaseViewPortugueseMock,
+} from './UseCaseView.mock';
 import UseCaseView from './UseCaseView.vue';
 
 /**
@@ -71,5 +75,16 @@ export const InPortuguese: Story = {
     await expect(
       within(canvasElement).getByRole('heading', { name: 'Ordem de prioridade' })
     ).toBeVisible();
+  },
+};
+
+export const BranchesBySurface: Story = {
+  args: { ...useCaseViewBranchedPropsMock },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('heading', { name: 'Stories by surface' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: /^MCP:/ }));
+    await waitFor(() => expect(canvasElement.querySelector('#lunch-day')).not.toBeVisible());
+    await expect(canvasElement.querySelector('#lunch-orders')).toBeVisible();
   },
 };
