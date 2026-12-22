@@ -21,13 +21,29 @@ Pronto quando a versão nova do `@storytype/components`, com os ramos, está no 
 
 ## Tasks
 
-- [ ] Tipos: a estação dos ramos e as etapas no `UseCaseViewData`, a etapa e o porquê em `StorySurface`, e o filtro por superfície
-- [ ] Funções: as superfícies da visão, a contagem por etapa em cada ramo, o ramo mais atrasado e o filtro por superfície, com testes
-- [ ] O mapa dos ramos, a tabela de histórias por superfície e o filtro no `UseCaseView`, com `.vue`, `.types.ts`, mock, spec e stories
-- [ ] Textos em inglês e em português do Brasil
-- [ ] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
+- [x] Tipos: a estação dos ramos e as etapas no `UseCaseViewData`, a etapa e o porquê em `StorySurface`, e o filtro por superfície
+- [x] Funções: as superfícies da visão, a contagem por etapa em cada ramo, o ramo mais atrasado e o filtro por superfície, com testes
+- [x] O mapa dos ramos, a tabela de histórias por superfície e o filtro no `UseCaseView`, com `.vue`, `.types.ts`, mock, spec e stories
+- [x] Textos em inglês e em português do Brasil
+- [x] Lint, `storytype analyze`, typecheck, testes e stories no Chromium
 - [ ] Promover para a `staging` e lançar na `main`
 
 ## Notes
 
 - Sem os campos novos (`branching` e a etapa das superfícies), a visão continua como na 1.4.0.
+
+## Andamento
+
+22/12/2026 — tipos, funções, as moléculas `BranchMap` e `SurfaceTable` e o filtro por superfície no
+`UseCaseView`, no `MapPanel`, no `ScenarioSection` e no `UseCaseCard`. A visão de exemplo ganhou uma
+variante com ramos (`useCaseViewBranchedMock`). Gates: lint (só o aviso antigo do `CardAction`),
+`storytype analyze` 91% (igual à develop), typecheck, 1114 testes de unidade e 472 stories no Chromium.
+
+A confirmar por Sidarta Veloso:
+
+- O filtro por superfície se aciona pelas pistas do mapa e pelo cabeçalho da tabela; a barra de
+  filtros não ganhou botões de superfície.
+- A linha da história (`StoryRow`) continua mostrando a superfície com o estado (pronta, parcial,
+  falta), sem a etapa do ramo, que fica na tabela.
+- Sem `branching`, a superfície filtra pelo que não está pronto (`status` diferente de `ready`).
+
