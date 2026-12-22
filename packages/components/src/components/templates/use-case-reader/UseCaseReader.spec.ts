@@ -149,4 +149,21 @@ describe('UseCaseReader', () => {
     expect(text).toContain('Onde está');
     wrapper.unmount();
   });
+
+  it('keeps on the line what the view of the use cases shows: the priority order and the cast', () => {
+    const wrapper = open();
+    const line = wrapper.find('[data-stage="line"]');
+    expect(line.find('.storytype-priority-list').exists()).toBe(true);
+    expect(line.find('.storytype-cast-panel').exists()).toBe(true);
+    expect(line.find('.storytype-cast-panel__pending').text()).toContain('Characters in no test');
+    expect(line.find('.storytype-cast-panel__credits').text()).toContain('Socrates');
+    wrapper.unmount();
+  });
+
+  it('goes to the story picked on a card of the cast', async () => {
+    const wrapper = open();
+    await wrapper.findComponent({ name: 'CastPanel' }).vm.$emit('go', 'HU-AD-04');
+    expect(wrapper.emitted('update:focused')?.at(-1)).toEqual(['HU-AD-04']);
+    wrapper.unmount();
+  });
 });
