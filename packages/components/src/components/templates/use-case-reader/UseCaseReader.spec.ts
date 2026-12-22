@@ -27,7 +27,7 @@ describe('UseCaseReader', () => {
     const wrapper = open();
     expect(wrapper.findAll('.storytype-facet-list h2').map(heading => heading.text())).toEqual([
       'Who acts',
-      'Cast',
+      'Characters',
       'Technologies',
       'Tasks',
     ]);
@@ -134,7 +134,7 @@ describe('UseCaseReader', () => {
     const wrapper = open(useCaseReaderBarePropsMock);
     expect(wrapper.findAll('.storytype-facet-list h2').map(heading => heading.text())).toEqual([
       'Who acts',
-      'Cast',
+      'Characters',
       'Tasks',
     ]);
     expect(wrapper.find('[data-cast-map-switch]').exists()).toBe(false);

@@ -6,6 +6,7 @@ import type {
   UseCaseReaderLabels,
 } from '../../../utils/use-case-reader/use-case-reader.types';
 import type {
+  CastMember,
   DocumentRecord,
   UseCaseLabels,
   UseCaseStory,
@@ -78,6 +79,8 @@ export interface UseCaseReaderEmits {
 export interface UseCaseReaderSlots {
   /** The end of the toolbar: the actions of the project. */
   'toolbar-end'?: () => unknown;
+  /** How each character looks, forwarded to the cards of the cast. */
+  appearance?: (props: { member: CastMember }) => unknown;
   /** Replaces the scene of the story in the guide. */
   scene?: (props: { story: UseCaseStory }) => unknown;
   /** After the stories of a chapter of the document: the editor of the project. */

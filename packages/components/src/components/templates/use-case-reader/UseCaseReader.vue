@@ -121,6 +121,32 @@
           :marked-badge="markedBadge"
           :labels="viewLabels"
         />
+        <section class="storytype-use-case-reader__panel" :aria-labelledby="priorityTitleId">
+          <h2 :id="priorityTitleId" class="storytype-use-case-reader__h2 storytype-uc-heading">
+            {{ viewTexts.priorityOrder }}
+          </h2>
+          <PriorityList
+            :priorities="data.priorities"
+            :scenarios="data.scenarios"
+            :use-cases="data.useCases"
+            :stories="data.stories"
+            :station-count="data.stations.length"
+            :labels="viewLabels"
+          />
+        </section>
+        <CastPanel
+          v-if="data.cast"
+          :cast="data.cast"
+          :pending="data.pending"
+          :stories="data.stories"
+          :lit-member="selectedOf('member')"
+          :labels="viewLabels"
+          @go="focus"
+        >
+          <template v-if="$slots.appearance" #appearance="slot">
+            <slot name="appearance" :member="slot.member" />
+          </template>
+        </CastPanel>
         <ScenarioSection
           v-for="entry in scenarios"
           :key="entry.scenario.id"
@@ -188,7 +214,7 @@
 <script setup lang="ts">
 import type { PrintMode } from '../../../composables/use-print-mode/use-print-mode.types';
 import '../../../utils/use-case-view/use-case-theme.css';
-import { computed, getCurrentInstance, ref, watch } from 'vue';
+import { computed, getCurrentInstance, ref, useId, watch } from 'vue';
 import {
   actorFacetsOf,
   memberFacetsOf,
@@ -210,7 +236,9 @@ import type { UseCaseFilter, UseCaseStory } from '../../../utils/use-case-view/u
 import CastMap from '../../molecules/cast-map/CastMap.vue';
 import DocumentToolbar from '../../molecules/document-toolbar/DocumentToolbar.vue';
 import FacetList from '../../molecules/facet-list/FacetList.vue';
+import PriorityList from '../../molecules/priority-list/PriorityList.vue';
 import StoryGuide from '../../molecules/story-guide/StoryGuide.vue';
+import CastPanel from '../../organisms/cast-panel/CastPanel.vue';
 import ContentReader from '../../organisms/content-reader/ContentReader.vue';
 import MapPanel from '../../organisms/map-panel/MapPanel.vue';
 import ScenarioSection from '../../organisms/scenario-section/ScenarioSection.vue';
@@ -233,6 +261,7 @@ const props = withDefaults(defineProps<UseCaseReaderProps>(), {
 const emit = defineEmits<UseCaseReaderEmits>();
 
 const texts = computed(() => useCaseReaderLabels(props.labels));
+const priorityTitleId = `storytype-use-case-reader-priority-${useId()}`;
 const viewTexts = computed(() => useCaseLabels(props.viewLabels));
 
 /* ---- The states: each follows its prop and tells the parent when it moves. ---- */
@@ -359,8 +388,25 @@ const print = (): void => {
   color: var(--storytype-uc-text);
 }
 
+.storytype-use-case-reader {
+  --storytype-content-reader-guide-width: 320px;
+}
+
 .storytype-use-case-reader__header {
-  padding: 16px 24px 0;
+  padding: 16px 24px 12px;
+  background: var(--storytype-content-reader-desk, #ecebe6);
+}
+
+.storytype-use-case-reader__panel {
+  padding: 16px;
+  background: var(--storytype-uc-surface);
+  border: 1px solid var(--storytype-uc-line);
+  border-radius: 14px;
+}
+
+.storytype-use-case-reader__h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
 }
 
 .storytype-use-case-reader__title {

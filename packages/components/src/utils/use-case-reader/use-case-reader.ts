@@ -14,7 +14,7 @@ import type { FacetEntry, StoryFacet, UseCaseReaderLabels } from './use-case-rea
 export const USE_CASE_READER_LABELS: UseCaseReaderLabels = {
   formatSwitch: 'Format',
   formats: { line: 'Production line', document: 'Document' },
-  facets: { actor: 'Who acts', member: 'Cast', technology: 'Technologies', task: 'Tasks' },
+  facets: { actor: 'Who acts', member: 'Characters', technology: 'Technologies', task: 'Tasks' },
   showAll: 'Show all',
   storiesPicked: count => (count === 1 ? '1 story' : `${count} stories`),
   citesNoStory: 'cites no story yet',
@@ -83,7 +83,7 @@ export const USE_CASE_READER_LABELS: UseCaseReaderLabels = {
 export const USE_CASE_READER_LABELS_PT_BR: UseCaseReaderLabels = {
   formatSwitch: 'Formato',
   formats: { line: 'Linha de produção', document: 'Documento' },
-  facets: { actor: 'Quem age', member: 'Elenco', technology: 'Tecnologias', task: 'Tasks' },
+  facets: { actor: 'Quem age', member: 'Personagens', technology: 'Tecnologias', task: 'Tasks' },
   showAll: 'Mostrar todas',
   storiesPicked: count => (count === 1 ? '1 história' : `${count} histórias`),
   citesNoStory: 'ainda não cita história',

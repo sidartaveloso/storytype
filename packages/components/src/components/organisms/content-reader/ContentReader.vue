@@ -843,7 +843,10 @@ defineExpose<ContentReaderExposed>({ goTo: id => goTo(id, 'navigation') });
     &--areas &__navigation,
     &--areas &__content,
     &--areas &__guide {
-      position: static;
+      // Relative, and not static: what is taken out of the flow inside a column
+      // (a label only for screen readers) stays in it and does not stretch the page.
+      position: relative;
+      top: 0;
       height: 100%;
       max-height: none;
       overflow-y: auto;
