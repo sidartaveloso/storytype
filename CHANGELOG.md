@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/sidartaveloso/storytype/compare/release-v1.6.0...release-v1.6.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **components:** o leitor dos casos de uso responde à largura da coluna e mostra a prioridade e o elenco (task-047) ([fd397d4](https://github.com/sidartaveloso/storytype/commit/fd397d4f918de3e28f3f939966d28e797843b0c4))
+
 # [1.6.0](https://github.com/sidartaveloso/storytype/compare/release-v1.5.0...release-v1.6.0) (2026-12-22)
 
 
