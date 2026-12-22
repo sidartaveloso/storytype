@@ -65,6 +65,40 @@ export interface StoryTask {
   readonly status: string;
   /** Whether the task is still open. */
   readonly open: boolean;
+  /** The title of the task, as the tracker has it. */
+  readonly title?: string;
+  /** The priority of the task, as the tracker writes it (`high`). */
+  readonly priority?: string;
+}
+
+/** A technology the stories cite (a protocol, a runtime, a service). */
+export interface UseCaseTechnology {
+  readonly id: string;
+  readonly label: string;
+  /** What the technology is for in the system, shown on hover. */
+  readonly description?: string;
+}
+
+export const STORY_MARK_KINDS = ['actor', 'surface', 'system', 'technology', 'term'] as const;
+
+/** What a marked stretch of the text of a story is. */
+export type StoryMarkKind = (typeof STORY_MARK_KINDS)[number];
+
+/** A stretch of the text of a story. With `mark`, the stretch names something. */
+export interface StorySegment {
+  readonly text: string;
+  readonly mark?: StoryMarkKind;
+  /** The id of what the stretch names (a character, a surface, a technology, a term). */
+  readonly ref?: string;
+}
+
+/** The drawing of a story: the scene it describes, as a picture. */
+export interface StoryScene {
+  readonly src: string;
+  /** What the scene shows, for who does not see it. */
+  readonly alt: string;
+  readonly author?: string;
+  readonly license?: string;
 }
 
 /** Where the tie between a character and a story was read from. */
@@ -105,6 +139,13 @@ export interface UseCaseStory {
   readonly priority: number | null;
   readonly tasks: readonly StoryTask[];
   readonly characters?: readonly StoryCharacter[];
+  /** Ids of `technologies`. */
+  readonly technologies?: readonly string[];
+  /** The title in stretches, with what each one names. Left out, the title as plain text. */
+  readonly text?: readonly StorySegment[];
+  /** The story in plain words, for who is not from the trade. */
+  readonly plainWords?: string;
+  readonly scene?: StoryScene;
 }
 
 /**
@@ -153,6 +194,21 @@ export interface CastPortrait {
   readonly source?: string;
 }
 
+export const CAST_IMAGE_KINDS = ['avatar', 'portrait', 'scene'] as const;
+
+/**
+ * What an image of a character is for: `avatar`, the small round face;
+ * `portrait`, the 3x4 picture of the card; `scene`, the character in action.
+ */
+export type CastImageKind = (typeof CAST_IMAGE_KINDS)[number];
+
+/** An image of a character, with the credit to who made it. */
+export interface CastImage extends CastPortrait {
+  readonly kind: CastImageKind;
+  /** What the image shows, for who does not see it. */
+  readonly alt?: string;
+}
+
 /** A story a character takes part in. */
 export interface CastStory {
   /** The id of the story. */
@@ -171,6 +227,10 @@ export interface CastMember {
   /** A real person, not fiction. */
   readonly realPerson?: boolean;
   readonly portrait?: CastPortrait;
+  /** Every image the system has of the character, by what each is for. */
+  readonly images?: readonly CastImage[];
+  /** Who acts through the character, as `actor` reads in the stories. */
+  readonly actor?: string;
   /**
    * How the character looks, when the identity of the system declares it.
    * Kept open: the card shows it through its `appearance` slot.
@@ -202,10 +262,77 @@ export interface UseCasePending {
   readonly items: readonly PendingItem[];
 }
 
+/** The system itself, as a stop of the cast map. */
+export interface CastMapSystem {
+  readonly name: string;
+  readonly role: string;
+}
+
+/** A stop of a line of the cast map: a character or the system. */
+export type CastMapNode =
+  | { readonly kind: 'member'; readonly member: string }
+  | { readonly kind: 'system' };
+
+/**
+ * A line of the cast map: who talks to whom, in order. `links[i]` is what
+ * the stop `i` does to the stop `i + 1` (`warns and asks`).
+ */
+export interface CastMapLine {
+  readonly nodes: readonly CastMapNode[];
+  readonly links: readonly string[];
+  /** A sentence under the line (the way back, for instance). */
+  readonly note?: string;
+}
+
+/** The cast map: the characters tied to each other through the system. */
+export interface CastMapData {
+  readonly system: CastMapSystem;
+  readonly lines: readonly CastMapLine[];
+}
+
 /** The cast of the system and what it still lacks. */
 export interface UseCaseCast {
   readonly members: readonly CastMember[];
   readonly pending: readonly UseCasePending[];
+  readonly map?: CastMapData;
+}
+
+export const DOCUMENT_STATUSES = ['valid', 'superseded', 'revoked'] as const;
+
+/** Whether a registered document still stands. */
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
+/** The fingerprint of a registered document. */
+export interface DocumentIntegrity {
+  /** The name of the algorithm, as it is shown (`SHA-256`). */
+  readonly algorithm: string;
+  readonly hash: string;
+}
+
+/** The registration of a version of the document: what makes it unique and checkable. */
+export interface DocumentRecord {
+  readonly identifier: string;
+  readonly validationKey: string;
+  readonly version: string;
+  /** The day it was registered (ISO date). */
+  readonly registeredAt: string;
+  readonly responsible: string;
+  readonly status: DocumentStatus;
+  readonly integrity?: DocumentIntegrity;
+  /** Where the document is validated. */
+  readonly validationUrl?: string;
+  /** The image of the code that opens the validation (a URL or a data URI). */
+  readonly validationCode?: string;
+}
+
+/** The stories as one document: the system it is about and its registration. */
+export interface UseCaseDocument {
+  /** The name of the system, as the definitions and the marks call it. */
+  readonly system: string;
+  /** What the system is, in a sentence, for the definitions. */
+  readonly systemMeaning: string;
+  /** Without it, the document is a draft: no key, no validation sheet. */
+  readonly record?: DocumentRecord;
 }
 
 /**
@@ -269,6 +396,10 @@ export interface UseCaseViewData {
   readonly branching?: UseCaseBranching;
   /** What the system still lacks, outside the cast. */
   readonly pending?: readonly UseCasePending[];
+  readonly technologies?: readonly UseCaseTechnology[];
+  /** Every task of the tracker, to show the ones that cite no story. Left out, only the cited ones. */
+  readonly tasks?: readonly StoryTask[];
+  readonly document?: UseCaseDocument;
 }
 
 /** The state of a station on the rail of one use case. */
